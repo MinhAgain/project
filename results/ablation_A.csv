@@ -1,0 +1,11 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+A00,Baseline: raw data + AFeatures + BasicModel,1.011991,1.058076,0.0,baseline,14.0
+A01,Weather: timezone alignment only (offset = 14 - peak_utc),1.009999,1.056147,-0.001992,reject,12.92
+A02,Weather: full hourly grid + per-site interpolation only (no tz align),1.008969,1.055488,-0.003022,accept,13.6
+A03,"Weather: add *_missing flags (>=5% missing) only (no tz align, no interp)",1.011991,1.058076,0.0,reject,13.47
+A04,Building: year_built/floor_count unknown_group categories only,1.011966,1.058326,-2.5e-05,accept,13.01
+A05,Building: year_built/floor_count KNNImputer only,1.012162,1.059097,0.000171,reject,13.06
+A06,Building: year_built/floor_count IterativeImputer (MICE) only,1.011752,1.057952,-0.000239,accept,13.31
+A07,Combined: timezone align + hourly grid + interpolation (no missing flags),1.007126,1.052798,-0.004865,accept,12.71
+A08,Combined: timezone align + hourly grid + interpolation + *_missing flags,1.006845,1.052784,-0.005146,accept,12.36
+A09,Final combo: A08 weather + building IterativeImputer (MICE),1.006458,1.052719,-0.005533,accept,13.28

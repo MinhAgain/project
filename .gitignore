@@ -1,0 +1,19 @@
+# Dữ liệu Kaggle (không commit theo mục 2 hợp đồng)
+data/raw/
+*.csv
+!results/ablation_*.csv
+
+# File nén bàn giao (tránh lặp nội dung đã có trong src/, reports/, results/)
+*.zip
+
+# Python cache & môi trường
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# File tạm hệ điều hành / IDE
+.DS_Store
+Thumbs.db
+.vscode/
