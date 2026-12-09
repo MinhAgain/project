@@ -1,0 +1,8 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+C00,BasicFeatures + BasicModel + Task A/B,0.94719790,1.16505067,0.00000000,baseline,4.627
+C01,"V1: building, raw prepared weather, calendar",0.94257817,1.16712230,-0.00461973,accept,5.853
+C02,"C01 + relative humidity, apparent temperature, degree hours",0.94204245,1.16668827,-0.00515545,accept,6.950
+C03,C01 + past 24h/72h weather means,0.93473132,1.16054146,-0.01246657,accept,8.606
+C04,C01 + public holidays,0.94252070,1.16720708,-0.00467720,reject,5.564
+C05,C01 + fold-safe log1p usage profiles,0.95183026,1.17556564,0.00463236,reject,6.977
+C06,"C01 + combined accepted groups: thermal, rolling",0.93501576,1.16091042,-0.01218214,accept,7.671

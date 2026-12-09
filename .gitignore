@@ -78,3 +78,16 @@ logs/**/*.log
 
 # CatBoost runtime scratch directory
 catboost_info/
+
+# --- Upstream-only OS / IDE / OOF array patterns (merged from 6c91f1f8) ---
+Thumbs.db
+.vscode/
+results/oof/
+
+# --- Untracked local duplicates, private notes & excluded internal AI docs ---
+task_A/
+task_B/
+*.docx
+ASHRAE-GEPIII-Neon-Swarm-Master-Prompt.md
+AGENTS.md
+
