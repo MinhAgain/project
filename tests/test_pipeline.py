@@ -23,7 +23,7 @@ import pandas as pd
 import pytest
 
 from src import cleaning, common, data as data_mod, evaluation, features as feat_mod, pipeline, utils
-from scripts import run_all as run_all_mod
+from scripts import predict as predict_mod, run_all as run_all_mod
 from tests.conftest import (
     make_synthetic_building,
     make_synthetic_train,
@@ -1087,3 +1087,488 @@ def test_validate_submission_streaming_float_row_id_regression(
         pipeline.validate_submission_streaming(
             bad_csv, test_csv, chunk_size=4, raise_on_error=True
         )
+
+
+# ---------------------------------------------------------------------------
+# 12. scripts/predict.py --validate-only Read-Only & Report Path Safety (REV-04)
+# ---------------------------------------------------------------------------
+
+_SENTINEL_MANIFEST_BYTES = (
+    b'{\n  "prediction":   {"runtime_sec": 1471.172},\n'
+    b'  "sentinel": "keep-exact-bytes"\n}\n'
+)
+
+
+def _loads_strict_json(path: Path) -> dict[str, Any]:
+    def _reject_constant(token: str) -> Any:
+        raise AssertionError(f"Non-strict JSON constant emitted: {token!r}")
+
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
+
+
+def _build_predict_cli_fixture(
+    tmp_path: Path,
+    *,
+    profile: str = "smoke",
+    create_manifest_dir: bool = True,
+    sentinel_bytes: bytes | None = _SENTINEL_MANIFEST_BYTES,
+    bad_kind: str | None = None,
+) -> dict[str, Any]:
+    raw_dir = tmp_path / "raw"
+    cache_dir = tmp_path / "cache" / profile
+    artifacts_dir = tmp_path / "artifacts"
+    manifests_dir = artifacts_dir / "manifests"
+    outputs_dir = tmp_path / "outputs"
+    lock_path = tmp_path / "logs" / ".heavy_job.lock"
+    for d in (raw_dir, cache_dir, outputs_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    if create_manifest_dir:
+        manifests_dir.mkdir(parents=True, exist_ok=True)
+
+    n = 8
+    test_df = pd.DataFrame(
+        {
+            "row_id": np.arange(n, dtype=np.int64),
+            "building_id": np.arange(n, dtype=np.int16) % 4,
+            "meter": np.arange(n, dtype=np.int8) % 4,
+            "timestamp": pd.date_range("2017-01-01", periods=n, freq="h"),
+        }
+    )
+    test_csv = raw_dir / "test.csv"
+    sample_csv = raw_dir / "sample_submission.csv"
+    test_df.to_csv(test_csv, index=False)
+    pd.DataFrame({"row_id": np.arange(n, dtype=np.int64), "meter_reading": 0.0}).to_csv(
+        sample_csv, index=False
+    )
+
+    sub_name = "submission.csv" if profile == "full" else f"submission_{profile}.csv"
+    sub_csv = outputs_dir / sub_name
+    if bad_kind is None:
+        lines = ["row_id,meter_reading"] + [f"{i},{10.5 + i:.2f}" for i in range(n)]
+        sub_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif bad_kind == "negative":
+        lines = ["row_id,meter_reading"] + [
+            f"{i},{-1.0 if i == 2 else 5.0 + i:.2f}" for i in range(n)
+        ]
+        sub_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif bad_kind == "nan":
+        lines = ["row_id,meter_reading"] + [
+            f"{i},{'nan' if i == 1 else f'{5.0 + i:.2f}'}" for i in range(n)
+        ]
+        sub_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif bad_kind == "row_count":
+        lines = ["row_id,meter_reading"] + [f"{i},{5.0 + i:.2f}" for i in range(n - 1)]
+        sub_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif bad_kind == "dup_row_id":
+        lines = ["row_id,meter_reading"] + [
+            f"{0 if i == 1 else i},{5.0 + i:.2f}" for i in range(n)
+        ]
+        sub_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif bad_kind == "missing":
+        pass
+    else:
+        raise ValueError(f"Unsupported bad_kind={bad_kind!r}")
+
+    manifest_path = manifests_dir / f"submission_{profile}.json"
+    manifest_mtime_ns: int | None = None
+    if create_manifest_dir and sentinel_bytes is not None:
+        manifest_path.write_bytes(sentinel_bytes)
+        os.utime(manifest_path, ns=(1_700_000_000_000_000_000, 1_700_000_000_000_000_000))
+        manifest_mtime_ns = manifest_path.stat().st_mtime_ns
+
+    cfg = copy.deepcopy(utils.load_config(profile))
+    cfg["paths"] = {
+        **cfg["paths"],
+        "raw_dir": str(raw_dir),
+        "cache_dir": str(cache_dir),
+        "manifests_dir": str(manifests_dir),
+        "models_dir": str(artifacts_dir / "models" / profile),
+        "preprocessors_dir": str(artifacts_dir / "preprocessors" / profile),
+        "results_dir": str(tmp_path / "results"),
+        "outputs_dir": str(outputs_dir),
+        "submission_path": str(sub_csv),
+        "lock_path": str(lock_path),
+    }
+    return {
+        "cfg": cfg,
+        "test_csv": test_csv,
+        "sample_csv": sample_csv,
+        "sub_csv": sub_csv,
+        "manifests_dir": manifests_dir,
+        "manifest_path": manifest_path,
+        "manifest_mtime_ns": manifest_mtime_ns,
+        "lock_path": lock_path,
+    }
+
+
+def test_predict_validate_only_default_read_only_valid(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env = _build_predict_cli_fixture(tmp_path, profile="full")
+    lock_calls: list[bool] = []
+    real_lock = predict_mod.heavy_job_lock
+
+    def _spy_lock(*args: Any, **kwargs: Any) -> Any:
+        lock_calls.append(bool(kwargs.get("enabled", True)))
+        return real_lock(*args, **kwargs)
+
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+    monkeypatch.setattr(predict_mod, "heavy_job_lock", _spy_lock)
+
+    rc = predict_mod.main(
+        [
+            "--profile",
+            "full",
+            "--validate-only",
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--sample-sub",
+            str(env["sample_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "PASS" in out and "read_only=True" in out and "kaggle_status=NOT SUBMITTED" in out
+    assert env["manifest_path"].read_bytes() == _SENTINEL_MANIFEST_BYTES
+    assert env["manifest_path"].stat().st_mtime_ns == env["manifest_mtime_ns"]
+    assert list(env["manifests_dir"].iterdir()) == [env["manifest_path"]]
+    assert lock_calls == [False]
+    assert not env["lock_path"].exists() and not env["lock_path"].parent.exists()
+
+    # Empty pre-existing manifests_dir must also remain empty.
+    env["manifest_path"].unlink()
+    rc_empty = predict_mod.main(
+        [
+            "--profile",
+            "full",
+            "--validate-only",
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    assert rc_empty == 0
+    assert list(env["manifests_dir"].iterdir()) == []
+
+    # Explicit --lock requests acquiring the lock during --validate-only.
+    rc_lock = predict_mod.main(
+        [
+            "--profile",
+            "full",
+            "--validate-only",
+            "--lock",
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    assert rc_lock == 0
+    assert lock_calls[-1] is True
+
+
+@pytest.mark.parametrize("bad_kind", ["negative", "nan", "row_count", "dup_row_id", "missing"])
+def test_predict_validate_only_default_read_only_invalid(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    bad_kind: str,
+) -> None:
+    env = _build_predict_cli_fixture(tmp_path, profile="smoke", bad_kind=bad_kind)
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+
+    rc = predict_mod.main(
+        [
+            "--profile",
+            "smoke",
+            "--validate-only",
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--sample-sub",
+            str(env["sample_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert err.strip() != ""
+    assert env["manifest_path"].read_bytes() == _SENTINEL_MANIFEST_BYTES
+    assert env["manifest_path"].stat().st_mtime_ns == env["manifest_mtime_ns"]
+    assert not env["lock_path"].exists()
+
+
+def test_predict_validate_only_without_manifest_dir(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env = _build_predict_cli_fixture(
+        tmp_path, profile="smoke", create_manifest_dir=False, sentinel_bytes=None
+    )
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+
+    rc = predict_mod.main(
+        [
+            "--profile",
+            "smoke",
+            "--validate-only",
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "read_only=True" in out and "kaggle_status=NOT SUBMITTED" in out
+    assert not env["manifests_dir"].exists()
+    assert not env["manifests_dir"].parent.exists()
+    assert not env["lock_path"].exists()
+
+
+@pytest.mark.parametrize(("bad_kind", "expected_rc"), [(None, 0), ("negative", 1)])
+def test_predict_validate_only_write_validation_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    bad_kind: str | None,
+    expected_rc: int,
+) -> None:
+    env = _build_predict_cli_fixture(tmp_path, profile="smoke", bad_kind=bad_kind)
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+    report_path = tmp_path / "validation_reports" / "val_report.json"
+
+    rc = predict_mod.main(
+        [
+            "--profile",
+            "smoke",
+            "--validate-only",
+            "--write-validation-report",
+            str(report_path),
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--sample-sub",
+            str(env["sample_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    captured = capsys.readouterr()
+    assert rc == expected_rc
+    assert report_path.is_file()
+    doc = _loads_strict_json(report_path)
+    expected_valid = bad_kind is None
+    assert doc["report_type"] == "submission_validation_report"
+    assert doc["read_only_manifest_preserved"] is True
+    assert doc["profile"] == "smoke"
+    assert doc["valid"] is expected_valid
+    assert doc["status"] == ("PASS" if expected_valid else "FAIL")
+    assert doc["kaggle_status"] == "NOT SUBMITTED"
+    assert doc["validate_only"] is True
+    assert doc["submission_path"] == str(env["sub_csv"])
+    assert doc["test_source"] == str(env["test_csv"])
+    assert doc["sample_submission_csv"] == str(env["sample_csv"])
+    assert doc["rows_submission"] == 8
+    assert isinstance(doc["size_bytes"], int) and doc["size_bytes"] > 0
+    assert isinstance(doc["sha256"], str) and len(doc["sha256"]) == 64
+    assert isinstance(doc["code_version"], dict) and len(doc["code_version"]["combined_sha256"]) == 64
+    assert isinstance(doc["config_hash"], str) and len(doc["config_hash"]) == 64
+    assert "dataset_fingerprint" in doc
+    assert isinstance(doc["runtime_sec"], (int, float)) and doc["runtime_sec"] >= 0.0
+    assert isinstance(doc["peak_ram_gib"], (int, float)) and doc["peak_ram_gib"] > 0.0
+    assert doc["validation"]["valid"] is expected_valid
+    assert doc["validation"]["sha256"] == doc["sha256"]
+    if expected_valid:
+        assert str(report_path) in captured.out
+        assert "kaggle_status=NOT SUBMITTED" in captured.out
+    else:
+        assert "VALIDATION FAILED" in captured.err
+
+    # Canonical sentinel manifest must remain byte-identical with preserved mtime.
+    assert env["manifest_path"].read_bytes() == _SENTINEL_MANIFEST_BYTES
+    assert env["manifest_path"].stat().st_mtime_ns == env["manifest_mtime_ns"]
+
+
+def test_predict_validate_only_report_path_safety_rejections(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env = _build_predict_cli_fixture(tmp_path, profile="smoke")
+    manifests_dir: Path = env["manifests_dir"]
+    manifest_smoke: Path = env["manifest_path"]
+    manifest_full = manifests_dir / "submission_full.json"
+    other_manifest = manifests_dir / "D06_full.json"
+    existing_file = tmp_path / "existing_report.json"
+
+    full_bytes = b'{"sentinel": "full-manifest-untouched"}\n'
+    other_bytes = b'{"sentinel": "other-manifest-untouched"}\n'
+    existing_bytes = b'{"sentinel": "existing-regular-file"}\n'
+    manifest_full.write_bytes(full_bytes)
+    other_manifest.write_bytes(other_bytes)
+    existing_file.write_bytes(existing_bytes)
+    sub_bytes = env["sub_csv"].read_bytes()
+
+    sym_to_manifest = tmp_path / "sym_manifest.json"
+    sym_to_manifest.symlink_to(manifest_smoke)
+    sym_manifest_dir = tmp_path / "sym_manifests_dir"
+    sym_manifest_dir.symlink_to(manifests_dir, target_is_directory=True)
+    hardlink_manifest = tmp_path / "hardlink_manifest.json"
+    os.link(manifest_smoke, hardlink_manifest)
+    hardlink_other = tmp_path / "hardlink_other_manifest.json"
+    os.link(other_manifest, hardlink_other)
+    dangling_target = tmp_path / "dangling_dest.json"
+    dangling_symlink = tmp_path / "dangling_link.json"
+    dangling_symlink.symlink_to(dangling_target)
+    existing_dir = tmp_path / "some_dir"
+    existing_dir.mkdir()
+    protected_target = utils.PROJECT_ROOT / "results" / "historical" / "val_report_forbidden.json"
+
+    def _forbid_validation(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("Validation must fail fast before scanning submission.")
+
+    def _forbid_predict(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("Inference must not execute when CLI flag combination is rejected.")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+    monkeypatch.setattr(predict_mod, "validate_submission_streaming", _forbid_validation)
+    monkeypatch.setattr(predict_mod, "predict_chunked", _forbid_predict)
+
+    rejected_targets = [
+        str(manifest_smoke),                                        # (a) direct canonical manifest
+        "artifacts/manifests/../manifests/submission_smoke.json",   # (b) relative dotdot alias
+        str(sym_to_manifest),                                       # (c1) symlink to manifest
+        str(sym_manifest_dir / "submission_smoke.json"),            # (c2) symlinked parent -> canonical
+        str(sym_manifest_dir / "submission_standard.json"),         # (c3) symlinked parent -> submission_*.json
+        str(hardlink_manifest),                                     # (d1) hardlink to canonical manifest
+        str(hardlink_other),                                        # (d2) hardlink to another manifest
+        str(manifest_full),                                         # (e1) another submission_*.json (existing)
+        str(manifests_dir / "submission_standard.json"),            # (e2) another submission_*.json (absent)
+        str(existing_file),                                         # (f) existing regular file collision
+        str(dangling_symlink),                                      # (g) dangling symlink
+        str(env["sub_csv"]),                                        # (h1) submission CSV itself
+        str(env["test_csv"]),                                       # (h2) test CSV itself
+        str(env["sample_csv"]),                                     # (h3) sample_submission CSV itself
+        str(existing_dir),                                          # existing directory
+        str(tmp_path / "trailing_slash") + os.sep,                  # trailing path separator
+        str(protected_target),                                      # PROTECTED_DIRS entry
+        "   ",                                                      # blank path
+    ]
+
+    base_args = [
+        "--profile",
+        "smoke",
+        "--validate-only",
+        "--output",
+        str(env["sub_csv"]),
+        "--test-path",
+        str(env["test_csv"]),
+        "--sample-sub",
+        str(env["sample_csv"]),
+    ]
+    for target in rejected_targets:
+        rc = predict_mod.main([*base_args, "--write-validation-report", target])
+        err = capsys.readouterr().err
+        assert rc == 2, f"Expected exit 2 for unsafe target {target!r}, got {rc}"
+        assert "ERROR" in err, f"Expected error message on stderr for {target!r}"
+
+    # (i) Reject --write-validation-report without --validate-only.
+    fresh_report = tmp_path / "should_not_exist.json"
+    rc_no_flag = predict_mod.main(
+        [
+            "--profile",
+            "smoke",
+            "--write-validation-report",
+            str(fresh_report),
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+        ]
+    )
+    err_no_flag = capsys.readouterr().err
+    assert rc_no_flag == 2
+    assert "--validate-only" in err_no_flag
+    assert not fresh_report.exists()
+
+    # Verify zero mutations across all protected targets.
+    assert manifest_smoke.read_bytes() == _SENTINEL_MANIFEST_BYTES
+    assert manifest_smoke.stat().st_mtime_ns == env["manifest_mtime_ns"]
+    assert manifest_full.read_bytes() == full_bytes
+    assert other_manifest.read_bytes() == other_bytes
+    assert existing_file.read_bytes() == existing_bytes
+    assert env["sub_csv"].read_bytes() == sub_bytes
+    assert not dangling_target.exists()
+    assert not (manifests_dir / "submission_standard.json").exists()
+    assert not protected_target.exists()
+
+
+def test_predict_validate_only_toctou_collision_refuses_overwrite(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    env = _build_predict_cli_fixture(tmp_path, profile="smoke")
+    out_dir = tmp_path / "race_out"
+    out_dir.mkdir()
+    report_path = out_dir / "val_report.json"
+    raced_bytes = b'{"raced": "must-not-clobber"}\n'
+    real_validate = pipeline.validate_submission_streaming
+
+    def _validate_with_race(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        result = real_validate(*args, **kwargs)
+        report_path.write_bytes(raced_bytes)
+        return result
+
+    monkeypatch.setattr(predict_mod, "load_config", lambda _p: env["cfg"])
+    monkeypatch.setattr(predict_mod, "validate_submission_streaming", _validate_with_race)
+
+    rc = predict_mod.main(
+        [
+            "--profile",
+            "smoke",
+            "--validate-only",
+            "--write-validation-report",
+            str(report_path),
+            "--output",
+            str(env["sub_csv"]),
+            "--test-path",
+            str(env["test_csv"]),
+            "--chunk-size",
+            "4",
+        ]
+    )
+    err = capsys.readouterr().err
+    assert rc == 2 and "ERROR" in err
+    assert report_path.read_bytes() == raced_bytes
+    assert [p.name for p in out_dir.iterdir()] == ["val_report.json"]
+    assert env["manifest_path"].read_bytes() == _SENTINEL_MANIFEST_BYTES
+
+
+def test_predict_profile_flag_remains_required() -> None:
+    with pytest.raises(SystemExit) as exc_parse:
+        predict_mod.parse_args(["--validate-only"])
+    assert exc_parse.value.code == 2
+
+    with pytest.raises(SystemExit) as exc_main:
+        predict_mod.main([])
+    assert exc_main.value.code == 2
