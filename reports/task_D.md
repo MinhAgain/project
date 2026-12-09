@@ -1,9 +1,9 @@
 # Task D: Mô hình hóa, Tinh chỉnh Siêu tham số và Kết hợp Mô hình
 
 > **Dữ liệu & đặc trưng đầu vào:** Toàn bộ tập train thật Kaggle `ashrae-energy-prediction` (`20,216,100` dòng, 4 loại meter, `1,449` tòa nhà trên 16 site), qua pipeline đóng băng **`A09`** (`prepare_weather` → `add_weather_features` → `prepare_building` → `build_base`), làm sạch **`B05`** (chỉ chạy trên tập train ngoài: loại `433,987` dòng/năm = **`2.1467%`**, **không bật Hampel** theo `DEC-013`), và tập đặc trưng **`C07`** (`results/selected_features.json`: **`52` cột**, `[C01, C02, C03, C04]`, `categorical_cols = ["building_id", "site_id", "primary_use_code"]`).
-> **Giao thức & tính trung thực độ đo (`DEC-006`, `DEC-011`):** 4-fold cross-validation theo tháng `fold_id = (month - 1) % 4` (`F0={1,5,9}`, `F1={2,6,10}`, `F2={3,7,11}`, `F3={4,8,12}`, `SEED=42`), giữ nguyên `src/config.py` và `src/common.py` **100% nguyên văn** (`DEC-003`). Mọi độ đo chính là **pooled OOF RMSLE** trên `eval_mask` (`19,867,540` dòng hợp lệ; loại `348,560` dòng lỗi điện Site 0 `< 2016-05-21`). Gắn nhãn tách bạch: **`reference_cv`** (không early stopping trên val), **`selection_cv`** (có outer-val early stopping hoặc fit trọng số trên cùng OOF — *có thiên lệch lạc quan nhẹ*), **`cross_fitted_blend_over_selection_cv_oof` / `selection_cv_cross_fitted_weights`** (trọng số ensemble cross-fit không thiên lệch trên OOF đã có ES), và **`DIAGNOSTIC`** (`independent = false` cho holdout `T1–9 → T10–12`).
-> **Chính sách phần cứng & nộp bài (`DEC-010`, `DEC-022`):** Apple M1 Pro (`8P+2E`, `16.0 GiB` RAM), `threads = 6`, tuần tự theo `(meter, fold)`, `n_jobs = 1` cho Optuna (**0 song song lồng nhau**), mọi phiên đều dưới trần mềm **`6.5 GiB` RSS** (tối đa `6.2427 GiB`). Tổng `data/cache/` sau Phase 04: **`5.0035 GiB`** (`<= 25.0 GiB`). Trạng thái Kaggle: **`NOT SUBMITTED`**.
-> **Truy xuất nguồn (Provenance):** `results/ablation_D.csv` (7 cột), `results/ablation_D_details.csv`, `results/best_params.json`, `results/ensemble_weights.json`, `results/cv_results.csv`, `results/ablation_pipeline{,_details}.csv`, `results/temporal_eval.{csv,json}`, `results/error_analysis_full.json`, `results/error_by_{meter,site,primary_use,month}.csv`, `artifacts/manifests/D0{0..6}_full.json`, `artifacts/manifests/optuna_{lgbm,catboost}_standard_trials.json`. Cổng QA đã xác nhận độc lập: **`G4: PASS`** (`#56`) và **`G5-partial` (tuning): PASS** (`#62`); **`G5/G6`** đang được `qa-verifier` kiểm toán độc lập (`#64`).
+> **Giao thức & tính trung thực độ đo (`DEC-006`, `DEC-011`, `DEC-024`):** 4-fold cross-validation theo tháng `fold_id = (month - 1) % 4` (`F0={1,5,9}`, `F1={2,6,10}`, `F2={3,7,11}`, `F3={4,8,12}`, `SEED=42`), giữ nguyên `src/config.py` và `src/common.py` **100% nguyên văn** (`DEC-003`). Mọi độ đo chính là **pooled OOF RMSLE** trên `eval_mask` (`19,867,540` dòng hợp lệ; loại `348,560` dòng lỗi điện Site 0 `< 2016-05-21`). Gắn nhãn tách bạch: **`reference_cv`** (không early stopping trên val), **`selection_cv`** (có outer-val early stopping hoặc fit trọng số trên cùng OOF — *có thiên lệch lạc quan nhẹ*), **`cross_fitted_blend_over_selection_cv_oof` / `selection_cv_cross_fitted_weights`** (trọng số đơn hình được cross-fit ở **tầng 8** trên OOF `selection_cv` — khử độ lạc quan fit trọng số same-OOF, **KHÔNG** phải fully nested independent CV; xem *8-Layer Non-Nested Dependency Disclosure* bên dưới), và **`DIAGNOSTIC`** (`independent = false` cho holdout `T1–9 → T10–12`).
+> **Chính sách phần cứng & nộp bài (`DEC-010`, `DEC-022`):** Apple M1 Pro (`8P+2E`, `16.0 GiB` RAM), `threads = 6`, tuần tự theo `(meter, fold)`, `n_jobs = 1` cho Optuna (**0 song song lồng nhau**), mọi phiên đều dưới trần mềm **`6.5 GiB` RSS** (tối đa `6.2427 GiB`). Tổng `data/cache/` sau Phase 04: **`5.0035 GiB`** (`5.7467 GiB` sau Phase 05, `<= 25.0 GiB`). Trạng thái Kaggle: **`NOT SUBMITTED`**.
+> **Truy xuất nguồn (Provenance):** `results/ablation_D.csv` (7 cột), `results/ablation_D_details.csv`, `results/best_params.json`, `results/ensemble_weights.json`, `results/cv_results.csv`, `results/ablation_pipeline{,_details}.csv`, `results/temporal_eval.{csv,json}`, `results/error_analysis_full.json`, `results/error_by_{meter,site,primary_use,month}.csv`, `artifacts/manifests/D0{0..6}_full.json`, `artifacts/manifests/optuna_{lgbm,catboost}_standard_trials.json`. Mốc nền cục bộ Phase 00–07 (offline commit `4f00d556`, `pipeline_code_fingerprint = 44e442cf9b7f...`): **`G4/G5/G6: PASS`** (`#56`, `#62`, `#69`; tổng **`G0–G11: 12/12 PASS`**). Đối chiếu nhánh `yuhmad`: **`R09-01–R09-07: PASS` (`7/7`)**, **Phase 11 `Q11-01–Q11-11: PENDING QA`**. *(Tái lập `DEC-022` bằng `python -m scripts.evaluate --profile full --weight-prune-threshold 0.005`; mặc định CLI giữ `0.0` theo `DEC-P09-06`.)*
 
 ---
 
@@ -35,7 +35,7 @@ Tất cả các lớp tuân thủ **`DEC-018`** (hỗ trợ đồng thời const
      - `100` vòng: **`84.24s`** (`0.842s/vòng`), `rmsle = 0.716762`, peak `3.79 GiB`.
      - Tốc độ thuần gia tăng: **`(84.24 − 44.50) / 50 = 0.795 s/vòng`** (`~4.76s` khởi tạo) → chốt ngân sách `D02` là `iterations = 400, lr = 0.10, depth = 6, border_count = 128, max_ctr_complexity = 1, l2_leaf_reg = 5.0, random_strength = 1.0, bagging_temperature = 0.5, es = 50` (thực tế chạy **`31.78` phút**).
 3. **`RidgeModel` (alias `Ridge = RidgeModel`, `DEC-008` — `D03`):** Mô hình tuyến tính điều chuẩn L2 (`alpha = 10.0`, `solver = "lsqr"`, `max_iter = 1000`, `tol = 1e-4`, `predict_chunk_size = 1,000,000`). Pipeline **thuần thưa (`float32 csr_matrix`)** dùng `OneHotEncoder(handle_unknown="ignore", sparse_output=True)` + điền trung vị & chuẩn hóa fit trên train; **0 lời gọi `.toarray()`/`.todense()`** (đã được bảo vệ bởi monkeypatch anti-densification test trong `tests/test_models.py`). **KHÔNG bật Hampel filter** (`use_hampel = False`, tuân thủ chặt `DEC-013`).
-4. **`EnsembleModel` (`D06`):** Tổ hợp tuyến tính trong **không gian `log1p`** trên đơn hình xác suất ($w_k \ge 0,\; \sum_k w_k = 1$) tối ưu bằng SLSQP qua tích Gram phần dư theo chunk (tránh cấp phát ma trận $E^T E$ lớn). So sánh 4 chiến lược cho từng meter: *best single*, *equal-weight* (`D06_EQUAL`), *same-OOF SLSQP* (`D06_SELCV`, optimistic), và **cross-fitted out-of-fold SLSQP** (`D06_CF`: trọng số của fold $k$ chỉ fit trên 3 fold $j \ne k$; chọn ensemble khi và chỉ khi `cf_rmsle < best_single_rmsle`). Áp dụng **làm thưa trọng số `DEC-022` (`thr = 0.005`)**: đưa các trọng số `< 0.005` về `0.0` rồi chuẩn hóa lại $\sum w_k = 1$ (`|sum - 1| <= 1e-9`), đồng thời **lưu cả trọng số thô lẫn trọng số đã cắt tỉa** trong `results/ensemble_weights.json`.
+4. **`EnsembleModel` (`D06`):** Tổ hợp tuyến tính trong **không gian `log1p`** trên đơn hình xác suất ($w_k \ge 0,\; \sum_k w_k = 1$) tối ưu bằng SLSQP qua tích Gram phần dư theo chunk (tránh cấp phát ma trận $E^T E$ lớn). So sánh 4 chiến lược cho từng meter: *best single*, *equal-weight* (`D06_EQUAL`), *same-OOF SLSQP* (`D06_SELCV`, optimistic), và **cross-fitted out-of-fold SLSQP ở tầng trọng số thứ 8** (`D06_CF`: trọng số của fold $k$ chỉ fit trên 3 fold $j \ne k$ trên OOF `selection_cv`; chọn ensemble khi và chỉ khi `cf_rmsle < best_single_rmsle` — **không** phải nested independent CV, xem `REV-02` bên dưới). Áp dụng **làm thưa trọng số hậu kiểm `DEC-022` (`thr = 0.005`, truyền tường minh `--weight-prune-threshold 0.005` vì mặc định CLI giữ `0.0` theo `DEC-P09-06`)**: đưa các trọng số `< 0.005` về `0.0` rồi chuẩn hóa lại $\sum w_k = 1$ (`|sum - 1| <= 1e-9`), đồng thời **lưu cả trọng số thô lẫn trọng số đã cắt tỉa** trong `results/ensemble_weights.json`. *(Đính chính `DEC-P09-05`: chuỗi mô tả cũ `"unbiased"` trong trường `"selection_rule"` của hai tệp bất biến `results/ensemble_weights.json:15` & `results/ensemble_weights_smoke.json:12` đã được bác bỏ/giải trình tại `DEC-024`, không sửa JSON gốc.)*
 
 ### 2. Tinh chỉnh Optuna có giới hạn & lưu trữ bền vững trên `standard` (`5,475,543` dòng, `297` tòa, `16` site, `C07` `52` cột)
 
@@ -104,7 +104,10 @@ Lưu trữ SQLite bền vững tại `data/cache/standard/optuna/{lgbm,catboost}
 | `D06_CF` *(raw `#59`)* | `cross_fitted_blend_over_selection_cv_oof` | 0.802827 | 1.055493 | 0.483660 | 1.034289 | 1.133371 | 1.292546 | 0.803146 | 0.855968 | 0.790478 | 0.760600 |
 | **`D06` (`D06_CF` pruned)** | `cross_fitted_blend_over_selection_cv_oof` | **0.802803** | **1.055476** | **0.483660** | **1.034224** | **1.133342** | **1.292546** | **0.803146** | **0.855968** | **0.790383** | **0.760600** |
 
-*\*Khoảng cách lạc quan (optimism gap) giữa same-OOF và cross-fitted: `D06_CF − D06_SELCV = +0.000909` (`0.802803 − 0.801895`). Các độ lệch cặp quan trọng: `D04 − D01 = -0.002639` (`3/4` meter: `M0 +0.010759, M1 -0.012504, M2 -0.011837, M3 -0.008064`); `D05 − D02 = -0.079515` (`4/4` meter: `M0 -0.081193, M1 -0.090900, M2 -0.093694, M3 -0.065422`); `D06 − D04 = -0.005720` (`4/4` meter); `D06 − A00 = -0.209187` (`-20.67%`).*
+*\*Khoảng cách lạc quan (optimism gap) ở tầng trọng số giữa same-OOF và cross-fitted: `D06_CF − D06_SELCV = +0.000909` (`0.802803 − 0.801895`). Các độ lệch cặp quan trọng: `D04 − D01 = -0.002639` (`3/4` meter: `M0 +0.010759, M1 -0.012504, M2 -0.011837, M3 -0.008064`); `D05 − D02 = -0.079515` (`4/4` meter: `M0 -0.081193, M1 -0.090900, M2 -0.093694, M3 -0.065422`); `D06 − D04 = -0.005720` (`4/4` meter); `D06 − A00 = -0.209187` (`-20.67%`).*
+
+> **8-Layer Non-Nested Dependency Disclosure (`REV-02` / `DEC-024`):**
+> `D06_CF` (`0.802803`) **CHỈ cross-fit tầng 8** (ước lượng trọng số đơn hình trên OOF `selection_cv`); **7 tầng phía trên vẫn non-nested** trên cùng 4 fold tháng năm 2016: **(1)** chọn `A00–A09` & nội suy thời tiết hai chiều *transductive* 2016–2018; **(2)** chọn luật làm sạch `B05`; **(3)** chọn `52` cột `C07`; **(4)** Optuna HPO trên `standard` dùng cùng 4 fold `F0..F3`; **(5)** early stopping chưa che `eval_mask` trên outer-val (inner-split ES `DEC-006` ở trạng thái **`DEFERRED`**); **(6)** chọn ngưỡng cắt tỉa `DEC-022` `thr = 0.005` hậu kiểm (`raw 0.802827 → pruned 0.802803`, **`Δ = -0.000023201`**); **(7)** cổng `cf_rmsle < best_single_rmsle`. Do đó `D06_CF` **KHÔNG** phải independent test score và vẫn tiềm ẩn thiên lệch chọn lọc & phụ thuộc chéo giữa các fold.
 
 #### Số vòng dừng sớm `best_iteration` (1-based) trên 4 fold (`results/best_params.json`)
 
@@ -123,28 +126,28 @@ Lưu trữ SQLite bền vững tại `data/cache/standard/optuna/{lgbm,catboost}
 ![Heatmap RMSLE theo Mô hình x Meter và Mô hình x Fold](figures/P_meter_fold_heatmap.png)
 *Hình D2 (`P_meter_fold_heatmap.png`, `1836×1083`, 150 DPI — Phạm vi: **Actual full**, `results/cv_results.csv`): Bản đồ nhiệt RMSLE trên 4 meter và 4 fold cho toàn bộ mô hình đơn và biến thể ensemble.*
 
-### 3. Bảng trọng số Ensemble `D06`: Thô (`raw_unpruned`) vs Cắt tỉa `DEC-022` (`thr = 0.005`, `18 → 11` fits)
+### 3. Bảng trọng số Ensemble `D06`: Thô (`raw_unpruned`) vs Cắt tỉa `DEC-022` (`thr = 0.005`, `19 > 0.0` [`18 > 1e-18`] → `11` fits)
 
-| Meter | Loại trọng số | `D01` (LGBM) | `D02` (CB) | `D03` (Ridge) | `D04` (LGBM*) | `D05` (CB*) | Active | RMSLE | `Δ vs Best Single` |
+| Meter | Loại trọng số | `D01` (LGBM) | `D02` (CB) | `D03` (Ridge) | `D04` (LGBM*) | `D05` (CB*) | Active (`>0`) | RMSLE | `Δ vs Best Single` |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`M0`** | `raw_unpruned` CF | `0.644605` | `4.39e-18` | `2.31e-18` | `0.355395` | `3.92e-18` | `5` | 0.483660 | -0.001930 *(vs `D01`)* |
 | **`M0`** | **`pruned` CF (`DEC-022`)** | **`0.644605`** | `0.000000` | `0.000000` | **`0.355395`** | `0.000000` | **`2`** | **0.483660** | **-0.001930** |
 | **`M1`** | `raw_unpruned` CF | `0.239952` | `1.76e-18` | `0.001028` | `0.759020` | `0.000000` | `4` | 1.034289 | -0.001004 *(vs `D04`)* |
 | **`M1`** | **`pruned` CF (`DEC-022`)** | **`0.240173`** | `0.000000` | `0.000000` | **`0.759827`** | `0.000000` | **`2`** | **1.034224** | **-0.001069** |
-| **`M2`** | `raw_unpruned` CF | `0.303010` | `2.14e-18` | `0.000941` | `0.696049` | `6.28e-19` | `4` | 1.133371 | -0.002190 *(vs `D04`)* |
+| **`M2`** | `raw_unpruned` CF | `0.303010` | `2.14e-18` | `0.000941` | `0.696049` | `6.28e-19` | `5` *(`4 > 1e-18`)* | 1.133371 | -0.002190 *(vs `D04`)* |
 | **`M2`** | **`pruned` CF (`DEC-022`)** | **`0.303277`** | `0.000000` | `0.000000` | **`0.696723`** | `0.000000` | **`2`** | **1.133342** | **-0.002219** |
 | **`M3`** | `raw_unpruned` CF | `0.209345` | `0.008976` | `0.011293` | `0.546799` | `0.223587` | `5` | 1.292546 | -0.004450 *(vs `D04`)* |
 | **`M3`** | **`pruned` CF (`DEC-022`)** | **`0.209345`** | **`0.008976`** | **`0.011293`** | **`0.546799`** | **`0.223587`** | **`5`** | **1.292546** | **-0.004450** |
 
 - **Trên `M3` (nước nóng), cả 3 họ mô hình đều đóng góp thực chất:** LightGBM `75.61%` (`D01 0.209345 + D04 0.546799`), CatBoost **`23.26%`** (`D05 0.223587 + D02 0.008976`), và Ridge **`1.13%`** (`D03 0.011293`).
-- Cắt tỉa `< 0.005` giảm **`18 → 11` mô hình hoạt động (`-38.9%`)** và còn **cải thiện nhẹ** pooled CF RMSLE **`-0.000024`** (`0.802827 → 0.802803`) do loại nhiễu `D03` đơn fold trên `M1/M2` (`M1: -0.000065`, `M2: -0.000029`).
+- Cắt tỉa hậu kiểm `< 0.005` giảm **`19` trọng số `> 0.0` (`18` `> 1e-18`) → `11` mô hình hoạt động** (`-42.1%` vs `19` / `-38.9%` vs `18`) và cải thiện nhẹ pooled CF RMSLE **`Δ = -0.000023201`** (`0.802827 → 0.802803`) do loại nhiễu `D03` đơn fold trên `M1/M2` (`M1: -0.000065`, `M2: -0.000029`). Lệnh tái lập: `python -m scripts.evaluate --profile full --weight-prune-threshold 0.005` *(mặc định CLI là `0.0` theo `DEC-P09-06`)*.
 
 ![Trọng số ensemble theo meter và so sánh chiến lược kết hợp](figures/P_ensemble_weights.png)
 *Hình D3 (`P_ensemble_weights.png`, `1798×866`, 150 DPI — Phạm vi: **Actual full**, `results/ensemble_weights.json`): Trọng số đơn hình `DEC-022` theo từng meter (`11` thành phần hoạt động) và so sánh `best single` vs `equal` vs `selection_cv` vs `cross_fitted` OOF.*
 
-### 4. Tóm tắt Đánh giá Tích hợp (`W4-INTEGRATED-EVAL`: LOCO, Holdout `T1–9→T10–12`, Phân tích sai số)
+### 4. Tóm tắt Đánh giá Tích hợp (`W4-INTEGRATED-EVAL`: Conditional LOCO, Holdout `T1–9→T10–12`, Phân tích sai số)
 
-#### 4.1 Ablation Leave-One-Component-Out (LOCO) toàn pipeline (`20,216,100` dòng, `results/ablation_pipeline*.csv`)
+#### 4.1 Conditional LOCO toàn pipeline (`20,216,100` dòng, `results/ablation_pipeline*.csv` — KHÔNG diễn giải nhân quả, `REV-03`)
 
 | `exp_id` | Thành phần bỏ | Số cột | `rmsle` | `rmsle_all_rows` | `Δ vs FINAL` *(>0 = có ích)* | `M0` | `M1` | `M2` | `M3` | Meter xấu đi | `decision` | `runtime_min` |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|---|---:|
@@ -154,12 +157,13 @@ Lưu trữ SQLite bền vững tại `data/cache/standard/optuna/{lgbm,catboost}
 | `NO_C` | Task C (features) | 7 | 0.954249 | 1.160036 | **+0.151446** | 0.604683 | 1.213918 | 1.358698 | 1.446549 | `4/4` | `component_helpful` | 18.9583 |
 | `NO_D` | Task D (tuning/ens) | 52 | 0.837973 | 1.083598 | **+0.035170** | 0.499047 | 1.087972 | 1.190159 | 1.333137 | `4/4` | `component_helpful` | 9.4486 *(reuse)* |
 
-- **Cả 4/4 thành phần đều `component_helpful`** (xếp hạng đóng góp biên: **#1 Task C `+0.151446`**, **#2 Task D `+0.035170`**, **#3 Task B `+0.013738`**, **#4 Task A `+0.004631`**).
-- **†Bẫy ghi nhớ trên `rmsle_all_rows` của `NO_B` (`0.813198` vs `FINAL` `1.055476`):** `NO_B` có `all_rows` thấp hơn **thuần túy vì giữ lại và học thuộc `348,560` dòng lỗi `0.0`** của Site 0 `M0 < 2016-05-21` trong tập train; trên `eval_mask` sạch (`19,867,540` dòng), bỏ Task B làm **xấu `+0.013738`** (`M0 +0.024522`, `F0 +0.044537`).
-- *Confounders ghi nhận trung thực:* `NO_A/B/C` dùng bộ siêu tham số & trọng số trung bình `selected_weights` đã tune trên `A09 + B05 + C07`; `NO_A` chạy `add_weather_features` trên thời tiết thô (fallback `isna()` cho cờ `*_missing`); `NO_D` là `reference_cv` 300 cây cố định.
+- **Cả 4/4 biến thể có `Δ vs FINAL > 0`** (`NO_C +0.151446`, `NO_D +0.035170`, `NO_B +0.013738`, `NO_A +0.004631`). **Cấm diễn giải nhân quả:** Đây là **Conditional LOCO** (độ nhạy có điều kiện khi giữ nguyên cấu hình chọn trên `FINAL`), **không** phải đóng góp nhân quả thuần túy của từng task.
+- **†Bẫy ghi nhớ trên `rmsle_all_rows` của `NO_B` (`0.813198` vs `FINAL` `1.055476`):** Trên `348,560` dòng lỗi `0.0` Site 0 `M0 < 2016-05-21`, `NO_B` (`clean_fn=None`) học thuộc `0.0` (`RMSLE = 0.592150` vs `D06 = 5.279875`); trên `eval_mask` sạch (`19,867,540` dòng), bỏ Task B làm tăng **`+0.013738`** (`M0 +0.024522`, `F0 +0.044537`; riêng `M3 -0.000969`).
+- **7 điểm khác biệt giao thức giữa `FINAL` và `NO_A/B/C/D` (`REV-03` / `DEC-024`):** (1) `FINAL` dùng `cf_per_fold_w[k]` theo từng fold vs `NO_A/B/C` dùng vector trung bình cố định `selected_weights` (`cf_mean_w`); (2) `FINAL` clip `>= 0` **trước** blend vs `NO_A/B/C` clip **sau** blend; (3) `NO_A/B/C` chạy outer-val unmasked ES vs `NO_D` dùng lại `D00` cố định `300` cây không ES (`reference_cv`); (4) `NO_A` chạy rolling theo số dòng kéo giãn qua **`3,848` giờ khuyết** và fallback `isna()` giữ **`52` cột** thay vì `48`; (5) `NO_B` (`clean_fn=None`) gây ghi nhớ Site 0 (`0.592150` vs `5.279875`) và đổi điểm dừng ES `M0-F0/F1`; (6) `NO_C` chuyển siêu tham số tune cho `52` cột sang `7` cột `BasicFeatures`; (7) checkpoint `EnsembleModel` của `NO_A/B/C` ghi `best_iteration: null`.
+- **Đối chứng chẩn đoán Phase 09 *(diagnostic evidence — KHÔNG phải thí nghiệm độc lập mới)*:** `FINAL@cf_mean_w = 0.801913` (`all_rows = 1.055154`, offset `-0.000890`); `NO_C (0.954249) vs AG-C00 (0.947198) = +0.007051` (thổi phồng chuyển siêu tham số); `NO_D_SINGLE_DEF = AG-D01 (0.811162) − 0.802803 = +0.008359`.
 
-![Biểu đồ ablation toàn pipeline (LOCO: FINAL vs NO_A/B/C/D)](figures/P_pipeline_ablation.png)
-*Hình D4 (`P_pipeline_ablation.png`, `1754×769`, 150 DPI — Phạm vi: **Actual full**, `results/ablation_pipeline.csv`): Tác động biên khi loại bỏ từng task khỏi hệ thống `FINAL`.*
+![Biểu đồ ablation toàn pipeline (Conditional LOCO: FINAL vs NO_A/B/C/D)](figures/P_pipeline_ablation.png)
+*Hình D4 (`P_pipeline_ablation.png`, `1754×769`, 150 DPI — Phạm vi: **Actual full**, `results/ablation_pipeline.csv`): Độ nhạy Conditional LOCO khi loại bỏ từng task khỏi hệ thống `FINAL` (diễn giải không nhân quả theo `REV-03`).*
 
 #### 4.2 Holdout thời gian `T1–9 → T10–12` — Nhãn **`DIAGNOSTIC`** (`independent = false`, `DEC-011`)
 
@@ -187,7 +191,16 @@ Lưu trữ SQLite bền vững tại `data/cache/standard/optuna/{lgbm,catboost}
   - *3 tốt nhất:* `(bldg 633, M0, S4, 0.0547, n = 8,780)`, `(bldg 750, M0, S6, 0.0616, n = 8,760)`, `(bldg 780, M0, S6, 0.0645, n = 8,775)`.
 
 ![Phân tích sai số và phần dư của D06 theo site, công năng, tháng và phân vị](figures/P_error_analysis_residuals.png)
-*Hình D5 (`P_error_analysis_residuals.png`, `1879×1410`, 150 DPI — Phạm vi: **Actual full**, `19,867,540` dòng masked): Phân bố sai số `D06` theo site, `primary_use`, tháng và phân vị phần dư thang `log1p`. (Biểu đồ `P_feature_importance.png` được bỏ qua với trạng thái `NOT RUN` chờ `scripts/train.py` xuất tầm quan trọng đặc trưng full-2016.)*
+*Hình D5 (`P_error_analysis_residuals.png`, `1879×1410`, 150 DPI — Phạm vi: **Actual full**, `19,867,540` dòng masked): Phân bố sai số `D06` theo site, `primary_use`, tháng và phân vị phần dư thang `log1p`. (Biểu đồ `P_feature_importance.png` được xuất ở bước sau `scripts/train.py --profile full`, xem `reports/final_report.md` Hình 11.)*
+
+#### 4.4 Đối chiếu tóm tắt với Official Upstream `main` (`6c91f1f8`) *(Reported CV — khác phần cứng & giao thức)*
+
+*(Tách `14` ID trùng bằng `GRP0-` [`070fa41c`, `ManhHaHuy06`], `GRP-` [`6c91f1f8`, `MinhAgain`, Windows + RTX 4060 GPU, shared same-OOF, 44 cột], `AG-` [nhánh `yuhmad`, macOS M1 Pro CPU, per-meter layer-8 CF, 52 cột], `SYN-` [dự trữ]. KHÔNG so thẳng như cùng giao thức; chi tiết đầy đủ tại `reports/final_report.md` §6.5.)*
+
+- **Mốc neo chung:** `GRP0-C00 = GRP-C00 = AG-C00 = 0.947198` *(Task C v1 `ManhHaHuy06`: `GRP0-C03 = 0.934731`, lưu tại `archive/group_upstream_taskC_v1/`)*.
+- **Task C:** `GRP-C06b` (44 cột) = **`0.864957`** vs `AG-C07` (52 cột) = **`0.837973`** (`Δ = -0.026984`, reported CV). **Không** diễn giải nhân quả tỷ số số học `85.2%` (`-0.026984 / -0.031667`): `AG-C07` giữ `month`/`dayofyear` nguyên (nội suy sắc hơn dưới CV xen kẽ modulo-4) vs upstream `GRP-C08` mượt `sin_doy/cos_doy = 0.873318`; trên Ridge chỉ lệch `-0.003636`.
+- **CatBoost (Upstream GPU RTX 4060 vượt trội CPU):** `GRP-D03 = 0.904564` vs `AG-D02 = 0.976574` (`+0.072010`); `GRP-D05 = 0.864304` vs `AG-D05 = 0.897060` (`+0.032756`). Không chạy thêm CatBoost dưới Option A (`P1` trong hàng đợi `v2.0`).
+- **Final Ensemble:** `GRP-D06` (shared same-OOF) = **`0.834470`** vs `AG-D06_CF` (per-meter layer-8 CF) = **`0.802803`** (`Δ = -0.031667`; tham chiếu same-OOF: `AG-D06_SELCV = 0.801895`). Holdout `T1–9 → T10–12 = 1.032539` (`M0 = 0.591731`, `DIAGNOSTIC`).
 
 ### 5. Bảng kiểm thử E2E cô lập — `SMOKE` *(KHÔNG so với full; `32` tòa, `608,203` dòng, `19` cột `C07` smoke)*
 
@@ -218,7 +231,7 @@ Chốt **`D06` (`EnsembleModel` theo từng meter, trọng số cross-fitted là
    - Khi chạy full 20.2M dòng, `D04` vượt mạnh `D01` trên `M1` (`-0.012504`), `M2` (`-0.011837`) và `M3` (`-0.008064`), nhưng tăng `+0.010759` trên `M0` (`0.496349` vs `0.485590`).
    - **Chẩn đoán:** Do cấu hình `M0` của `D04` học rất nhanh (`lr = 0.0777, num_leaves = 223`), trên 2 fold chứa nhiều dòng lỗi `0.0` Site 0 chưa bị che khỏi `X_val` là `F0` (`Jan, May, Sep`) và `F1` (`Feb, Jun, Oct`), RMSE unmasked bật tăng sớm khiến `D04` dừng ở chỉ **`36` cây (`0.5236` vs `D01` `0.4819` @ `1020`)** và **`175` cây (`0.5399` vs `D01` `0.5327` @ `946`)**! Ngược lại, trên hai fold ít lỗi hơn `F2` (`491` cây: `0.4934` vs `0.4981`) và `F3` (`647` cây: `0.4218` vs `0.4252`), `D04` thắng `D01`. Tổ hợp `0.6446 D01 + 0.3554 D04` khai thác đồng thời sự ổn định của `D01` và độ sắc của `D04`.
 3. **Bứt phá của `D05` CatBoost (`-0.079515` vs `D02`) & giá trị đa dạng đa họ:** Dù `D02` (`0.976574`) bị underfit ở trần `400` cây depth-6, tinh chỉnh `D05` (`depth 7–8`, `rsm 0.7–0.8`, `ctr=2` trên `M3`, `500–800` cây) giảm **`-0.079515`** xuống `0.897060` (thắng `D03` `-0.190024` và **thắng `D00` trên `M3`: `1.325798` vs `1.333137`**). Nhờ sai số ít tương quan với leaf-wise LightGBM, CatBoost chiếm tới **`23.26%`** trọng số `M3` (cùng Ridge `1.13%`), đem lại mức giảm ensemble lớn nhất toàn hệ thống (`-0.004450` trên `M3`).
-4. **Cơ sở của `D06_CF` vs `D06_SELCV` và `D06_EQUAL`:** `D06_EQUAL` (`0.858975`) kéo tụt điểm nặng (`+0.050452` so với `D04`) vì gán đều `20%` cho `Ridge`/`D02`. Báo cáo chọn `D06_CF` (`0.802803`) thay vì `D06_SELCV` (`0.801895`) để tránh thiên lệch lạc quan `~0.0009` từ việc fit và chấm trọng số trên cùng OOF (`DEC-006`).
+4. **Cơ sở của `D06_CF` vs `D06_SELCV` và `D06_EQUAL`:** `D06_EQUAL` (`0.858975`) kéo tụt điểm nặng (`+0.050452` so với `D04`) vì gán đều `20%` cho `Ridge`/`D02`. Báo cáo chọn `D06_CF` (`0.802803`) thay vì `D06_SELCV` (`0.801895`) để loại bỏ thiên lệch lạc quan tầng trọng số **`+0.000909`** (`DEC-006`) — đồng thời ghi nhận rõ 7 tầng phía trên vẫn non-nested (`REV-02`, không phải independent test score).
 5. **Khép lại tiến trình `A → B → C → D`:** `A00` (`1.011990`, 14 cột) / `B00` (`1.017312`, 7 cột) → `B05 = C00` (`0.947198`) → `C07 = D00` (`0.837973`) → `D01` (`0.811162`) → `D04` (`0.808523`) → **`D06` (`0.802803`)** — giảm **`-0.209187` (`-20.67%`)** so với `A00` và **`-0.144395` (`-15.24%`)** so với `C00`!
 
 ---
@@ -229,8 +242,8 @@ Chốt **`D06` (`EnsembleModel` theo từng meter, trọng số cross-fitted là
 |---|---|---|
 | Phạm vi meter & mô hình | Chủ yếu điện (`M0`), ít đa dạng | **Đủ 4 meter (`20.2M` dòng)** và **đủ 3 họ mô hình** (`LGBMModel`, `CatBoostModel`, sparse `RidgeModel`), tất cả tuân thủ trần `< 6.5 GiB` RAM |
 | Tinh chỉnh siêu tham số | Thủ công hoặc grid hẹp | **Optuna lưu SQLite bền vững** (`standard` `5.48M` dòng, `n_jobs=1`, `31` trial `D04+D05`, gài sẵn `t0`, log cả trial pruned) + xác nhận lại trên **full `20.2M` dòng** |
-| Kết hợp mô hình & tính trung thực | Trọng số cố định hoặc fit trên cùng OOF không cảnh báo | SLSQP đơn hình theo meter trong `log1p`, tách bạch **`D06_EQUAL` / `D06_SELCV` / `D06_CF`**, làm thưa minh bạch **`DEC-022` (`18 → 11` fits)**, gắn nhãn `selection_cv` vs `reference_cv` |
-| Đánh giá toàn diện | Thiếu LOCO & phân tích phần dư sâu | Bổ sung **LOCO full 20.2M** (`FINAL` vs `NO_A/B/C/D`), holdout **`T1–9→T10–12` `DIAGNOSTIC`** (số cây cố định, không nhìn nhãn Q4), và phân tích sai số không chọn lọc |
+| Kết hợp mô hình & tính trung thực | Trọng số cố định hoặc fit trên cùng OOF không cảnh báo | SLSQP đơn hình theo meter trong `log1p`, tách bạch **`D06_EQUAL` / `D06_SELCV` / `D06_CF`** (công bố 8 tầng non-nested `REV-02`), làm thưa **`DEC-022` (`19 > 0 / 18 > 1e-18 → 11` fits)**, gắn nhãn `selection_cv` vs `reference_cv` |
+| Đánh giá toàn diện | Thiếu LOCO & phân tích phần dư sâu | Bổ sung **Conditional LOCO full 20.2M** (`FINAL` vs `NO_A/B/C/D`, không nhân quả), holdout **`T1–9→T10–12` `DIAGNOSTIC`** (số cây cố định, không nhìn nhãn Q4), và phân tích sai số không chọn lọc |
 
 ---
 
@@ -240,7 +253,8 @@ Chốt **`D06` (`EnsembleModel` theo từng meter, trọng số cross-fitted là
 2. **Trần số cây trên CPU cho `CatBoost` (`D05`) và `D04 M1`:** `D05` chạm trần `500/700/800` trên đa số fold `M0–M2`; `D04 M1` chạm trần `3000` cây trên `3/4` fold (`[1598, 3000, 3000, 3000]`). Tăng số cây trên GPU/CPU mạnh hơn có thể cải thiện thêm `M1` và CatBoost diversity.
 3. **Số lượng trial Optuna giới hạn theo timeout:** `19` trial LGBM và `12` trial CatBoost (ví dụ `M1` LGBM `3` trial, `M0` CatBoost `2` trial) bị chặn bởi ngân sách thời gian trên laptop `16 GiB` RAM; vẫn đủ vượt `t0` trên đa số meter nhưng chưa vét cạn không gian tham số.
 4. **Chưa chạy biến thể `D03b` (`Ridge + Hampel` / clipping ngoại lai `bldg 1099` `21.9M`):** Theo `DEC-013`, `D03` bắt buộc dùng `B05` (`use_hampel=False`); ảnh hưởng của `building_id 1099` lên `Ridge` vẫn là hướng kiểm chứng mở.
-5. **Chưa có `P_feature_importance.png` và điểm Kaggle chính thức:** Tầm quan trọng đặc trưng full-2016 sẽ được xuất trong bước `W5-FULL-TRAIN-PREDICT` (`scripts/train.py`); tệp nộp bài giữ trạng thái **`NOT SUBMITTED`** (`DEC-010`).
+5. **Biểu đồ tầm quan trọng & điểm Kaggle chính thức:** `P_feature_importance.png` đã được xuất sau đó ở Phase 05 (`W5-FULL-TRAIN-PREDICT`, `G7 PASS` — xem `reports/final_report.md` Hình 11); tệp nộp bài giữ trạng thái **`NOT SUBMITTED`** (`DEC-010`).
+7. **Tính non-nested của `D06_CF` (`REV-02`) & kiểm tra inner-split ES (`DEC-006`):** Cross-fitting chỉ áp dụng ở tầng 8; bước kiểm tra inner-split ES ở trạng thái `DEFERRED` dưới Option A (xem `DEC-024`).
 6. **Sai số cao ở Site 14 (`1.2938`), tháng 10 (`1.0635`) và ngoại suy Q4 (`1.032539`):** Do các chuỗi dị thường đơn lẻ (`bldg 1021` `4.5549`, `bldg 53` `4.1416`, `bldg 783` `3.0805`) và chuyển mùa thu/đông chưa được lọc riêng hoặc mô hình hóa chuyển chế độ.
 
 ---

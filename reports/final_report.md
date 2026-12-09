@@ -1,9 +1,10 @@
 # Báo cáo Tổng kết: Dự báo Tiêu thụ Năng lượng Tòa nhà (ASHRAE Great Energy Predictor III)
 
 > **Môn học:** Nhập môn Học máy và Khai phá dữ liệu · **Đề tài:** Kaggle `ashrae-energy-prediction`
-> **Nhóm thực hiện:** `[Chưa điền / Theo danh sách nhóm]` · **Giảng viên hướng dẫn:** `[Chưa điền / Theo danh sách lớp]`
-> **Phiên bản hệ thống:** `v1.0.0` · **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010`)
-> **Báo cáo chi tiết từng thành phần:** [Task A](task_A.md) · [Task B](task_B.md) · [Task C](task_C.md) · [Task D](task_D.md) · [Bảng đồng bộ tự động](_generated_tables.md) · [Slide trình chiếu](presentation.md) · [Hướng dẫn bảo vệ (36 Q&A)](defense_guide.md) · [Danh mục artifact](artifact_inventory.md)
+> **Nhánh kho mã:** `yuhmad` (*Personal Improved Edition — Proposed Candidate*, `DEC-P10-01`: rẽ single-parent Strategy G2 từ upstream `main` `6c91f1f8`, **KHÔNG** thay thế nhánh `main` chính thức và **CHƯA** được cả nhóm phê duyệt)
+> **Nhóm thực hiện:** `[Chưa điền / Theo danh sách nhóm]` *(danh tính Git xác minh: `MinhAgain`, `ManhHaHuy06`, `yuhmad` — `DEC-P09-07`)* · **Giảng viên hướng dẫn:** `[Chưa điền / Theo danh sách lớp]`
+> **Phiên bản hệ thống:** `v1.0.0` (tích hợp Phase 10, `pipeline_code_fingerprint = 44e442cf9b7f...`) · **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010`)
+> **Báo cáo chi tiết từng thành phần:** [Task A](task_A.md) · [Task B](task_B.md) · [Task C](task_C.md) · [Task D](task_D.md) · [Bảng đồng bộ tự động](_generated_tables.md) · [Slide trình chiếu](presentation.md) · [Hướng dẫn bảo vệ (39 Q&A)](defense_guide.md) · [Danh mục artifact](artifact_inventory.md)
 
 ---
 
@@ -16,10 +17,10 @@ Sử dụng giao thức **4-fold cross-validation theo tháng** (`fold_id = (mon
 - **`A00`** *(dữ liệu thô + `AFeatures` 14 cột, `reference_cv`)*: **`1.011990`** *(lịch sử `1.011991`)* → **`A09`** *(căn múi giờ, lưới 26,304h/site, nội suy gió vòng tròn, 4 cờ `*_missing`, MICE)*: **`1.006462`** (`-0.005528`, `4/4` meter).
 - **`B00`** *(`A09` + `BasicFeatures` 7 cột, chưa làm sạch)*: **`1.017312`** → **`B05` (`= C00`)** *(lọc lỗi Site 0 + outage đồng loạt `<= 168h`, loại `433,987` = **`2.1467%`**)*: **`0.947198`** (`-0.070114`, `4/4` meter, khớp lịch sử `0.000000`).
 - **`C07` (`= D00`)** *(`52` đặc trưng chọn lọc `[C01, C02, C03, C04]`, loại `C05`/`C06`, `G3 PASS` `27/27`)*: **`0.837973`** (`-0.109225` vs `C00`, `4/4` meter).
-- **`D01`** *(`LGBMModel` default ES, `selection_cv`)*: **`0.811162`** → **`D04`** *(`LGBMModel` Optuna ES)*: **`0.808523`** → **`D06` (`D06_CF` cross-fitted, làm thưa `DEC-022` `thr=0.005`, `11` mô hình hoạt động)**: **`0.802803`** *(all-rows `1.055476`; `D06_SELCV` lạc quan `0.801895`)* — giảm **`-0.209187` (`-20.67%`)** so với `A00` và **`-0.144395` (`-15.24%`)** so với `C00`.
-- **Ablation toàn pipeline (LOCO):** Cả **4/4 thành phần** đều hữu ích (`NO_C +0.151446`, `NO_D +0.035170`, `NO_B +0.013738`, `NO_A +0.004631`).
+- **`D01`** *(`LGBMModel` default ES, `selection_cv`)*: **`0.811162`** → **`D04`** *(`LGBMModel` Optuna ES)*: **`0.808523`** → **`D06` (`D06_CF`, cross-fitted ở tầng trọng số đơn hình thứ 8 trên OOF `selection_cv` — KHÔNG phải nested independent CV; cắt tỉa `DEC-022` `thr=0.005`, `11` fits từ `19 > 0` / `18 > 1e-18`)**: **`0.802803`** *(all-rows `1.055476`; raw unpruned `D06_CF_RAW = 0.802827`, `Δ = -0.000023201`; `D06_SELCV` lạc quan `0.801895`, optimism gap `+0.000909`)* — giảm **`-0.209187` (`-20.67%`)** so với `A00` và **`-0.144395` (`-15.24%`)** so với `C00`.
+- **Ablation toàn pipeline (Conditional LOCO — độ nhạy có điều kiện, KHÔNG diễn giải nhân quả, `REV-03`):** Cả **4/4 biến thể** tăng RMSLE khi rút khỏi `FINAL` (`NO_C +0.151446`, `NO_D +0.035170`, `NO_B +0.013738`, `NO_A +0.004631`; xem 7 điểm lệch giao thức & bằng chứng chẩn đoán tại Mục 7).
 - **Holdout thời gian `T1–9 → T10–12` (`DIAGNOSTIC`, `independent = false`):** Pooled **`1.032539`**, mốc `M0` **`0.591731`** (số cây cố định từ CV, không nhìn nhãn Q4).
-- **Huấn luyện cuối, Tệp nộp bài & QA:** Đóng băng **`11/11` mô hình + `4/4` `FeatureBuilder`** (`177.61 MiB`, reload parity `0.000e+00`, **`G7: PASS`**); xuất **`outputs/submission.csv`** gồm **`41,697,600` dòng** (`796,110,351 B` = `759.23 MiB`, SHA-256 `8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`), kiểm định streaming độc lập **`PASS` (`G8: PASS`)**, trạng thái **`NOT SUBMITTED`**. Cổng QA độc lập: **`G0–G9: PASS`** (`118/118 pytest`, `73/73` manifest JSON); **`G10–G11: PENDING QA SIGN-OFF`**.
+- **Huấn luyện cuối, Tệp nộp bài & QA:** Đóng băng **`11/11` mô hình + `4/4` `FeatureBuilder`** (`177.61 MiB`, reload parity `0.000e+00`, **`G7: PASS`**); xuất **`outputs/submission.csv`** gồm **`41,697,600` dòng** (`796,110,351 B` = `759.23 MiB`, SHA-256 `8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`), kiểm định streaming độc lập **`PASS` (`G8: PASS`)**, trạng thái **`NOT SUBMITTED`**. Mốc nền cục bộ Phase 00–07 (offline commit `4f00d556`, `pipeline_code_fingerprint = 44e442cf9b7f...`): **`G0–G11: PASS` (`12/12` gate; historical Phase 06 `G9` `pytest`: `118 passed, 0 failed, 0 skipped` trong `18.41s`; `73/73` manifest JSON)**. Đối chiếu Phase 09: **`R09-01–R09-07: PASS` (`7/7`)**. Kiểm định nhánh `yuhmad`: **Phase 11 `Q11-01–Q11-11: PENDING QA`**.
 
 ---
 
@@ -30,11 +31,11 @@ Dự báo phụ tải năng lượng theo giờ của tòa nhà thương mại/g
 **Mục tiêu cụ thể của nhóm (`PROJECT_CONTRACT.md` v1.0):**
 1. **Phủ trọn cả 4 loại công tơ (`M0–M3`) ở đơn vị gốc** (bao gồm `kBTU` của Site 0).
 2. **Thiết kế 4 mô-đun độc lập, ghép nối chuẩn hóa** (`Task A` thời tiết/múi giờ/metadata, `Task B` làm sạch dị thường, `Task C` đặc trưng chống rò rỉ, `Task D` đa họ mô hình + Optuna + ensemble), giữ nguyên `src/config.py` và `src/common.py` **100% nguyên văn** (`DEC-003`).
-3. **Kiểm chứng thực nghiệm trung thực:** Mọi lựa chọn đều qua ablation 1-đổi-1 trên `20.22M` dòng, tách bạch rõ **historical / reproduced**, **smoke / standard / full**, và gắn nhãn thẳng thắn mức độ lạc quan của giao thức (`reference_cv`, `selection_cv`, `cross_fitted`, `DIAGNOSTIC`).
-4. **An toàn tài nguyên & tái lập:** Vận hành bền bỉ trong `<= 6.5 GiB` RAM mềm, có bộ unit test tự động (`pytest`), manifest §11 JSON chuẩn (`null` cho chỉ số chưa chạy, không bao giờ ghi `0`), và kiểm định độc lập qua các cổng QA (`G0–G11`).
+3. **Kiểm chứng thực nghiệm trung thực:** Mọi lựa chọn đều qua ablation 1-đổi-1 trên `20.22M` dòng, tách bạch rõ **historical / reproduced**, **smoke / standard / full**, và gắn nhãn thẳng thắn mức độ lạc quan của giao thức (`reference_cv`, `selection_cv`, `selection_cv_cross_fitted_weights` [chỉ cross-fit tầng 8 — không phải nested CV], `DIAGNOSTIC`).
+4. **An toàn tài nguyên & tái lập:** Vận hành bền bỉ trong `<= 6.5 GiB` RAM mềm, có bộ unit test tự động (`pytest`), manifest §11 JSON chuẩn (`null` cho chỉ số chưa chạy, không bao giờ ghi `0`), và kiểm định độc lập qua các cổng QA (`G0–G11`, `R09-01–R09-07`, `Q11-01–Q11-11`).
 
-**Thông tin nhóm *(để trống trung lập theo quy tắc không bịa đặt)*:**
-- Thành viên phụ trách Task A / B / C / D / Tích hợp: `[Chưa điền / Theo danh sách nhóm]`
+**Thông tin nhóm *(giữ placeholder cho thông tin hành chính chưa xác nhận theo `DEC-P09-07`)*:**
+- Thành viên phụ trách Task A / B / C / D / Tích hợp: `[Chưa điền / Theo danh sách nhóm]` *(danh tính đóng góp xác minh qua Git: `MinhAgain`, `ManhHaHuy06`, `yuhmad` — xem `docs/YUHMAD-BRANCH-PROVENANCE.md`)*
 - Giảng viên hướng dẫn / Học kỳ: `[Chưa điền / Theo danh sách lớp]`
 
 ---
@@ -71,8 +72,21 @@ Dự báo phụ tải năng lượng theo giờ của tòa nhà thương mại/g
 - **Tách bạch nhãn trung thực (`DEC-006`, `DEC-011`):**
   - `reference_cv`: cây cố định / tuyến tính, không dùng validation cho early stopping (`A00–A09`, `B00–B05`, `C00–C07`, `D00`, `D03`).
   - `selection_cv`: có outer-val early stopping (`D01, D02, D04, D05`) hoặc fit trọng số trên cùng OOF (`D06_SELCV`) — *thiên lệch lạc quan nhẹ*.
-  - `selection_cv_cross_fitted_weights` / `cross_fitted_blend_over_selection_cv_oof`: trọng số ensemble `D06_CF` được cross-fit ngoài fold trên OOF `selection_cv`.
+  - `selection_cv_cross_fitted_weights` / `cross_fitted_blend_over_selection_cv_oof`: trọng số ensemble `D06_CF` được cross-fit ngoài fold ở **tầng 8** trên OOF `selection_cv` — **KHÔNG** phải fully nested independent CV (xem hộp công bố 8 tầng bên dưới).
   - `DIAGNOSTIC` (`independent = false`): holdout `T1–9 → T10–12` (không dừng sớm trên Q4, nhưng đặc trưng/siêu tham số/trọng số đã nhìn CV 2016).
+
+> **8-Layer Non-Nested Dependency Disclosure (`REV-02` / `DEC-006` / `DEC-024`):**
+> Cross-fitting trọng số đơn hình `leave-one-fold-out` trong `D06_CF` (`0.802803`) **CHỈ áp dụng cho tầng 8** (ước lượng 5 trọng số tổ hợp trên mỗi meter, khử độ lạc quan same-OOF `D06_CF − D06_SELCV = 0.802803 − 0.801895 = +0.000909`). **Bảy tầng phía trên vẫn non-nested** (dùng chung 4 fold tháng năm 2016):
+> 1. **Tầng 1 — Tiền xử lý dữ liệu (`A00–A09`):** lựa chọn cấu hình trên CV 2016 + nội suy thời tiết hai chiều *transductive* trên toàn lưới `2016–2018` (`DEC-017`).
+> 2. **Tầng 2 — Luật làm sạch (`B05`):** lựa chọn quy tắc & ngưỡng trên CV 2016.
+> 3. **Tầng 3 — Chọn đặc trưng (`AG-C07`, `52` cột):** chọn tổ hợp `[C01, C02, C03, C04]` và loại `C05`/`C06` trên cùng 4 fold tháng.
+> 4. **Tầng 4 — Optuna HPO (`D04`, `D05`):** sàng lọc trên hồ sơ `standard` (`297` tòa) dùng **chính cùng** 4 fold chia tháng `F0..F3`.
+> 5. **Tầng 5 — Early stopping:** dừng sớm trên tập outer-validation `X_va, y_va` chưa che `eval_mask` (`src/evaluation.py:435`; bước kiểm tra inner-split ES của `DEC-006` ở trạng thái **`DEFERRED`** dưới Option A).
+> 6. **Tầng 6 — Cắt tỉa trọng số `DEC-022` (`thr = 0.005`):** ngưỡng được chọn **hậu kiểm (post-hoc)** sau khi quan sát ma trận trọng số OOF đầy đủ (`D06_CF_RAW = 0.802827 → D06_CF = 0.802803`, `Δ = -0.000023201`).
+> 7. **Tầng 7 — Cổng chọn ensemble:** quyết định `cf_rmsle < best_single_rmsle` theo từng meter.
+> 8. **Tầng 8 — Ước lượng trọng số đơn hình *(DUY NHẤT được cross-fit)*:** trọng số fold $k$ fit bằng SLSQP trên 3 fold $j \ne k$.
+>
+> **Hệ quả:** `D06_CF = 0.802803` **KHÔNG phải điểm kiểm thử độc lập (*independent test score*)** và vẫn tiềm ẩn thiên lệch chọn lọc cũng như phụ thuộc chéo giữa các fold. *(Đính chính `DEC-P09-05` Option A: hai tệp JSON bất biến `results/ensemble_weights.json:15` và `results/ensemble_weights_smoke.json:12` không bị sửa/chạy lại; cụm từ mô tả cũ `"unbiased"` trong trường `"selection_rule"` của hai tệp đó đã được đính chính chính thức là không chuẩn xác tại `DECISIONS.md` `DEC-024` và đã thay bằng diễn đạt chính xác trong `scripts/evaluate.py:586`.)*
 - **Ba hồ sơ dữ liệu (tất định theo tòa nhà nguyên vẹn — *cấm* random row sampling):** `smoke` (`4` site, `32` tòa, `608,203` dòng), `standard` (`16` site, `297` tòa, `5,475,543` dòng — dùng sàng lọc Optuna), `full` (`16` site, `1,449` tòa, `20,216,100` dòng).
 
 ---
@@ -140,7 +154,7 @@ Dự báo phụ tải năng lượng theo giờ của tòa nhà thương mại/g
 - **`RidgeModel` (`Ridge`, `DEC-008` — `D03`):** Tuyến tính L2 thuần thưa **`float32 csr_matrix`** (`OneHotEncoder`, `solver="lsqr"`, `alpha=10.0`, 0 `.toarray()`), **không bật Hampel** (`DEC-013`).
 - **Optuna có giới hạn & bền vững trên `standard` (`5,475,543` dòng, SQLite, `n_jobs=1`, gài `t0`):** `D04` **`19` trial** (`16` xong / `3` pruned / `0` fail, `37.80m`, peak `2.92 GiB`); `D05` **`12` trial** (`12` xong / `0` pruned / `0` fail, `31.52m`, peak `3.90 GiB`) — sau đó **xác nhận trên đủ `20.22M` dòng**.
 - **Chẩn đoán dừng sớm `D04 M0`:** Do `X_val` giữ nguyên chưa che `eval_mask`, cấu hình nhanh `lr=0.0777, leaves=223` bị dừng sớm ở **`F0 = 36` và `F1 = 175` cây** (vì RMSE tăng trên vùng `0.0` lỗi Site 0), trong khi thắng `D01` trên `F2` (`491`) và `F3` (`647`).
-- **Ensemble `D06` & làm thưa `DEC-022` (`thr = 0.005`):** Tối ưu SLSQP đơn hình trong không gian **`log1p`**, chọn trọng số **cross-fitted ngoài fold** (`D06_CF`). Đưa trọng số `< 0.005` (loại số dư `~1e-18` và Ridge `~0.001` trên `M1/M2`) về `0.0` và chuẩn hóa lại (`|sum-1| <= 1.11e-16`), giảm **`18 → 11` mô hình (`-38.9%`)**, **cải thiện nhẹ `-0.000024`** (`0.802827 → 0.802803`) và **giữ đủ cả 3 họ mô hình trên `M3`** (LGBM `75.61%`, CatBoost `23.26%`, Ridge `1.13%`).
+- **Ensemble `D06` & làm thưa `DEC-022` (`thr = 0.005`):** Tối ưu SLSQP đơn hình trong không gian **`log1p`**, chọn trọng số **cross-fitted ngoài fold ở tầng 8** trên OOF `selection_cv` (`D06_CF` — không phải nested CV; xem hộp 8 tầng ở Mục 3.2). Đưa trọng số `< 0.005` (loại số dư `~1e-18` và Ridge `~0.001` trên `M1/M2`) về `0.0` và chuẩn hóa lại (`|sum-1| <= 1.11e-16`), giảm **`19` trọng số `> 0.0` (`18` `> 1e-18`) → `11` mô hình hoạt động**, **cải thiện nhẹ `Δ = -0.000023201`** (`0.802827 → 0.802803`) và **giữ đủ cả 3 họ mô hình trên `M3`** (LGBM `75.61%`, CatBoost `23.26%`, Ridge `1.13%`). Để tái lập chính xác `DEC-022`, truyền tường minh `python -m scripts.evaluate --profile full --weight-prune-threshold 0.005` (mặc định CLI trong `scripts/evaluate.py` giữ `0.0` theo `DEC-P09-06`).
 
 ---
 
@@ -188,7 +202,7 @@ Dự báo phụ tải năng lượng theo giờ của tòa nhà thương mại/g
 
 - **`D04` vs `D01`:** `-0.002639` (`3/4` meter: `M1 -0.012504, M2 -0.011837, M3 -0.008064`, `M0 +0.010759`).
 - **`D05` vs `D02`:** **`-0.079515`** (`4/4` meter; vượt `D03` `-0.190024` và **thắng `D00` trên `M3`: `1.325798` vs `1.333137`**).
-- **`D06_CF` pruned vs `D06_CF` raw:** `0.802803` vs `0.802827` (`-0.000024`); optimism gap `CF − SELCV = +0.000909`.
+- **`D06_CF` pruned vs `D06_CF` raw:** `0.802803` vs `0.802827` (chính xác **`Δ = -0.000023201`**; hậu kiểm từ `19` trọng số `> 0.0` / `18` `> 1e-18` → `11` fits); optimism gap tầng trọng số `CF − SELCV = +0.000909`. *Tái lập CLI (`DEC-P09-06`):* `python -m scripts.evaluate --profile full --weight-prune-threshold 0.005` (default `0.0`). *Lưu ý `REV-02`:* `D06_CF` **không** phải independent nested CV (xem hộp 8 tầng ở Mục 3.2).
 - **Trọng số hoạt động (`11` fits, `|sum - 1| <= 1.11e-16`):**
   - `M0` (`0.483660`, `-0.001930` vs `D01`): `D01 = 0.644605`, `D04 = 0.355395`.
   - `M1` (`1.034224`, `-0.001069` vs `D04`): `D01 = 0.240173`, `D04 = 0.759827`.
@@ -209,11 +223,32 @@ Dự báo phụ tải năng lượng theo giờ của tòa nhà thương mại/g
 - `smoke` (`32` tòa, `608,203` dòng, `n_estimators=30`): `A00=1.172084 → A09=1.162055`; `B00=1.166465 → B05=C00=1.032697`; `C07=D00=0.965201` *(chỉ `C02` đạt trên 32 tòa!)*; `D06=0.866205`.
 - `standard` (`297` tòa, `5,475,543` dòng): dùng sàng lọc Optuna `D04` (`19` trial: `M0 0.4729, M1 1.0063, M2 1.0791, M3 1.1791`) và `D05` (`12` trial: `M0 0.4861, M1 1.1104, M2 1.1531, M3 1.2038`).
 
+### 6.5 Đối chiếu khoa học khách quan: Official Upstream `main` (`6c91f1f8`) vs Nhánh đề xuất `yuhmad` *(Reported CV)*
+
+> **Cảnh báo so sánh công bằng:** Mọi con số dưới đây là **reported CV scores** từ hai môi trường & giao thức **không hoàn toàn giống nhau** — **không** được diễn giải như một thử nghiệm đối chứng phần cứng/giao thức đồng nhất:
+> - **Môi trường & thư viện nền:** Upstream (`MinhAgain`, `6c91f1f8`) chạy Windows `x86_64` + **NVIDIA RTX 4060 8 GB GPU** (`numpy 2.5.4`, `pandas 3.1.0`, `sklearn 1.9.1`). Nhánh `yuhmad` (`AG-*`) chạy macOS `arm64` Apple M1 Pro **CPU-only** (`6` luồng, `numpy 1.26.4`, `pandas 2.2.3`, `sklearn 1.5.2`).
+> - **Giao thức Task D & schema:** Upstream dùng HPO & 1 vector trọng số **dùng chung** fit **same-OOF** trên `44` cột (`GRP-C06b`); `yuhmad` dùng HPO & trọng số **riêng từng meter**, cross-fit trọng số tầng 8 (`DEC-022`), trên `52` cột (`AG-C07`).
+> - **Tách định danh 14 ID trùng nhau (`C01–C07`, `D00–D06`):** Dùng tiền tố **`GRP0-`** (Task C v1 `070fa41c` của `ManhHaHuy06`, lưu tại `archive/group_upstream_taskC_v1/`), **`GRP-`** (upstream `main` `6c91f1f8` của `MinhAgain`, 32 tệp sai khác/độc lập lưu tại `archive/group_upstream/`), **`AG-`** (ứng viên `yuhmad`), và **`SYN-`** (dự trữ).
+
+| Mốc thí nghiệm | Upstream `main` (`GRP-*`, `6c91f1f8`) | Ứng viên `yuhmad` (`AG-*`) | `Δ (AG − GRP)` *(reported CV)* | Ghi chú giao thức |
+|---|---:|---:|---:|---|
+| **Mốc neo chung (`C00`)** | `0.947198` (`GRP-C00`) | `0.947198` (`AG-C00`) | **`0.000000`** | Khớp 6 chữ số trên cả 3 nhánh *(gồm `ManhHaHuy06` `070fa41c`: `GRP0-C00 = 0.947198`, `GRP0-C03 = 0.934731`)* |
+| **Best Task C (`BasicModel` 300t)** | `0.864957` (`GRP-C06b`, 44 cột) | `0.837973` (`AG-C07`, 52 cột) | **`-0.026984`** | Cùng `BasicModel` không ES, khác schema (`44` vs `52` cột) |
+| **Default LightGBM** | `0.845174` (`GRP-D02`, 1000t) | `0.811162` (`AG-D01`, 2000t) | `-0.034012` | Khác schema, `num_leaves` & trần cây |
+| **Tuned LightGBM** | `0.838345` (`GRP-D04`, shared) | `0.808523` (`AG-D04`, per-meter) | `-0.029822` | Khác schema, shared vs per-meter HPO |
+| **Default CatBoost** | **`0.904564`** (`GRP-D03`, **GPU**) | `0.976574` (`AG-D02`, CPU) | **`+0.072010`** | **Upstream RTX 4060 GPU vượt trội** (1200t d7 vs 400t d6 CPU) |
+| **Tuned CatBoost** | **`0.864304`** (`GRP-D05`, **GPU**) | `0.897060` (`AG-D05`, CPU) | **`+0.032756`** | **Upstream RTX 4060 GPU vượt trội** (1600t d9 vs 500–800t d7–8 CPU) |
+| **Ridge tuyến tính** | `1.090720` (`GRP-D01`, 44 cột) | `1.087084` (`AG-D03`, 52 cột) | `-0.003636` | Chênh rất nhỏ (`7.4×` nhỏ hơn khoảng cách Task C trên GBDT) |
+| **Final Ensemble** | `0.834470` (`GRP-D06`, shared same-OOF) | `0.802803` (`AG-D06_CF`, per-meter CF) | **`-0.031667`** | Tham chiếu cùng same-OOF: `AG-D06_SELCV = 0.801895`; `AG-D06_CF` không phải nested CV |
+
+- **Cảnh báo KHÔNG diễn giải nhân quả cho chênh lệch Task C:** Về mặt số học, hiệu số Task C (`-0.026984`) tương đương `85.2%` hiệu số ensemble cuối (`-0.031667`), nhưng **KHÔNG được diễn giải đây là quy công nhân quả (causal attribution)** do các giai đoạn tương tác phi tuyến và môi trường/HPO khác nhau. Đặc biệt, động lực lớn giữa `AG-C07` và `GRP-C06b` nằm ở **biểu diễn lịch năm**: nhánh upstream `GRP-C08` chỉ dùng cặp mượt `sin_doy/cos_doy` (`0.873318`), trong khi `AG-C07` giữ thêm biến số nguyên thô `month` và `dayofyear`. Dưới **CV chia tháng xen kẽ `(month - 1) % 4`**, các split trục trên `month`/`dayofyear` trộn lẫn *hai* hiệu ứng: (a) chuyển pha mùa vụ / lịch học kỳ đại học có thật (`Education = 37.9%`) và (b) **nội suy trong năm sắc hơn** giữa hai tháng train kề sát mỗi tháng validation (chứng cứ đối chiếu: trên Ridge tuyến tính chỉ lệch **`-0.003636`**, còn holdout thời gian `T1–9 → T10–12` của `AG-D06_CF` đạt **`1.032539`**, `M0 = 0.591731`, nhãn `DIAGNOSTIC`, không độc lập — xem Mục 8).
+- **Ghi nhận công bằng đóng góp CatBoost GPU của upstream:** Trên phần cứng GPU RTX 4060, CatBoost của `MinhAgain` vượt rõ rệt CatBoost CPU trên cả mặc định (`-0.072010`) lẫn tinh chỉnh (`-0.032756`). Dưới chính sách zero-retrain Option A (`DEC-023`/`DEC-P10-01`), không chạy thêm mô hình CatBoost ở Phase 10; hướng thử CatBoost GPU trên `AG-C07` và kiểm tra độ nhạy bỏ `month`/`dayofyear` thô được ghi nhận rõ trong hàng đợi `v2.0` (Mục 13).
+
 ---
 
-## 7. Ablation toàn pipeline (Leave-One-Component-Out — LOCO)
+## 7. Ablation toàn pipeline (Conditional LOCO — `REV-03`)
 
-Chạy đầy đủ **`20,216,100` dòng** (`48/48` fold cho `NO_A/NO_B/NO_C`, tái sử dụng OOF đã xác minh cho `FINAL`/`NO_D`, tổng `211.08` phút, peak **`5.3714 GiB`**):
+> **Khung diễn giải bắt buộc (`REV-03` / `DEC-024`):** Thí nghiệm dưới đây là **Conditional Leave-One-Component-Out (Conditional LOCO)** — phép kiểm định độ nhạy *có điều kiện* khi giữ nguyên công thức siêu tham số/trọng số chọn trên `FINAL`, **tuyệt đối KHÔNG diễn giải các `Δ vs FINAL` là đóng góp nhân quả (causal component contribution)**. Các con số thực nghiệm chuẩn trong `results/ablation_pipeline.csv` được giữ nguyên vẹn (`48/48` fold cho `NO_A/NO_B/NO_C`, tái sử dụng OOF đã xác minh cho `FINAL`/`NO_D`, tổng `211.08` phút, peak **`5.3714 GiB`**):
 
 | `exp_id` | Bỏ thành phần | Cột | `rmsle` | `rmsle_all_rows` | `Δ vs FINAL` | `M0` | `M1` | `M2` | `M3` | Xấu đi | Xếp hạng |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|---|
@@ -223,11 +258,27 @@ Chạy đầy đủ **`20,216,100` dòng** (`48/48` fold cho `NO_A/NO_B/NO_C`, t
 | `NO_B` | Task B (cleaning) | 52 | 0.816542 | **0.813198**† | **+0.013738** | 0.508182 | 1.044915 | 1.144254 | 1.291577 | `3/4` | **#3** `component_helpful` |
 | `NO_A` | Task A (data prep) | 52 | 0.807435 | 1.057038 | **+0.004631** | 0.485140 | 1.041721 | 1.143912 | 1.292874 | `4/4` | **#4** `component_helpful` |
 
-- **†Bằng chứng định lượng về bẫy ghi nhớ `NO_B` (xác minh bởi `qa-verifier`, `#69`):** Trên đúng **`348,560` dòng lỗi `0.0` Site 0 `M0 < 2016-05-21`** bị loại khỏi `eval_mask`, **`NO_B` đạt RMSLE = `0.592150`** (vì học thuộc `0.0` giả!) so với **`D06` = `5.279875`** (dự đoán phụ tải điện thật!). Điều này kéo `all_rows` của `NO_B` xuống `0.813198`, nhưng trên `19,867,540` dòng sạch `FINAL` thắng mạnh **`-0.013738`** (`M0 -0.024522`).
-- *Confounders minh bạch:* Các biến thể `NO_A/B/C` sử dụng bộ siêu tham số & trọng số trung bình đã tối ưu trên `FINAL`; các `Δ` LOCO không cộng tuyến tính thành `A00 − FINAL` do tương tác phi tuyến giữa các giai đoạn.
+- **†Bằng chứng định lượng về bẫy ghi nhớ `NO_B` (xác minh bởi `qa-verifier`, `#69`):** Trên đúng **`348,560` dòng lỗi `0.0` Site 0 `M0 < 2016-05-21`** bị loại khỏi `eval_mask`, **`NO_B` đạt RMSLE = `0.592150`** (vì học thuộc `0.0` giả!) so với **`D06` = `5.279875`** (dự đoán phụ tải điện thật!). Điều này kéo `all_rows` của `NO_B` xuống `0.813198`, nhưng trên `19,867,540` dòng sạch `FINAL` thấp hơn **`-0.013738`** (`M0 -0.024522`; riêng `M3` cải thiện nhẹ `-0.000969`).
+- **7 điểm khác biệt giao thức giữa `FINAL` và `NO_A/B/C/D` (kiểm toán mã nguồn `scripts/evaluate.py`, `REV-03`):**
 
-![Ablation toàn pipeline LOCO](figures/P_pipeline_ablation.png)
-*Hình 9 (`P_pipeline_ablation.png`, `1754×769`, **Actual full**): Mức tăng RMSLE khi rút từng thành phần khỏi `FINAL`.*
+| # | Trục giao thức | `FINAL` | `NO_A / NO_B / NO_C` | `NO_D` | Tác động diễn giải |
+|---:|---|---|---|---|---|
+| 1 | **Nguồn trọng số blend** | Trọng số riêng từng fold `cf_per_fold_w[k]` | 1 vector trung bình cố định `selected_weights` (`cf_mean_w`) | Mô hình đơn (`w=1.0`) | Tạo độ lệch mốc `-0.000890` (xem đối chứng chẩn đoán dưới đây) |
+| 2 | **Thứ tự clip `>= 0`** | Clip `>= 0` **trước** khi blend | Cộng thô rồi clip `>= 0` **sau** khi blend | Clip trên `D00` | Sai khác biên nhỏ quanh `pred_log = 0` |
+| 3 | **Điều kiện dừng (ES)** | Base OOF dùng outer-val ES chưa che mask | Chạy lại outer-val ES chưa che mask | `D00` cố định `300` cây, **không ES** (`reference_cv`) | `NO_D` gộp chung cả tác động bỏ ES, tuning lẫn ensemble |
+| 4 | **`NO_A` rolling & cờ thiếu** | Lưới đều `26,304h/site`, cờ tạo trước nội suy | Rolling theo **số dòng** trải qua **`3,848` giờ khuyết**; fallback `isna()` giữ **`52` cột** | Như `FINAL` | Cửa sổ trượt giãn >24h/72h tại các site khuyết giờ |
+| 5 | **`NO_B` `clean_fn = None`** | Làm sạch `B05` (`-2.1467%`) | Giữ vùng lỗi Site 0 → ghi nhớ `0.592150` vs `5.279875` (`all_rows = 0.813198`) | Như `FINAL` | Đồng thời làm thay đổi điểm dừng ES trên `M0-F0/F1` |
+| 6 | **`NO_C` chuyển siêu tham số** | HPs tune cho `52` cột | Áp nguyên HPs `52` cột (`colsample 0.55–0.65`, `leaves 223–255`) lên **`7` cột** | Như `FINAL` | Thổi phồng `+0.007051` so với `AG-C00` (cận trên nhạy có điều kiện) |
+| 7 | **Metadata checkpoint** | Lưu đủ `best_iteration` thành phần | Checkpoint `EnsembleModel` ghi `best_iteration: null` | `300` | Hạn chế siêu dữ liệu log, không đổi dự đoán |
+
+- **Bằng chứng chẩn đoán Phase 09 *(diagnostic evidence — KHÔNG phải thí nghiệm độc lập mới, 0 retrain)*:**
+  - `FINAL@cf_mean_w` = **`0.801913`** (`all_rows = 1.055154`, offset **`-0.000890`** so với `FINAL = 0.802803`; chiều và thứ hạng **không đổi**).
+  - `NO_C` (`0.954249`) vs `AG-C00` (`0.947198`) = **`+0.007051`** (định lượng hiệu ứng thổi phồng do chuyển siêu tham số 52 cột sang 7 cột).
+  - `NO_D_SINGLE_DEF` = `AG-D01 (0.811162) − FINAL (0.802803)` = **`+0.008359`** (tham chiếu tách tuning + ensemble khỏi mặc định LightGBM có ES).
+- Các `Δ` Conditional LOCO **không** cộng tuyến tính thành `A00 − FINAL` do tương tác phi tuyến giữa các giai đoạn và 7 điểm lệch nêu trên.
+
+![Ablation toàn pipeline Conditional LOCO](figures/P_pipeline_ablation.png)
+*Hình 9 (`P_pipeline_ablation.png`, `1754×769`, **Actual full**): Độ lệch RMSLE Conditional LOCO khi rút từng thành phần khỏi `FINAL` (nhãn đồ thị gốc giữ nguyên từ Phase 04; diễn giải không nhân quả theo `REV-03`).*
 
 ---
 
@@ -334,7 +385,7 @@ Chuẩn hóa về `100%/meter` trên `10` mô hình cây hoạt động (`8` Lig
   - **Dung lượng:** **`796,110,351` bytes (`759.23 MiB`)** · **Thời gian:** `24.52m` infer + `1.79m` validate = `26.31m`.
   - **SHA-256:** **`8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`**.
   - **Điểm đảo timestamp khối site (`row_id 2,260,079 → 2,260,080`):** `52.775214` (`bldg 102, 2018-12-31 23:00`) → `49.729027` (`bldg 105, 2017-01-01 00:00`), bảo toàn thứ tự chính xác.
-  - **Xác minh độc lập `G8: PASS` (`#76`, `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`):** Chạy `src.pipeline.validate_submission_streaming` ở chế độ chỉ đọc (`104.75s`, peak `1.6042 GiB`, đối chiếu cả `test.csv` & `sample_submission.csv`) + `shasum -a 256` khớp bit-for-bit *(tránh lệnh `--validate-only` của `scripts/predict.py:240-277` do tác dụng phụ `LOW` ghi đè `submission_full.json` với `prediction = null`)*.
+  - **Xác minh độc lập `G8: PASS` (`#76`, `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`):** Tại thời điểm Phase 06, QA chạy `src.pipeline.validate_submission_streaming` ở chế độ chỉ đọc (`104.75s`, peak `1.6042 GiB`, đối chiếu cả `test.csv` & `sample_submission.csv`) + `shasum -a 256` khớp bit-for-bit. *(Trạng thái **`REV-04` trên nhánh `yuhmad`: ĐÃ SỬA** — `scripts/predict.py --validate-only` nay **chỉ đọc nghiêm ngặt theo mặc định**, không ghi đè `submission_<profile>.json`, và bổ sung cờ tùy chọn `--write-validation-report <new_path>` từ chối symlink, tệp đã tồn tại và alias manifest.)*
   - **Trạng thái Kaggle:** **`NOT SUBMITTED`** *(chủ dự án kiểm tra checksum và tự tải lên thủ công nếu muốn late submission).*
 
 | Meter | Số dòng test | `min` | `p50` *(Sub / Train)* | `mean` *(Sub / Train)* | `p99` *(Sub / Train)* | `max` *(Sub / Train)* | `zero_frac` *(Sub / Train)* |
@@ -356,24 +407,26 @@ Chuẩn hóa về `100%/meter` trên `10` mô hình cây hoạt động (`8` Lig
   - Đỉnh RSS toàn dự án **`<= 6.2427 GiB`** (`< 6.5 GiB` mềm, `< 9.5 GiB` cứng); đo đúng `ru_maxrss` bằng **bytes** trên macOS `darwin`.
   - Tổng `data/cache/` sau đủ 6 pha: **`5.7467 GiB`** (`<= 25.0 GiB`, gồm `full/pred_chunks = 759.27 MiB`).
   - Ghi nguyên tử `.tmp.<pid>` + `os.replace()`, checkpoint tự hủy khi đổi `(dataset_fingerprint, code_version, config_hash)`.
-- **Nhật ký quyết định `DEC-001`–`DEC-023`:** Khóa rõ mọi điểm tinh tế, bao gồm **`DEC-023`** — giữ nguyên `src/*.py` (`code_version` `44e442cf9b7f`, `src/features.py` SHA-256 `f27659a5ee5c`) sau `G3/G7` để không làm mất hiệu lực hash checkpoint (`FeatureBuilder()` mặc định lập trình 6 nhóm `True`, còn pipeline tự nạp chuẩn **`C07` `52` cột** từ `results/selected_features.json`).
+- **Nhật ký quyết định `DEC-001`–`DEC-024`:** Khóa rõ mọi điểm tinh tế, bao gồm **`DEC-023`** — giữ nguyên `10/10` `src/*.py` (**`pipeline_code_fingerprint = 44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7`**, `src/features.py` SHA-256 `f27659a5ee5c`) sau `G3/G7` dưới chính sách zero-retrain Option A (`FeatureBuilder()` mặc định lập trình 6 nhóm `True`, còn pipeline tự nạp chuẩn **`C07` `52` cột** từ `results/selected_features.json`) — và **`DEC-024`** (quản trị nhánh `yuhmad`, `DEC-P09-01`–`DEC-P09-07`, `DEC-P10-01`, khép `REV-02`–`REV-06` & đính chính `ensemble_weights*.json`). *(Lưu ý: các mã commit cục bộ `a1c1aac`, `5bdfd0a`, `4f00d556` là mốc nguồn gốc offline Phase 00–07 nằm ngoài phả hệ single-parent Strategy G2 của nhánh `yuhmad`; xem `docs/YUHMAD-BRANCH-PROVENANCE.md`.)*
 - **Kiểm định tự động & cổng QA độc lập (`qa-verifier`):**
-  - Bộ `pytest -q` đầy đủ (`#76`, `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`, commit `5bdfd0a`): **`118 passed, 0 failed, 0 skipped`** trong **`18.41s`** (`OMP_NUM_THREADS=2`; `test_data` 28, `test_cleaning` 24, `test_features` 11, `test_leakage` 16, `test_models` 14, `test_pipeline` 25).
-  - Cổng **`G0–G6: PASS`**: **`G0`** (môi trường/symlink/verbatim `config.py`/`common.py` `0` byte diff), **`G1`** (tái lập A/B full), **`G2`** (Task C `C00–C07`), **`G3`** (rò rỉ `27/27`), **`G4`** (3 họ mô hình `D00–D03`), **`G5`** (Optuna + ensemble `DEC-022`), **`G6`** (LOCO + temporal + error analysis).
-  - **`G7: PASS`** (`#76`): **`15/15`** tệp nhị phân (`11` `.artifact` + `4` `feature_builder.joblib`) khớp tuyệt đối kích thước & SHA-256 **`177.61 MiB` (`186,237,146 B`; `177.64 MiB` gồm 8 JSON meta)**; `10/10` GBDT khớp `round(mean_bi × 1.15)` không early stopping; nạp lại độc lập (`0.7927 GiB`): **`4/4`** `FeatureBuilder` đóng băng (`mode="train_oof"` ném `ValueError`) & **`11/11`** mô hình hữu hạn **`repeat_diff = 0.0`**; `feature_importance.csv` (`208×8`) tổng đúng `100.0000000000%`/meter.
-  - **`G8: PASS`** (`#76`): `outputs/submission.csv` **`41,697,600`** dòng, **`796,110,351 B`**, SHA-256 **`8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`**, kiểm định streaming độc lập **`104.75s`** (peak `1.6042 GiB`) đối chiếu cả `test.csv` & `sample_submission.csv`, bảo toàn đảo timestamp `row_id = 2,260,080`, **`NOT SUBMITTED`**. *(Phát hiện `LOW` không chặn: `scripts/predict.py:240-277` `--validate-only` ghi đè `submission_full.json` với `prediction = null`.)*
-  - **`G9: PASS`** (`#76`): `pytest -q` **`118 passed, 0 failed, 0 skipped`** (`18.41s`); **`73/73`** manifest JSON nghiêm ngặt hợp lệ (`53/53` status-bearing `PASS` + `20` metadata phụ, `0` lỗi parse, `0` thiếu mã hóa thành `0`); `src/{config,common}.py` `0` byte diff; `src/*.py` **`0` diff so với `a1c1aac`** (`src/features.py` SHA-256 `f27659a5ee5c...` nguyên vẹn); `results/historical/*` `4/4` `0o444`; `.gitignore` `10/10`; `logs/.heavy_job.lock` trống; đỉnh RAM full **`6.2427 GiB < 6.5 GiB`**; `data/cache/` **`5.7467 GiB <= 25.0 GiB`**.
-  - **`G10` & `G11`: `PENDING QA SIGN-OFF`** — **`G10`** (báo cáo/slide/notebook `02_results_demo.ipynb` đã chạy kiểm tra) và **`G11`** (đóng gói `ASHRAE-GEPIII-v1.0.0-Review.zip` kèm [danh mục artifact](artifact_inventory.md) loại trừ CSV gốc/`.venv`/cache/model lớn/`submission.csv`) chờ `qa-verifier` ký duyệt chính thức trong `PROGRESS.md`.
+  - **Mốc nền cục bộ Phase 00–07 (`G0–G11`: `12/12 PASS`):**
+    - **`G0–G6: PASS`**: **`G0`** (môi trường/symlink/verbatim `config.py`/`common.py` `0` byte diff), **`G1`** (tái lập A/B full), **`G2`** (Task C `C00–C07`), **`G3`** (rò rỉ `27/27`), **`G4`** (3 họ mô hình `D00–D03`), **`G5`** (Optuna + ensemble `DEC-022`), **`G6`** (Conditional LOCO + temporal + error analysis).
+    - **`G7: PASS`** (`#76`): **`15/15`** tệp nhị phân (`11` `.artifact` + `4` `feature_builder.joblib`) khớp tuyệt đối kích thước & SHA-256 **`177.61 MiB` (`186,237,146 B`; `177.64 MiB` gồm 8 JSON meta)**; `10/10` GBDT khớp `round(mean_bi × 1.15)` không early stopping; nạp lại độc lập (`0.7927 GiB`): **`4/4`** `FeatureBuilder` đóng băng (`mode="train_oof"` ném `ValueError`) & **`11/11`** mô hình hữu hạn **`repeat_diff = 0.0`**; `feature_importance.csv` (`208×8`) tổng đúng `100.0000000000%`/meter.
+    - **`G8: PASS`** (`#76`): `outputs/submission.csv` **`41,697,600`** dòng, **`796,110,351 B`**, SHA-256 **`8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`**, kiểm định streaming độc lập **`104.75s`** (peak `1.6042 GiB`) đối chiếu cả `test.csv` & `sample_submission.csv`, bảo toàn đảo timestamp `row_id = 2,260,080`, **`NOT SUBMITTED`**. *(`REV-04` về `scripts/predict.py --validate-only` đã được **SỬA** ở Phase 10 trên nhánh `yuhmad`: mặc định chỉ đọc + tùy chọn `--write-validation-report <new_path>`.)*
+    - **`G9: PASS`** (`#76`, offline baseline commit `5bdfd0a` / `pipeline_code_fingerprint = 44e442cf9b7f...` — **historical Phase 06 baseline**): `pytest -q` **`118 passed, 0 failed, 0 skipped`** (`18.41s`, `OMP_NUM_THREADS=2`: `test_data` 28, `test_cleaning` 24, `test_features` 11, `test_leakage` 16, `test_models` 14, `test_pipeline` 25); **`73/73`** manifest JSON nghiêm ngặt hợp lệ (`53/53` status-bearing `PASS` + `20` metadata phụ, `0` lỗi parse, `0` thiếu mã hóa thành `0`); `src/{config,common}.py` `0` byte diff; `10/10` `src/*.py` **`0` diff so với `a1c1aac`** (`44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7`, `src/features.py` SHA-256 `f27659a5ee5c...`); `results/historical/*` `4/4` `0o444`; đỉnh RAM full **`6.2427 GiB < 6.5 GiB`**; `data/cache/` **`5.7467 GiB <= 25.0 GiB`**.
+    - **`G10 & G11: PASS`** (`#85`, offline baseline commit `4f00d556`, `logs/workers/qa-verifier/w7_g10_g11_signoff.md`): báo cáo/slide/notebook Phase 07 (`blocks=18 cells=839 pngs=22 errors=0`, hai notebook chạy `0` lỗi — *Phase 10–11 giữ nguyên output Phase 07, chỉ sanitize chuỗi đường dẫn hiển thị theo `DEC-P09-01`, không chạy lại*) và gói `ASHRAE-GEPIII-v1.0.0-Review.zip` (`240/240` tệp, `10,728,494 B`, SHA-256 `decbe95ac58f...7e4cf`).
+  - **Đối chiếu Phase 09 (`R09-01–R09-07`): `7/7 PASS`** — đối chiếu chỉ đọc với `MinhAgain/project@6c91f1f8` & `070fa41c`.
+  - **Kiểm định tích hợp nhánh `yuhmad` — Phase 11 (`Q11-01–Q11-11`): `PENDING QA`** — kết quả kiểm định cuối (gồm số lượng test `pytest` sau khi bổ sung regression test `REV-04`) do Coordinator cập nhật tại `PROGRESS.md` §1.3 trước commit hoàn tất.
 
 ---
 
 ## 13. Hạn chế, Hướng phát triển & Kết luận
 
-**Hạn chế chính:** (1) `X_val` chưa che `eval_mask` trong callback early stopping gây dừng sớm `F0=36, F1=175` trên `D04 M0`; (2) trần số cây CPU cho `D05` CatBoost (`500–800`) và `D04 M1` (`3000`); (3) nội suy thời tiết hai chiều `DEC-017` là *transductive*, chưa phải dự báo thời gian thực, và chưa xử lý DST hay khoảng khuyết rất dài (`741h`); (4) mã hóa mưa-rỗng tại Sites 7/11/15 (`DEC-020`) và dị thường dài hạn đơn tòa (`bldg 1099` `21.9M`, `bldg 1021` `4.5549`, đuôi phải `p99 = +3.5305`, Tháng 10 `1.0635`); (5) không có nhãn địa lý chính thức nên bỏ ngày lễ quốc gia (`DEC-019`); (6) chưa có điểm Kaggle LB (`NOT SUBMITTED`).
+**Hạn chế chính:** (1) **Non-nested CV (`REV-02`):** `D06_CF` chỉ cross-fit ở tầng 8 (trọng số đơn hình), trong khi 7 tầng phía trên vẫn non-nested và bước kiểm tra inner-split ES (`DEC-006`) ở trạng thái `DEFERRED`; (2) **Early stopping unmasked:** `X_val` chưa che `eval_mask` gây dừng sớm `F0=36, F1=175` trên `D04 M0`; (3) **Biểu diễn lịch dưới CV xen kẽ:** giữ `month`/`dayofyear` thô trộn lẫn mùa vụ/học kỳ thật với nội suy sắc giữa các tháng kề (vs `GRP-C08` `sin_doy/cos_doy = 0.873318`; `T1–9→T10–12` `DIAGNOSTIC = 1.032539`); (4) **Trần số cây CPU cho `CatBoost` (`D05`, `500–800`) và `D04 M1` (`3000`):** trên GPU RTX 4060, `GRP-D05` của upstream (`0.864304`) vượt `AG-D05` CPU (`0.897060`); (5) **Conditional LOCO (`REV-03`):** có 7 điểm lệch giao thức, không diễn giải nhân quả; (6) **Nội suy thời tiết hai chiều `DEC-017`** là *transductive*, chưa phải dự báo thời gian thực, và chưa xử lý DST hay khoảng khuyết dài (`741h`); (7) **Mưa-rỗng `DEC-020`** (Sites 7/11/15), dị thường đơn tòa (`bldg 1099` `21.9M`, `bldg 1021` `4.5549`, đuôi phải `p99 = +3.5305`, Tháng 10 `1.0635`), bỏ ngày lễ thiếu nguồn (`DEC-019`), và chưa có điểm Kaggle LB (`NOT SUBMITTED`).
 
-**Hướng phát triển:** Inner-split / masked early stopping; tăng số cây CatBoost & `D04 M1` trên GPU; tách thí nghiệm `D03b` (`Ridge + clipping`); phát hiện các chuỗi `0.0` đơn tòa bất thường có điều kiện theo `air_temperature`; thử residualized LOMO target encoding đã chuẩn hóa `count`.
+**Hướng phát triển (`v2.0` — chưa chạy dưới Option A):** (`P1`) CatBoost GPU `depth=8–9, iter=2000–2500` trên `AG-C07` (kế thừa thế mạnh RTX 4060 từ upstream `GRP-D05`); (`P2`) ablation bỏ `{month, dayofyear}` thô trên cả 4-fold CV & `T1–9→T10–12`; (`P3`) masked / inner-split ES hoặc `median(best_iter)` sửa dừng sớm `D04 M0`; (`P4`) thử có kiểm soát `air_temp_minus_mean24`, `air_temp_{min,max}_72h`, `log_sqft_per_floor`; (`P5`) ngày lễ gắn nhãn `EXTERNAL-PRIOR / DIAGNOSTIC`; (`P6`) độ nhạy trọng số shared vs per-meter, `D03b` (`Ridge + clipping`), lọc `0.0` đơn tòa theo `air_temperature`, và residualized LOMO.
 
-**Kết luận:** Hệ thống đã hoàn thành trọn vẹn mục tiêu khoa học và kỹ thuật trên đủ **`20.22M` dòng train / `41.70M` dòng test** và **cả 4 loại công tơ**, kéo RMSLE từ `1.011990` (`A00`) / `0.947198` (`B05=C00`) xuống **`0.802803` (`D06_CF`, `-20.67%` vs `A00`)**, chứng minh đóng góp thực chất của cả 4 task qua LOCO, giữ kỷ luật **0 rò rỉ**, **0 bịa đặt** và vận hành gọn nhẹ trong `<= 6.24 GiB` RAM.
+**Kết luận:** Hệ thống đã hoàn thành trọn vẹn mục tiêu khoa học và kỹ thuật trên đủ **`20.22M` dòng train / `41.70M` dòng test** và **cả 4 loại công tơ**, kéo RMSLE trên báo cáo CV từ `1.011990` (`A00`) / `0.947198` (`B05=C00`) xuống **`0.802803` (`D06_CF`, `-20.67%` vs `A00`; tầng 8 cross-fitted trên OOF `selection_cv` — không phải independent nested CV)**, cho thấy 4/4 biến thể Conditional LOCO tăng sai số khi rút khỏi `FINAL` (độ nhạy có điều kiện, không nhân quả), giữ kỷ luật **0 target leakage**, **0 bịa đặt**, bảo toàn nguyên bản đóng góp của nhóm tại `archive/`, và vận hành gọn nhẹ trong `<= 6.24 GiB` RAM.
 
 ---
 

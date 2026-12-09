@@ -6,11 +6,17 @@ Usage:
     python -m scripts.evaluate --profile full --candidates D01,D02,D03,D04,D05 --resume
     python -m scripts.evaluate --profile full --skip-ablations --skip-temporal
 
-Protocol honesty (`DEC-006`, `DEC-011`):
+Protocol honesty (`DEC-006`, `DEC-011`, `DEC-024`):
     - `optimize_blend_weights` on full OOF is ALWAYS tagged `selection_cv` (optimistic).
-    - `cross_fitted_blend_weights` evaluates fold-wise out-of-fold weights (unbiased).
-    - Per Master Prompt §9, if blending does not strictly improve over the best single
+    - `cross_fitted_blend_weights` evaluates fold-wise out-of-fold simplex weights —
+      cross-fitted at the ensemble-weighting layer (layer 8) over `selection_cv` base OOFs;
+      it removes same-OOF weight-fit optimism ONLY and is NOT fully nested independent CV
+      (upstream layers 1–7 remain non-nested; see `DEC-024`).
+    - Selection gate (`DEC-006`/`DEC-024`): if blending does not strictly improve over the best single
       candidate for a meter on cross-fitted OOF RMSLE, the single best model is selected.
+    - Pipeline ablations (`NO_A`, `NO_B`, `NO_C`, `NO_D`) are Conditional LOCO sensitivity
+      checks (non-causal; fixed tuned hyperparameters/mean weights and protocol differences
+      documented in `DEC-024`), NOT causal component attributions.
     - Temporal evaluation (`T1-9 -> T10-12`) is explicitly labeled `DIAGNOSTIC`
       (`diagnostic_temporal_holdout`) whenever features/params/weights used full-2016 CV.
 """
@@ -441,7 +447,8 @@ def evaluate_blends(
         selcv_rmsle = float(np.sqrt(np.mean((pred_selcv[keep_m] - y_m[keep_m]) ** 2)))
         _update_accum(selcv_accum, m, y_m, pred_selcv, keep_m, folds_m)
 
-        # 3) Cross-fitted blend weights (inner fold-wise unbiased blend evaluation!)
+        # 3) Cross-fitted blend weights at the ensemble-weighting layer (layer 8)
+        #    over selection_cv base OOFs — NOT fully nested independent CV (REV-02 / DEC-024).
         raw_cf_pred, raw_cf_per_fold_w, raw_cf_mean_w = cross_fitted_blend_weights(
             oof_dict, y_m, folds_m, mask=keep_m
         )
@@ -479,7 +486,7 @@ def evaluate_blends(
         _update_accum(cf_accum, m, y_m, cf_pred, keep_m, folds_m)
         cf_rmsle = float(np.sqrt(np.mean((cf_pred[keep_m] - y_m[keep_m]) ** 2)))
 
-        # Selection policy (Master Prompt §9): pick single best if cross-fitted blend does not improve.
+        # Selection policy (DEC-006/DEC-024): pick single best if cross-fitted blend does not improve.
         if k_cands >= 2 and cf_rmsle < best_single_rmsle:
             selected_mode = "cross_fitted_mean_blend"
             selected_w = dict(cf_mean_w)
@@ -583,8 +590,9 @@ def evaluate_blends(
             "Per meter: select cross_fitted_mean_blend iff cross_fitted_rmsle < best_single_rmsle; "
             "otherwise select single_best (weight=1.0). Both raw unpruned and threshold-pruned "
             f"(thr={float(weight_prune_threshold):g}) simplex weights are stored alongside "
-            "selection_cv (optimistic same-OOF) and cross_fitted (unbiased out-of-fold) weights "
-            "(DEC-006, DEC-022)."
+            "selection_cv (optimistic same-OOF) and cross_fitted (cross-fitted at the "
+            "ensemble-weighting layer over selection_cv base OOFs — NOT fully nested independent CV) "
+            "weights (DEC-006, DEC-022, DEC-024)."
         ),
         "pooled_summary": {
             "d00_baseline": d00_stats,
@@ -697,8 +705,9 @@ def evaluate_blends(
         },
         protocol_tag="selection_cv_cross_fitted_weights",
         notes=(
-            "Blend weights are cross-fitted across folds (no same-OOF weight optimism), "
-            "but base GBDT component OOFs used outer-validation early stopping (selection_cv, DEC-006)."
+            "Blend weights are cross-fitted at the ensemble-weighting layer (layer 8) across folds "
+            "to remove same-OOF weight optimism, over selection_cv base OOFs (upstream layers 1-7 "
+            "remain non-nested; NOT fully nested independent CV — DEC-006, DEC-024)."
         ),
         output_path=d06_manifest,
     )
@@ -968,7 +977,14 @@ def _build_selected_cv_model_factory(
 
 
 # ---------------------------------------------------------------------------
-# Step 2: Leave-One-Component-Out integrated pipeline ablations
+# Step 2: Conditional Leave-One-Component-Out (Conditional LOCO) pipeline ablations
+# REV-03 / DEC-024: Non-causal conditional sensitivity checks under 7 protocol differences
+# between FINAL and NO_A/B/C/D (cf_per_fold_w vs fixed mean selected_weights, pre- vs
+# post-blend clip >= 0, unmasked outer-val ES on NO_A/B/C vs fixed 300-tree D00 no-ES on
+# NO_D, row-count rolling spanning 3,848 missing hours + isna() 52-col fallback in NO_A,
+# Site 0 memorization with clean_fn=None in NO_B, 52-col tuned HPs transferred to 7 cols
+# in NO_C, and best_iteration=None ensemble checkpoint metadata). Do NOT interpret deltas
+# as causal component contributions.
 # ---------------------------------------------------------------------------
 
 
@@ -1144,7 +1160,7 @@ def run_pipeline_ablations(
         _record_pipe_row(
             "NO_D",
             "Task D (tuning/ensemble)",
-            "Leave-one-out NO_D: A09 + B05 + selected Task C + BasicModel (reused D00 OOF)",
+            "Conditional LOCO NO_D: A09 + B05 + selected Task C + BasicModel (reused D00 OOF)",
             blend_info["d00_stats"],
             float(d00_meta.get("runtime_sec") or 0.0),
             int(d00_meta.get("n_features") or feat_meta["n_features"]),
@@ -1157,7 +1173,7 @@ def run_pipeline_ablations(
         (
             "NO_C",
             "Task C (features)",
-            "Leave-one-out NO_C: A09 + B05 + BasicFeatures (7 cols) + selected pruned D06",
+            "Conditional LOCO NO_C: A09 + B05 + BasicFeatures (7 cols) + selected pruned D06",
             prep_loader,
             _b05_clean_fn,
             BasicFeatures,
@@ -1168,7 +1184,7 @@ def run_pipeline_ablations(
         (
             "NO_B",
             "Task B (cleaning)",
-            "Leave-one-out NO_B: A09 + NO cleaning + selected Task C (52 cols) + selected pruned D06",
+            "Conditional LOCO NO_B: A09 + NO cleaning + selected Task C (52 cols) + selected pruned D06",
             prep_loader,
             None,
             fb_factory,
@@ -1229,7 +1245,7 @@ def run_pipeline_ablations(
         _record_pipe_row(
             "NO_D",
             "Task D (tuning/ensemble)",
-            "Leave-one-out NO_D: A09 + B05 + selected Task C + BasicModel",
+            "Conditional LOCO NO_D: A09 + B05 + selected Task C + BasicModel",
             res_d["scores"],
             float(res_d["runtime_sec"]),
             len(res_d["feature_cols"]),
@@ -1278,7 +1294,7 @@ def run_pipeline_ablations(
     _record_pipe_row(
         "NO_A",
         "Task A (data prep)",
-        "Leave-one-out NO_A: raw weather/building + B05 + selected Task C + selected pruned D06",
+        "Conditional LOCO NO_A: raw weather/building + B05 + selected Task C + selected pruned D06",
         res_a["scores"],
         float(res_a["runtime_sec"]),
         len(res_a["feature_cols"]),
@@ -1720,7 +1736,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--skip-ablations",
         action="store_true",
         default=False,
-        help="Skip leave-one-component-out pipeline ablations (NO_A, NO_B, NO_C, NO_D).",
+        help="Skip conditional leave-one-component-out (LOCO) pipeline ablations (NO_A, NO_B, NO_C, NO_D).",
     )
     parser.add_argument(
         "--skip-temporal",

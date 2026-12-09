@@ -1,9 +1,27 @@
-# ASHRAE Great Energy Predictor III — Pipeline Tích Hợp (v1.0)
+# ASHRAE Great Energy Predictor III — Pipeline Tích Hợp (Branch `yuhmad` — Proposed Candidate)
 
 Bài tập lớn môn **Nhập môn Học máy và Khai phá dữ liệu** trên bộ dữ liệu Kaggle `ashrae-energy-prediction`: hồi quy phụ tải năng lượng theo giờ (`meter_reading`) cho **1.449 tòa nhà** thuộc **16 site** trên **đủ 4 loại công tơ (meter)** (`0`: điện, `1`: nước lạnh, `2`: hơi nước, `3`: nước nóng).
 
-> **Trạng thái dự án:** **`G0–G9 PASS` (10/12 gate)** đã được QA độc lập ký duyệt — gồm 4-fold CV đầy đủ **`20.216.100` dòng** (`G0–G6 PASS`), huấn luyện cuối full-2016 (`G7 PASS`: `11` model hoạt động theo `DEC-022` + `4` preprocessor, `15/15` SHA-256 khớp, `177,61 MiB` binaries), kiểm định độc lập **`outputs/submission.csv`** (`G8 PASS`: `41.697.600` dòng, `759,23 MiB`, streaming `104,75s`), và **`G9 PASS`** (`pytest -q`: `118 passed, 0 failed, 0 skipped` trong `18,41s`; `73/73` manifests JSON hợp lệ — biên bản: `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`). **`G10` & `G11`** đang chờ ký duyệt QA cuối và đóng gói cục bộ (xem trạng thái chính thức tại `PROGRESS.md`).  
-> **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010` — swarm không tự upload/submit; nộp là tùy chọn thủ công bên ngoài của Product Owner).
+> **Giới thiệu nhánh cá nhân `yuhmad` (*Personal Improved Edition — Proposed Candidate*, `DEC-P10-01`):**
+> Nhánh **`yuhmad`** do thành viên **`yuhmad`** đề xuất, xây dựng trên nền kho lưu trữ chính thức của nhóm (`https://github.com/MinhAgain/project.git`, nhánh `main` tại `6c91f1f8`) và **kế thừa đóng góp của các thành viên trong nhóm** (`MinhAgain` — Task A/B `f86797dd` & Task C/D `db58a5be`/`6c91f1f8`; `ManhHaHuy06` — Task C v1 `070fa41c`; *thông tin họ tên/MSSV/vai trò/GVHD chưa xác nhận được giữ nguyên placeholder theo `DEC-P09-07`*).
+> - **Tình trạng quản trị:** Nhánh này **KHÔNG thay thế nhánh `main` chính thức** và **CHƯA được cả nhóm phê duyệt làm phiên bản chính thức**. Chủ kho nhóm (`MinhAgain`) toàn quyền xem xét, kiểm thử, mở Pull Request, merge toàn bộ/một phần, hoặc từ chối.
+> - **Tóm tắt cải tiến tích hợp (Strategy G2 single-parent selective snapshot, zero-retrain Option A):** Tích hợp pipeline đầu-cuối cho cả 4 meter (`20,22M` train / `41,70M` test) trong trần mềm `6,5 GiB` RAM, mở rộng bộ đặc trưng `AG-C07` (`52` cột, Hybrid `FeatureBuilder` chống rò rỉ `G3 PASS`), tinh chỉnh Optuna & cắt tỉa trọng số đơn hình cross-fitted theo từng meter (`DEC-018`, `DEC-022`, `11` mô hình hoạt động), bổ sung Conditional LOCO, holdout `T1–9 → T10–12` (`DIAGNOSTIC`), phân tích sai số `2.380` chuỗi, bộ kiểm thử tự động `pytest`, sửa `--validate-only` chỉ đọc (`REV-04`), bộ tài liệu/slide/hướng dẫn bảo vệ (`39` Q&A), vệ sinh đường dẫn cá nhân (`DEC-P09-01`), và lưu trữ nguyên bản toàn bộ tệp upstream tại **`archive/group_upstream/`** (`32` tệp từ `6c91f1f8`) và **`archive/group_upstream_taskC_v1/`** (`8` tệp từ `070fa41c`). Chi tiết phả hệ & quy công: xem `docs/YUHMAD-BRANCH-PROVENANCE.md` và `archive/README.md`.
+> - **Trạng thái cổng QA:** Mốc nền cục bộ Phase 00–07 (offline commit `4f00d556`, `pipeline_code_fingerprint = 44e442cf9b7f...`): **`G0–G11 PASS` (`12/12` gate)** — gồm historical Phase 06 baseline `pytest -q`: **`118 passed, 0 failed, 0 skipped`** (`18,41s`), `73/73` manifest JSON, `15/15` full-2016 binary SHA-256 (`177,61 MiB`), và `outputs/submission.csv` (`41.697.600` dòng, `759,23 MiB`, streaming `104,75s`). Đối chiếu Phase 09: **`R09-01–R09-07 PASS` (`7/7`)**. Kiểm định tích hợp nhánh `yuhmad`: **Phase 11 `Q11-01–Q11-11: PENDING QA`** *(xem trạng thái chính thức tại `PROGRESS.md`)*.
+> - **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010` — không tự động upload/submit; không tuyên bố điểm Public/Private LB).
+
+### Đối chiếu nhanh: Official Upstream `main` (`6c91f1f8`) vs Nhánh đề xuất `yuhmad` *(Reported CV)*
+
+> **Lưu ý giao thức (KHÔNG so thẳng như cùng hoàn toàn điều kiện):** Hai chuỗi kết quả dưới đây là **reported CV scores** chạy trên môi trường & giao thức khác nhau: upstream (`MinhAgain`, `6c91f1f8`) chạy Windows `x86_64` + **NVIDIA RTX 4060 GPU** (`numpy 2.5.4 / pandas 3.1.0 / sklearn 1.9.1`), dùng HPO & vector trọng số **dùng chung** fit **same-OOF**, `44` cột (`GRP-C06b`); nhánh `yuhmad` (`AG-*`) chạy macOS `arm64` Apple M1 Pro **CPU-only** (`numpy 1.26.4 / pandas 2.2.3 / sklearn 1.5.2`), HPO & trọng số **riêng từng meter**, cross-fit trọng số tầng 8 (`DEC-022`), `52` cột (`AG-C07`). Các ID trùng nhau (`C01–C07`, `D00–D06`, tổng `14` xung đột) được tách bằng tiền tố **`GRP0-`** (`070fa41c`, `ManhHaHuy06`), **`GRP-`** (`6c91f1f8`, `MinhAgain`), **`AG-`** (`yuhmad`), và **`SYN-`** (dự trữ).
+
+| Hạng mục / Mốc thí nghiệm | Official upstream `main` (`6c91f1f8`, `MinhAgain`) | Nhánh đề xuất `yuhmad` (`AG-*`) | Chênh lệch (`AG − GRP`, reported CV) | Ghi chú công bằng |
+|---|---:|---:|---:|---|
+| **Mốc neo chung (`C00`)** | `0.947198` (`GRP-C00`) *(và `GRP0-C00 = 0.947198`)* | `0.947198` (`AG-C00`) | **`0.000000`** | Khớp 6 chữ số trên cả 3 nhánh *(Task C v1 `ManhHaHuy06` `070fa41c`: `GRP0-C03 = 0.934731`)* |
+| **Best Task C (`BasicModel` 300t)** | `0.864957` (`GRP-C06b`, 44 cột) | `0.837973` (`AG-C07`, 52 cột) | **`-0.026984`** | **Không diễn giải nhân quả** (`85,2%` hiệu số cuối): `AG-C07` giữ `month`/`dayofyear` nguyên dưới CV xen kẽ vs `GRP-C08` chỉ dùng `sin_doy/cos_doy` (`0.873318`); trên Ridge chỉ lệch `-0.003636` |
+| **Default CatBoost** | **`0.904564`** (`GRP-D03`, RTX 4060 GPU) | `0.976574` (`AG-D02`, M1 Pro CPU) | **`+0.072010`** | **Upstream GPU vượt trội** (1200t d7 GPU vs 400t d6 CPU) |
+| **Tuned CatBoost** | **`0.864304`** (`GRP-D05`, RTX 4060 GPU) | `0.897060` (`AG-D05`, M1 Pro CPU) | **`+0.032756`** | **Upstream GPU vượt trội** (1600t d9 GPU vs 500–800t d7–8 CPU; không chạy thêm CatBoost dưới Option A) |
+| **Final Ensemble** | `0.834470` (`GRP-D06`, shared same-OOF) | `0.802803` (`AG-D06_CF`, per-meter CF) | **`-0.031667`** | Tham chiếu cùng same-OOF: `AG-D06_SELCV = 0.801895`; `D06_CF` **không** phải nested independent CV (`REV-02`) |
+| **Temporal Holdout `T1–9→T10–12`** | Chưa chạy | `1.032539` (`M0 = 0.591731`) | — | Nhãn **`DIAGNOSTIC`** (không độc lập, `DEC-011`) |
+| **Kỹ nghệ, kiểm thử & lưu trữ** | 47 tệp theo dõi; `predict.py` train+infer inline | Freeze `11` model + `4` prep, chunk `1M`, `73` manifests, read-only `--validate-only`, `archive/` (`32+8` tệp) | — | Chi tiết kỹ thuật & 6 hướng cải tiến `v2.0` (gồm CatBoost GPU): xem `reports/final_report.md` §6.5 & §13 |
 
 ---
 
@@ -30,7 +48,7 @@ Bài tập lớn môn **Nhập môn Học máy và Khai phá dữ liệu** trên
 | `B03a` | Rule 3: site simultaneous zeros `≤168h` M1–M3 (`2,1270%`) | `0.947184` | `0.947184` | `0.000000` | `1.164176` | `reference_cv` |
 | `B05` | **`B01 + B03a`** (`433.987` dòng = **`2,1467%`** loại) | `0.947198` | **`0.947198`** | **`0.000000`** | `1.165051` | `reference_cv` |
 
-> *Lưu ý (`DEC-014`):* **Không cộng thẳng** delta `A09` và `B05` vì `A00/A09` dùng `AFeatures` (14/18 cột) còn `B00/B05` quay về `BasicFeatures` (7 cột). `results/ablation_B_details.csv` (bị thiếu trong gói `task_B/` gốc) đã được tái tạo đầy đủ bằng chạy thật.
+> *Lưu ý (`DEC-014`):* **Không cộng thẳng** delta `A09` và `B05` vì `A00/A09` dùng `AFeatures` (14/18 cột) còn `B00/B05` quay về `BasicFeatures` (7 cột). `results/ablation_B_details.csv` đã được tái tạo bằng chạy thật tại Phase 01, và bản gốc lịch sử từ upstream `f86797dd` (cùng `reports/progress_B.md`) cũng được lưu trữ tại `archive/group_upstream/`.
 
 ### 1.2. Kết quả tích hợp **Full 20.2M CV** (`Task C`, `Task D`, `LOCO`, `Temporal`)
 
@@ -51,15 +69,17 @@ Bài tập lớn môn **Nhập môn Học máy và Khai phá dữ liệu** trên
 | `D05` | `CatBoostModel` Optuna-tuned (12 trials `standard` → full CV) | `0.897060` | `1.125447` | `0.559908` | `1.194928` | `1.233622` | `1.325798` | reject | `selection_cv` |
 | `D06_EQUAL` | Blend trung bình đều (`D01..D05`) | `0.858975` | `1.098114` | `0.524433` | `1.126672` | `1.203232` | `1.321377` | ref | `selection_cv` |
 | `D06_SELCV` | Blend SLSQP trên cùng OOF *(lạc quan — `DEC-006`)* | `0.801895` | `1.055072` | `0.482251` | `1.033913` | `1.132870` | `1.290269` | ref | `selection_cv` |
-| **`D06_CF`** | **Ensemble chọn cuối (`DEC-022`, `11` model hoạt động)** | **`0.802803`** | **`1.055476`** | **`0.483660`** | **`1.034224`** | **`1.133342`** | **`1.292546`** | **accept** | **`cross_fitted_oof`** |
+| **`D06_CF`** | **Ensemble chọn cuối (`DEC-022`, `11` fits từ `19 > 0` / `18 > 1e-18`)** | **`0.802803`** | **`1.055476`** | **`0.483660`** | **`1.034224`** | **`1.133342`** | **`1.292546`** | **accept** | **`selection_cv_cross_fitted_weights`** *(chỉ CF tầng 8 — không phải nested CV)* |
 
+- **Lưu ý `REV-02` & đính chính `DEC-P09-05`:** `D06_CF` (`0.802803`; raw unpruned `D06_CF_RAW = 0.802827`, `Δ = -0.000023201`; optimism gap vs `D06_SELCV = +0.000909`) chỉ cross-fit ở **tầng 8** (ước lượng trọng số đơn hình trên OOF `selection_cv`); **7 tầng phía trên vẫn non-nested** (xem hộp *8-Layer Non-Nested Dependency Disclosure* tại `reports/final_report.md` §3.2 & `reports/task_D.md`). Do đó `D06_CF` **KHÔNG** phải điểm kiểm thử độc lập (*independent test score*). Chuỗi mô tả cũ `"unbiased"` trong 2 tệp JSON bất biến `results/ensemble_weights{,_smoke}.json` đã được đính chính chính thức tại `DECISIONS.md` (`DEC-024`, không sửa/chạy lại JSON theo `DEC-P09-05`).
 - **Trọng số simplex `DEC-022` (ngưỡng tỉa `< 0.005`, `Σw = 1.0`, `11` model hoạt động):**
   - `M0` (2): `D01: 0.6446`, `D04: 0.3554`
   - `M1` (2): `D01: 0.2402`, `D04: 0.7598`
   - `M2` (2): `D01: 0.3033`, `D04: 0.6967`
   - `M3` (5 — **đủ cả 3 họ `LGBM + CatBoost + Ridge`**): `D01: 0.2093`, `D02: 0.0090`, `D03: 0.0113`, `D04: 0.5468`, `D05: 0.2236`
-- **Leave-One-Component-Out (`results/ablation_pipeline.csv`, so với `FINAL = 0.802803`, `all_rows = 1.055476`):**
-  - `NO_A`: `0.807435` (**`+0.004631`**, `all_rows = 1.057038`) | `NO_B`: `0.816542` (**`+0.013738`**, `all_rows = 0.813198`) | `NO_C`: `0.954249` (**`+0.151446`**, `all_rows = 1.160036`) | `NO_D`: `0.837973` (**`+0.035170`**, `all_rows = 1.083598`) — **4/4 thành phần có ích**.
+- **Conditional LOCO (`results/ablation_pipeline.csv`, so với `FINAL = 0.802803`, `all_rows = 1.055476` — kiểm định độ nhạy có điều kiện, KHÔNG diễn giải nhân quả `REV-03`):**
+  - `NO_A`: `0.807435` (**`+0.004631`**, `all_rows = 1.057038`) | `NO_B`: `0.816542` (**`+0.013738`**, `all_rows = 0.813198`†) | `NO_C`: `0.954249` (**`+0.151446`**, `all_rows = 1.160036`) | `NO_D`: `0.837973` (**`+0.035170`**, `all_rows = 1.083598`).
+  - *Bằng chứng chẩn đoán Phase 09 (không phải thí nghiệm độc lập mới; xem đủ 7 điểm lệch giao thức tại `reports/final_report.md` §7):* `FINAL@cf_mean_w = 0.801913` (`all_rows = 1.055154`, offset `-0.000890`), `NO_C 0.954249 vs AG-C00 0.947198` (`+0.007051`, thổi phồng chuyển siêu tham số 52 → 7 cột), và `NO_D_SINGLE_DEF = AG-D01 (0.811162) − 0.802803 = +0.008359`. †`NO_B` ghi nhớ `348.560` dòng lỗi `0.0` Site 0 (`0.592150` vs `5.279875`).
 - **Temporal Holdout `T1–9 → T10–12` (`results/temporal_eval.csv`, nhãn `DIAGNOSTIC` — không độc lập, `DEC-011`):**
   - Pooled 4 meters: **`1.032539`** (`M0`: **`0.591731`**, `M1`: `1.390007`, `M2`: `1.449256`, `M3`: `1.650888`; `14.639.130` train kept / `5.163.192` val).
 
@@ -89,24 +109,30 @@ Bài tập lớn môn **Nhập môn Học máy và Khai phá dữ liệu** trên
 - **Bài nộp lịch sử bất biến:** `task_A/` và `task_B/` giữ nguyên; 4 bản sao chỉ đọc (`mode 0o444`, byte-identical) đặt tại `results/historical/*_historical.{csv,md}`.
 
 ```text
-Project ML/
-├── PROJECT_CONTRACT.md         # Hợp đồng gốc v1.0 (Source of Truth)
-├── AGENTS.md                   # Quy ước swarm & chính sách tài nguyên
-├── MASTER_PLAN.md              # Lộ trình Phase 00–07, DAG, Gate Matrix G0–G11
-├── DECISIONS.md                # Nhật ký quyết định DEC-001..DEC-023
-├── PROGRESS.md                 # Bảng trạng thái tiến độ & gate (Coordinator sở hữu)
+<REPO_ROOT>/
+├── PROJECT_CONTRACT.md         # Hợp đồng gốc v1.0 (Source of Truth, khớp upstream 6c91f1f8)
+├── CONTRIBUTING.md             # Quy ước đóng góp công khai cho repo nhóm (DEC-P09-02)
+├── MASTER_PLAN.md              # Lộ trình Phase 00–07, DAG, Gate Matrix G0–G11 & Addendum Phase 09–11
+├── DECISIONS.md                # Nhật ký quyết định DEC-001–DEC-024 (gồm DEC-P09-01..07, DEC-P10-01)
+├── PROGRESS.md                 # Bảng trạng thái G0–G11 (lịch sử), R09-01–R09-07 & Q11-01–Q11-11
+├── docs/
+│   └── YUHMAD-BRANCH-PROVENANCE.md  # Phả hệ nhánh yuhmad, Strategy G2, quy công & bảng 58 tệp sanitized
+├── archive/
+│   ├── README.md               # Mục lục lưu trữ & quy ước ID GRP0-/GRP-/AG-/SYN-
+│   ├── group_upstream/         # 32 tệp upstream sai khác/độc lập nguyên bản từ 6c91f1f8 (MinhAgain)
+│   └── group_upstream_taskC_v1/# 8 tệp Task C v1 nguyên bản từ 070fa41c (ManhHaHuy06)
 ├── requirements.txt / requirements-lock.txt / .gitignore
 ├── configs/                    # smoke.yaml, standard.yaml, full.yaml
 ├── data/{raw,processed,cache}/ # Symlinks raw + Parquet cache (5.75 GiB, ignored bởi git)
 ├── src/                        # config, common (nguyên văn), data, cleaning, features, models, evaluation, pipeline, utils
 ├── scripts/                    # prepare, task_{A,B,C,D}, evaluate, train, predict, run_all, generate_report
 ├── tests/                      # test_{data,cleaning,features,leakage,models,pipeline}.py + conftest.py
-├── notebooks/                  # 01_eda.ipynb, 02_results_demo.ipynb (đã execute sạch)
-├── artifacts/{models,preprocessors,manifests}/  # 11 model + 4 preprocessor full (177.61 MiB, ignored) + JSON manifests
-├── results/                    # historical/ (0o444), ablation_{A,B,C,D,pipeline}*.csv, cv_results.csv, JSON, feature_importance.csv
-├── reports/                    # task_{A..D}.md, final_report.md, presentation.{md,pptx}, defense_guide.md, artifact_inventory.md, _generated_tables.md, figures/ (22 PNGs)
+├── notebooks/                  # 01_eda.ipynb, 02_results_demo.ipynb (giữ output Phase 07, đường dẫn đã sanitize)
+├── artifacts/{models,preprocessors,manifests}/  # 11 model + 4 preprocessor full (177.61 MiB, ignored) + 73 JSON manifests
+├── results/                    # historical/ (4 tệp 0o444), ablation_{A,B,C,D,pipeline}*.csv, cv_results.csv, JSON, feature_importance.csv
+├── reports/                    # task_{A..D}.md, final_report.md, presentation.{md,pptx}, defense_guide.md (39 Q&A), artifact_inventory.md, _generated_tables.md, figures/ (22 PNGs)
 ├── outputs/                    # submission.csv (759.23 MiB, local), submission_smoke.csv (1.80 MiB, ignored)
-└── logs/                       # logs/workers/<role>/ (biên bản kiểm toán & thực thi)
+└── logs/                       # logs/workers/<role>/ (biên bản kiểm toán & thực thi, đã sanitize đường dẫn)
 ```
 
 ---
@@ -154,8 +180,9 @@ ls -lh data/raw/
 .venv/bin/python -m scripts.task_D --profile standard --exps D04,D05 --resume
 .venv/bin/python -m scripts.task_D --profile full --exps D04,D05 --eval-params results/best_params_standard.json --resume
 
-# 5. Ensemble DEC-022 (D06), LOCO ablation, Temporal T1–9->T10–12 & Error Analysis (G5/G6 PASS)
-.venv/bin/python -m scripts.evaluate --profile full
+# 5. Ensemble DEC-022 (D06, thr=0.005), Conditional LOCO, Temporal T1–9->T10–12 & Error Analysis (G5/G6 PASS)
+#    (Mặc định CLI trong code giữ 0.0 để tương thích ngược — truyền tường minh 0.005 theo DEC-P09-06)
+python -m scripts.evaluate --profile full --weight-prune-threshold 0.005
 
 # 6. Huấn luyện full 2016 (11 models, 23.25m) & dự đoán chunked 41.7M dòng (26.31m)
 .venv/bin/python -m scripts.train --profile full
@@ -169,17 +196,32 @@ ls -lh data/raw/
 OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m scripts.generate_report --profile full --threads 2
 OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m scripts.generate_report --profile full --check-consistency --threads 2
 
-# 9. Thực thi 2 notebook headless (0 errors, 0 stderr warnings)
+# 9. Thực thi 2 notebook headless (đã chạy Phase 07: 0 errors; Phase 10–11 KHÔNG chạy lại, chỉ sanitize chuỗi đường dẫn hiển thị theo DEC-P09-01)
 OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
 OMP_NUM_THREADS=1 MPLBACKEND=Agg .venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_results_demo.ipynb
 
-# 10. Bộ pytest tự động (G9 PASS — 118 passed, 0 failed, 0 skipped trong 18.41s; xem logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md)
+# 10. Bộ pytest tự động (historical Phase 06 baseline G9 PASS: 118 passed, 0 failed, 0 skipped trong 18.41s; Phase 11 Q11-06 PENDING QA)
 OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m pytest -q
+
+# 11. Kiểm định submission chỉ đọc (REV-04 đã vá trên nhánh yuhmad; không chạm submission_<profile>.json)
+.venv/bin/python -m scripts.predict --profile full --validate-only
+#     Hoặc ghi báo cáo riêng ra đường dẫn mới (từ chối symlink, tệp đã tồn tại và alias manifest):
+.venv/bin/python -m scripts.predict --profile full --validate-only --write-validation-report /path/to/new_validation_report.json
 ```
 
-> **Lưu ý kiểm định read-only (`LOW`, `#76`):** Cờ `scripts/predict.py --validate-only` hiện ghi đè `artifacts/manifests/submission_full.json` với trường `prediction: null`. Để kiểm định lại `outputs/submission.csv` theo chế độ **chỉ đọc** mà không ghi đè manifest, QA `G8` đã gọi trực tiếp `src.pipeline.validate_submission_streaming(...)` (`104,75s`, peak `1,6042 GiB`, `PASS` đối chiếu cả `test.csv` và `sample_submission.csv`).
+> **Kiểm định read-only (`REV-04` — ĐÃ SỬA trên nhánh `yuhmad`):** Cờ `scripts/predict.py --validate-only` nay **chỉ đọc nghiêm ngặt theo mặc định** (không tạo/ghi đè `artifacts/manifests/submission_<profile>.json` và không tạo `logs/.heavy_job.lock` trừ khi truyền `--lock`). Cờ tùy chọn `--write-validation-report <new_path>` cho phép xuất báo cáo JSON riêng và từ chối mọi symlink, tệp đã tồn tại, hoặc đường dẫn trùng/alias với manifest chuẩn và tệp đầu vào.
 
-### 5.2. Ghi chú trung thực về lệnh orchestrator **CHƯA chạy đơn lẻ**
+### 5.2. Sai khác CLI so với `PROJECT_CONTRACT.md` gốc (`DEC-P09-04`, `DEC-P09-06`)
+
+| Thành phần | `PROJECT_CONTRACT.md` gốc | Nhánh `yuhmad` | Lý do & tham chiếu |
+|---|---|---|---|
+| `scripts/predict.py --profile` | Lệnh không tham số `python -m scripts.predict` | **`--profile {smoke,standard,full}` bắt buộc (`required=True`)** | Tránh vô tình kích hoạt suy luận `41,7M` dòng (`DEC-P09-04` Option A) |
+| Tách `train` & `predict` | Gộp train full + predict trong `scripts/predict.py` | Tách `scripts/train.py` (đóng băng artifact) & `scripts/predict.py` (nạp mặc định; có `--train-if-missing` theo hợp đồng) | Tái sử dụng model đóng băng, tách kiểm định `G7` và `G8` (`DEC-009`) |
+| Đường dẫn xuất submission | `submission.csv` | Mặc định `outputs/submission.csv` (đổi qua `--output`) | Gọn thư mục gốc, khớp `.gitignore` (`DEC-002`) |
+| Chế độ kiểm định submission | Không quy định chi tiết cờ | `--validate-only` (chỉ đọc mặc định) + `--write-validation-report <new_path>` | Khép `REV-04`, bảo vệ `submission_<profile>.json` |
+| `scripts/evaluate.py --weight-prune-threshold` | Không quy định ngưỡng làm thưa | Mặc định CLI giữ **`0.0`**; truyền tường minh **`--weight-prune-threshold 0.005`** để tái lập `DEC-022` | Bảo toàn tương thích ngược + tái lập chính xác `D06_CF = 0.802803` (`DEC-P09-06` Option A) |
+
+### 5.3. Ghi chú trung thực về lệnh orchestrator **CHƯA chạy đơn lẻ**
 
 - Toàn bộ pipeline **`--profile full`** được chạy **từng pha độc lập** (`prepare` → `task_A` → `task_B` → `task_C` → `task_D` → `evaluate` → `train` → `predict` → `generate_report`) để có cổng QA độc lập (`G0–G8`) giữa các pha.
 - Hai lệnh gộp đơn lẻ sau **KHÔNG** được chạy từ đầu đến cuối trong một lần gọi duy nhất (không tuyên bố đã chạy nguyên khối):
@@ -194,22 +236,23 @@ OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m pytest -q
 | Nhóm | Đường dẫn | Ghi chú / Kích thước / Trạng thái |
 |---|---|---|
 | **Báo cáo Task A–D** | `reports/task_A.md`, `reports/task_B.md`, `reports/task_C.md`, `reports/task_D.md` | Tiếng Việt, đối chiếu tự động 0 sai số với CSV |
-| **Báo cáo tổng hợp** | `reports/final_report.md` | `14` mục tiếng Việt, `11` hình nhúng *(chờ QA ký `G10`)* |
-| **Slide & Bảo vệ** | `reports/presentation.md`, `reports/presentation.pptx`, `reports/defense_guide.md` (`36` Q&A) | `presentation.pptx`: **`18` slide (`16:9`), `2,00 MiB`** (`11` hình nhúng, `13` bảng native, `18` speaker notes); `defense_guide.md` (`36` Q&A) *(chờ QA ký `G10`)* |
-| **Danh mục artifact** | `reports/artifact_inventory.md` | Bảng đường dẫn, byte & SHA-256 đầy đủ cho mọi file cục bộ lớn bị loại khỏi Review ZIP |
+| **Báo cáo tổng hợp** | `reports/final_report.md` | `14` mục tiếng Việt, `11` hình nhúng *(Phase 07 `G10 PASS`; đã cập nhật `REV-02`–`REV-06`, chờ `Q11`)* |
+| **Slide & Bảo vệ** | `reports/presentation.md`, `reports/presentation.pptx`, `reports/defense_guide.md` (`39` Q&A) | `presentation.pptx`: **`18` slide (`16:9`), `2,00 MiB`** (`11` hình nhúng, `14` bảng native, `18` speaker notes); `defense_guide.md` (**`39` Q&A** `Q1–Q39`) *(đã rebuild & đồng bộ Phase 10, chờ `Q11`)* |
+| **Danh mục artifact & phả hệ** | `reports/artifact_inventory.md`, `docs/YUHMAD-BRANCH-PROVENANCE.md` | SHA-256 đầy đủ cho artifact cục bộ, sản phẩm đóng gói (đã làm mới §7), và phân biệt `58` tệp sanitized vs bản offline gốc |
+| **Lưu trữ upstream** | `archive/README.md`, `archive/group_upstream/` (`32`), `archive/group_upstream_taskC_v1/` (`8`) | Nguyên bản verbatim từ `6c91f1f8` (`MinhAgain`) & `070fa41c` (`ManhHaHuy06`), phục hồi `ablation_B_details.csv` & `progress_B.md` |
 | **Bảng & Hình** | `reports/_generated_tables.md`, `reports/figures/*.png` | **`22` PNG** (`11` sinh mới + `11` lịch sử, hợp lệ IHDR); `839` ô bảng khớp `0` lỗi |
-| **Notebooks** | `notebooks/01_eda.ipynb`, `notebooks/02_results_demo.ipynb` | Đã execute sạch headless (`5,75s` & `4,24s`, `0` lỗi, `0` stderr), dùng trực tiếp `src.*` |
-| **Biên bản QA G7–G9** | `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md` | **`G7/G8/G9 PASS`**: `118/118` pytest (`18,41s`), `73/73` manifests JSON, `15/15` hashes, `41,7M` streaming check (`104,75s`) |
+| **Notebooks** | `notebooks/01_eda.ipynb`, `notebooks/02_results_demo.ipynb` | Giữ nguyên output đã execute sạch ở Phase 07 (`5,75s` & `4,24s`, `0` lỗi; Phase 10–11 chỉ sanitize đường dẫn hiển thị theo `DEC-P09-01`, không chạy lại) |
+| **Biên bản QA G0–G11** | `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`, `w7_g10_g11_signoff.md` | Mốc nền offline Phase 00–07: **`G0–G11 PASS` (`12/12`)** (historical `G9`: `118/118` pytest `18,41s`, `73/73` manifests, `15/15` hashes, `41,7M` streaming `104,75s`); Phase 11 `Q11-01–Q11-11`: **`PENDING QA`** |
 | **Model full 2016** | `artifacts/models/full/m{0..3}/*.artifact` + `artifacts/preprocessors/full/m{0..3}/feature_builder.joblib` | **`G7 PASS`** — `11` model + `4` preprocessor = **`177,61 MiB`** (`186.237.146 B`; `177,64 MiB` gồm JSON meta), **`15/15` SHA-256 khớp**, reload diff `0.0` *(local, ignored)* |
 | **Feature importance** | `results/feature_importance.csv` (`208×8`), `results/feature_importance_components.csv` (`520×10`) | Chuẩn hóa `100%/meter` theo trọng số `DEC-022` trên `10` GBDT |
 | **Submission full** | `outputs/submission.csv` *(local, ignored)* | **`G8 PASS`** — **`41.697.600` dòng**, **`796.110.351 B` (`759,23 MiB`)**, SHA-256 `8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b`, **`NOT SUBMITTED`** |
-| **Review ZIP** | `ASHRAE-GEPIII-v1.0.0-Review.zip` *(Gate `G11` — chờ đóng gói / QA ký)* | Chứa mã nguồn, config, tests, báo cáo, `22` hình, CSV/JSON/manifests; **loại trừ** raw CSV, `.venv`, `data/cache/`, model binaries lớn, `outputs/submission*.csv`, `.git`, secrets (liệt kê tại `reports/artifact_inventory.md`) |
+| **Review ZIP (offline v1.0.0)** | `ASHRAE-GEPIII-v1.0.0-Review.zip` *(local, ignored — `G11 PASS` lịch sử)* | Bản đóng gói offline Phase 07 (`240` tệp, `10,728,494 B` / `10,23 MiB`, SHA-256 `decbe95ac58f...7e4cf`); loại trừ raw CSV, `.venv`, `data/cache/`, model binaries lớn, `outputs/submission*.csv`, `.git`, secrets (liệt kê tại `reports/artifact_inventory.md`) |
 
 ---
 
 ## 7. Lưu ý `FeatureBuilder()` mặc định vs `results/selected_features.json` (`DEC-023`)
 
-Để bảo toàn nguyên vẹn dấu vân tay kiểm toán `src/*.py` (`a1c1aac`, bao gồm `src/features.py` đã được QA độc lập ký **`G3 PASS`**), tham số mặc định trong constructor `FeatureBuilder()` **không bị sửa** (`use_operating_schedule=True`, `use_target_stats=True`). Toàn bộ script tích hợp (`src/pipeline.py`, `scripts/{task_D,evaluate,train,predict}.py`) **tự động** nạp cấu hình `C07` **52 đặc trưng** từ `results/selected_features.json`. Khi gọi `FeatureBuilder` trực tiếp từ Python để tái lập `C07`:
+Để bảo toàn nguyên vẹn dấu vân tay kiểm toán `src/*.py` (**`pipeline_code_fingerprint = 44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7`**, mốc offline commit `a1c1aac` ngoài phả hệ Strategy G2, bao gồm `src/features.py` đã ký **`G3 PASS`**), tham số mặc định trong constructor `FeatureBuilder()` **không bị sửa** (`use_operating_schedule=True`, `use_target_stats=True`). Toàn bộ script tích hợp (`src/pipeline.py`, `scripts/{task_D,evaluate,train,predict}.py`) **tự động** nạp cấu hình `C07` **52 đặc trưng** từ `results/selected_features.json`. Khi gọi `FeatureBuilder` trực tiếp từ Python để tái lập `C07`:
 
 ```python
 import json
@@ -223,11 +266,20 @@ fb = FeatureBuilder(**cfg_c07["feature_builder_kwargs"])  # 52 cols: [C01, C02, 
 
 ## 8. Hạn chế trung thực & thông báo Kaggle
 
-1. **Thiên lệch chọn lọc (`DEC-006`):** `D01/D02/D04/D05` sử dụng early stopping trên outer validation (`selection_cv`). Trọng số ensemble báo cáo cả `D06_SELCV` (`0.801895`, lạc quan) và **`D06_CF` (`0.802803`, cross-fitted out-of-fold)**.
-2. **Temporal holdout chỉ mang tính chẩn đoán (`DEC-011`):** `T1–9 → T10–12` (`1.032539`, `M0 = 0.591731`) có nhãn **`DIAGNOSTIC`** vì chọn feature/tuning/weights trên full 2016 CV; không so sánh trực tiếp như cùng điều kiện với báo cáo khóa trước.
-3. **Giả định thời tiết transductive (`DEC-017`):** `prepare_weather` nội suy hai chiều trên toàn trục `2016–2018` (bắc cầu biên `2016-12-31 ↔ 2017-01-01`, rõ nhất tại Site 5, và forward-fill `85` site-hour cuối `2018-12-31`). Hợp lệ cho bài toán Kaggle, nhưng **không** phải dự báo causal thời gian thực. Mọi rolling 24h/72h mới của Task C đều **trailing (`center=False`)**.
-4. **Mưa mã hóa `NaN` (`DEC-020`):** Sites `7, 11` (`90,4%` NaN) và Site `15` (`77,7%` NaN) không có dòng `precip_depth_1_hr == 0.0` (giờ khô là `NaN`), nên nội suy tuyến tính nối giá trị dương qua khoảng khô; cả 4 cờ `*_missing` được giữ trong `C07`.
-5. **Không dùng ngày lễ quốc gia chưa kiểm chứng (`DEC-019`):** CSV Kaggle không có nhãn quốc gia/tỉnh/thành phố, nên bỏ ngày lễ khỏi `C05` mặc định (và `C05` lịch vận hành bị `DEC-004` reject trên CV).
-6. **Cắt biên tháng của `Rule 3 (B03a)` & ngoại lai dài hạn (`DEC-013`):** Ngắt chuỗi tại `dt != 1h` (để chống leakage CV) có thể cắt ngắn đợt tắt HVAC mùa vụ giáp tháng validation thành đoạn `≤ 168h`. Ngoại lai nhiều tháng như `building_id=1099` (`M2`, train `max = 21.904.700`) không bị `B05` loại và không áp dụng cắt trần tùy tiện trên test (`M2` test `max = 34.958.225,49`).
-7. **Ghi chú kỹ thuật nhỏ (`LOW`, `#76`):** `scripts/predict.py --validate-only` ghi đè `artifacts/manifests/submission_full.json` với `prediction=null`; khi kiểm định read-only nên gọi trực tiếp `src.pipeline.validate_submission_streaming` để bảo toàn manifest gốc.
-8. **Nộp Kaggle (`DEC-010`):** **`NOT SUBMITTED`**. Không có điểm Public/Private Leaderboard nào được tuyên bố. Nếu Product Owner muốn nộp thủ công: kiểm tra `shasum -a 256 outputs/submission.csv` khớp `8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b` rồi upload lên trang `ashrae-energy-prediction` (late submission).
+1. **Non-nested CV & thiên lệch chọn lọc (`DEC-006`, `REV-02`):** `D06_CF` (`0.802803`) chỉ cross-fit ở **tầng 8** (trọng số đơn hình, khử `D06_CF − D06_SELCV = +0.000909`); **7 tầng phía trên vẫn non-nested** (tiền xử lý `A00–A09` + nội suy transductive, luật `B05`, chọn `52` cột `C07`, Optuna trên `standard` cùng 4 fold tháng, outer-val ES chưa che `eval_mask`, cắt tỉa hậu kiểm `DEC-022` `thr = 0.005`, cổng chọn `cf_rmsle < best_single_rmsle`; kiểm tra inner-split ES được đánh dấu **`DEFERRED`**). Không coi `D06_CF` là điểm kiểm thử độc lập.
+2. **Conditional LOCO không mang nghĩa nhân quả (`REV-03`):** Bảng `results/ablation_pipeline.csv` phản ánh độ nhạy có điều kiện dưới `7` sai khác giao thức giữa `FINAL` và `NO_A/B/C/D` (gồm offset trọng số `FINAL@cf_mean_w = 0.801913` và chuyển siêu tham số 52→7 cột ở `NO_C = 0.954249` vs `AG-C00 = 0.947198`).
+3. **Rủi ro nội suy `month`/`dayofyear` & holdout thời gian (`DEC-011`):** Giữ `month`/`dayofyear` nguyên giúp `AG-C07` đạt `0.837973` (vs upstream `GRP-C08` `sin_doy/cos_doy` `0.873318`), nhưng trộn lẫn ngưỡng mùa/học kỳ thật với nội suy sắc hơn giữa các tháng kề trong CV modulo-4. Holdout `T1–9 → T10–12` (`1.032539`, `M0 = 0.591731`) mang nhãn **`DIAGNOSTIC`** (không độc lập).
+4. **Giới hạn phần cứng CPU vs GPU (`CatBoost`):** Trên CPU M1 Pro, `AG-D05` CatBoost (`0.897060`) bị giới hạn `500–800` cây và kém `GRP-D05` CatBoost GPU RTX 4060 của upstream (`0.864304`); kết hợp CatBoost GPU trên `AG-C07` được đưa vào hàng đợi `v2.0` (không chạy dưới Option A).
+5. **Giả định thời tiết transductive (`DEC-017`):** `prepare_weather` nội suy hai chiều trên toàn trục `2016–2018` (bắc cầu biên `2016-12-31 ↔ 2017-01-01`, rõ nhất tại Site 5, và forward-fill `85` site-hour cuối `2018-12-31`). Hợp lệ cho bài toán Kaggle, nhưng **không** phải dự báo causal thời gian thực. Mọi rolling 24h/72h mới của Task C đều **trailing (`center=False`)**.
+6. **Mưa mã hóa `NaN` (`DEC-020`) & không dùng ngày lễ chưa kiểm chứng (`DEC-019`):** Sites `7, 11` (`90,4%` NaN) và Site `15` (`77,7%` NaN) không có dòng `precip_depth_1_hr == 0.0` (giờ khô là `NaN`), nên nội suy tuyến tính nối giá trị dương qua khoảng khô; cả 4 cờ `*_missing` được giữ trong `C07`. CSV Kaggle không có nhãn quốc gia/tỉnh/thành phố nên bỏ ngày lễ khỏi `C05` mặc định (và `C05` lịch vận hành bị reject).
+7. **Cắt biên tháng của `Rule 3 (B03a)` & ngoại lai dài hạn (`DEC-013`):** Ngắt chuỗi tại `dt != 1h` (để chống leakage CV) về lý thuyết có thể cắt ngắn đợt tắt HVAC mùa vụ giáp tháng validation (đối soát 2016 thực tế `Δ = 0` dòng). Ngoại lai nhiều tháng như `building_id=1099` (`M2`, train `max = 21.904.700`) không bị `B05` loại và không áp dụng cắt trần tùy tiện trên test (`M2` test `max = 34.958.225,49`).
+8. **Trạng thái sửa `REV-04`:** Cờ `scripts/predict.py --validate-only` đã được sửa sang **chỉ đọc nghiêm ngặt** mặc định trên nhánh `yuhmad` (kèm `--write-validation-report <new_path>`).
+9. **Nộp Kaggle (`DEC-010`):** **`NOT SUBMITTED`**. Không có điểm Public/Private Leaderboard nào được tuyên bố. Nếu Product Owner muốn nộp thủ công: kiểm tra `shasum -a 256 outputs/submission.csv` khớp `8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b` rồi upload lên trang `ashrae-energy-prediction` (late submission).
+
+---
+
+## 9. Quy công đóng góp & thông tin nhóm (`DEC-P09-07`)
+
+- **Thành viên (họ tên / MSSV / vai trò chi tiết):** `[Chưa điền / Theo danh sách nhóm]`
+- **Giảng viên hướng dẫn / Học kỳ:** `[Chưa điền / Theo danh sách lớp]`
+- **Danh tính đóng góp đã xác minh qua lịch sử Git:** `MinhAgain` (upstream `f86797dd`, `db58a5be`, `6c91f1f8`), `ManhHaHuy06` (upstream Task C v1 `070fa41c`), `yuhmad` (đề xuất nhánh tích hợp `yuhmad`). Xem chi tiết tại `docs/YUHMAD-BRANCH-PROVENANCE.md` và `CONTRIBUTING.md`.

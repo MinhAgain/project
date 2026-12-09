@@ -1,11 +1,11 @@
-# Hướng dẫn Bảo vệ & Hỏi–Đáp Phản biện (Defense Guide — 36 Q&A)
+# Hướng dẫn Bảo vệ & Hỏi–Đáp Phản biện (Defense Guide — 39 Q&A)
 
-> **Dự án:** ASHRAE Great Energy Predictor III (`ashrae-energy-prediction`) — Bài tập lớn *Nhập môn Học máy và Khai phá dữ liệu*.
+> **Dự án:** ASHRAE Great Energy Predictor III (`ashrae-energy-prediction`) — Bài tập lớn *Nhập môn Học máy và Khai phá dữ liệu* (nhánh đề xuất `yuhmad`, `DEC-P10-01`).
 > **Mục tiêu tài liệu:** Giúp từng thành viên nắm vững **cơ chế toán học, đánh đổi kỹ thuật và bằng chứng số liệu thực** (không học thuộc lòng máy móc) để trả lời trực diện các câu hỏi phản biện trong `20–30 giây` và sẵn sàng đào sâu khi giảng viên truy vấn.
 > **Cấu trúc mỗi câu hỏi:** **(a)** Câu hỏi phản biện thực tế · **(b)** Trả lời ngắn gọn 20–30s · **(c)** Cơ chế toán học / bằng chứng số liệu & tệp nguồn · **(d)** Lỗi trả lời cần tránh *(red flag)*.
-> **Lưu ý phạm vi & tính trung thực (`DEC-010`):** Toàn bộ số liệu CV/ablation/error analysis dưới đây được trích từ các kết quả **full `20,216,100` dòng** đã chạy và kiểm chứng (`results/*.csv`, `results/*.json`, `artifacts/manifests/*.json`). Các thông số của bước huấn luyện cuối & tệp nộp bài (dung lượng model full-2016, SHA-256 & thống kê `outputs/submission.csv`, biểu đồ `P_feature_importance.png`) **chưa ghi tại đây** vì được tổng hợp trong **`reports/final_report.md`** sau khi hoàn tất `W5-FULL-TRAIN-PREDICT`. Trạng thái Kaggle: **`NOT SUBMITTED`**.
+> **Lưu ý phạm vi & tính trung thực (`DEC-010`, `DEC-024`):** Toàn bộ số liệu CV/ablation/error analysis dưới đây được trích từ các kết quả **full `20,216,100` dòng** đã chạy và kiểm chứng (`results/*.csv`, `results/*.json`, `artifacts/manifests/*.json`). Các thông số của bước huấn luyện cuối & tệp nộp bài (`11` model + `4` preprocessor `177.61 MiB`, `outputs/submission.csv` `41,697,600` dòng / `759.23 MiB` / SHA-256 `8e3f5ae3...`, biểu đồ `P_feature_importance.png` — hoàn tất ở Phase 05 `G7/G8 PASS`) được tổng hợp đầy đủ tại **`reports/final_report.md`** Mục 9.2 & 11. Mốc nền offline Phase 00–07: **`G0–G11: 12/12 PASS`** (`pipeline_code_fingerprint = 44e442cf9b7f...`); kiểm định tích hợp nhánh `yuhmad`: **Phase 11 `Q11-01–Q11-11: PENDING QA`**. Trạng thái Kaggle: **`NOT SUBMITTED`**.
 
-### Bản đồ nhanh 10 chủ đề & 36 câu hỏi
+### Bản đồ nhanh 11 chủ đề & 39 câu hỏi
 
 | # | Chủ đề | Phạm vi Q&A | Phụ trách chính |
 |---:|---|---|---|
@@ -15,10 +15,11 @@
 | 4 | Task B — Số `0`, outage, flatline & `eval_mask` | `Q12–Q16` | Task B |
 | 5 | Task C — Đặc trưng vật lý, ngày lễ, rolling & chống rò rỉ | `Q17–Q22` | Task C |
 | 6 | Task D — 3 họ mô hình & tinh chỉnh Optuna | `Q23–Q27` | Task D |
-| 7 | Ensemble `D06`, `DEC-022` & ablation toàn pipeline (LOCO) | `Q28–Q30` | Task D / Tích hợp |
+| 7 | Ensemble `D06`, `DEC-022` & Conditional LOCO | `Q28–Q30` | Task D / Tích hợp |
 | 8 | Thiết kế CV, holdout thời gian & khoảng cách Kaggle | `Q31–Q33` | Toàn nhóm |
 | 9 | So sánh nhóm khóa trước & các hạn chế đã biết | `Q34–Q35` | Toàn nhóm |
-| 10 | Kỹ nghệ hệ thống, độ lặp lại & *Quick Trap-Answers Cheat Sheet* | `Q36` + Bảng bẫy | Toàn nhóm |
+| 10 | Kỹ nghệ hệ thống & độ lặp lại | `Q36` | Toàn nhóm |
+| 11 | Đối chiếu đa nhánh & Phản biện phương pháp (`REV-02`/`REV-03`) | `Q37–Q39` + Bảng bẫy | Toàn nhóm |
 
 ---
 
@@ -47,7 +48,7 @@
 ### Q4 — Tại sao không quy đổi `Site 0` từ `kBTU` sang `kWh` trước khi huấn luyện?
 - **(a) Câu hỏi:** *Site 0 dùng `kBTU` (`1 kBTU ≈ 0.293071 kWh`), giữ nguyên có làm hỏng mô hình không?*
 - **(b) Trả lời ngắn (20–30s):** Không — và hợp đồng bắt buộc **giữ nguyên đơn vị gốc** vì tập test Kaggle chấm theo đúng đơn vị `kBTU` của Site 0. Trên thang `log1p`, nhân một hằng số `c` tương đương **cộng hằng số** `ln(c)` (`ln(0.293071) ≈ -1.227`), nên `building_id` / `site_id` dễ dàng hấp thụ độ dịch này trong cả LightGBM, CatBoost lẫn one-hot Ridge.
-- **(c) Cơ chế & bằng chứng:** Chỉ quy đổi `× 0.293071` **duy nhất trên biểu đồ EDA có ghi nhãn rõ** (`notebooks/01_eda.ipynb`, `E_site0_and_seasonal_zeros.png`) để so sánh vật lý giữa Site 0 với các site khác. Nếu lỡ đổi trong train mà quên đảo ngược `÷ 0.293071` cho riêng Site 0 lúc predict, toàn bộ Site 0 sẽ bị sai lệch `~1.23` log-unit! *Nguồn:* `PROJECT_CONTRACT.md` §1 (L37), `AGENTS.md` §4.1.
+- **(c) Cơ chế & bằng chứng:** Chỉ quy đổi `× 0.293071` **duy nhất trên biểu đồ EDA có ghi nhãn rõ** (`notebooks/01_eda.ipynb`, `E_site0_and_seasonal_zeros.png`) để so sánh vật lý giữa Site 0 với các site khác. Nếu lỡ đổi trong train mà quên đảo ngược `÷ 0.293071` cho riêng Site 0 lúc predict, toàn bộ Site 0 sẽ bị sai lệch `~1.23` log-unit! *Nguồn:* `PROJECT_CONTRACT.md` §1 (L37), `CONTRIBUTING.md`.
 - **(d) Lỗi cần tránh (red flag):** Nói "cần đổi hết về kWh cho chuẩn hóa rồi nộp luôn" (sẽ phá hỏng submission trên Site 0!).
 
 ---
@@ -210,7 +211,7 @@
 
 ---
 
-## 7. Ensemble `D06`, `DEC-022` & ablation toàn pipeline (LOCO) (`Q28–Q30`)
+## 7. Ensemble `D06`, `DEC-022` & Conditional LOCO (`Q28–Q30`)
 
 ### Q28 — Tại sao blend trong không gian `log1p` trên đơn hình ($w_k \ge 0, \sum w_k = 1$), và sao `D06_EQUAL` thất bại?
 - **(a) Câu hỏi:** *Sao không trung bình cộng `meter_reading` ở thang gốc hay gán trọng số đều `0.2` cho cả 5 mô hình?*
@@ -220,15 +221,15 @@
 
 ### Q29 — Phân biệt `D06_SELCV` (`0.801895`) vs `D06_CF` (`0.802803`) và lý do ra đời `DEC-022` (`thr = 0.005`)?
 - **(a) Câu hỏi:** *Tại sao báo cáo chọn `0.802803` thay vì `0.801895` thấp hơn? Và cắt trọng số `< 0.005` có phải là "chỉnh tay" không?*
-- **(b) Trả lời ngắn (20–30s):** `D06_SELCV` (`0.801895`) fit và chấm trọng số trên **cùng một tập OOF**, nên lạc quan giả khoảng **`0.000909`** (`DEC-006`). Ta chọn **`D06_CF` (`0.802803`)** vì trọng số đánh giá fold $k$ chỉ được fit trên **3 fold còn lại ($j \ne k$)**. Còn `DEC-022` (`thr = 0.005`) là quy tắc **làm thưa tất định** nhằm bỏ các số dư dấu phẩy động `~1e-18` của `SLSQP` và trọng số `Ridge` `~0.001` nhiễu trên `M1/M2`: giảm **`18 → 11` mô hình (`-38.9%` compute)**, **giữ đủ cả 3 họ trên `M3`**, và thậm chí **cải thiện nhẹ `-0.000024`** (`0.802827 → 0.802803`).
-- **(c) Cơ chế & bằng chứng:** Trọng số pruned (`11` fits): `M0 = 0.644605 D01 + 0.355395 D04`; `M1 = 0.240173 D01 + 0.759827 D04`; `M2 = 0.303277 D01 + 0.696723 D04`; `M3 = 0.209345 D01 + 0.008976 D02 + 0.011293 D03 + 0.546799 D04 + 0.223587 D05` (LGBM `75.61%` + CatBoost `23.26%` + Ridge `1.13%`). **Cả `raw_unpruned_weights` lẫn `pruned_weights`** đều được lưu minh bạch trong `results/ensemble_weights.json`. *Nguồn:* `DECISIONS.md` (`DEC-006`, `DEC-022`), `figures/P_ensemble_weights.png`.
-- **(d) Lỗi cần tránh (red flag):** Chỉ báo `0.801895` rồi gọi là "independent CV score" (vi phạm `DEC-006`).
+- **(b) Trả lời ngắn (20–30s):** `D06_SELCV` (`0.801895`) fit và chấm trọng số trên **cùng một tập OOF**, nên lạc quan giả ở tầng trọng số khoảng **`+0.000909`** (`DEC-006`). Ta chọn **`D06_CF` (`0.802803`)** vì trọng số đánh giá fold $k$ chỉ được fit trên **3 fold còn lại ($j \ne k$)** *(chú ý `REV-02`: cross-fit chỉ áp dụng ở tầng 8; 7 tầng phía trên vẫn non-nested nên **không** phải independent nested CV — xem `Q39`)*. Còn `DEC-022` (`thr = 0.005`) là quy tắc **làm thưa tất định (chọn hậu kiểm)** nhằm bỏ số dư dấu phẩy động `~1e-18` của `SLSQP` và trọng số `Ridge` `~0.001` nhiễu trên `M1/M2`: giảm **`19` trọng số `> 0.0` (`18` `> 1e-18`) → `11` fits**, **giữ đủ cả 3 họ trên `M3`**, và thay đổi **`Δ = -0.000023201`** (`0.802827 → 0.802803`).
+- **(c) Cơ chế & bằng chứng:** Trọng số pruned (`11` fits): `M0 = 0.644605 D01 + 0.355395 D04`; `M1 = 0.240173 D01 + 0.759827 D04`; `M2 = 0.303277 D01 + 0.696723 D04`; `M3 = 0.209345 D01 + 0.008976 D02 + 0.011293 D03 + 0.546799 D04 + 0.223587 D05` (LGBM `75.61%` + CatBoost `23.26%` + Ridge `1.13%`). **Cả `raw_unpruned_weights` lẫn `pruned_weights`** đều được lưu minh bạch trong `results/ensemble_weights.json`. Khi tái lập CLI cần truyền tường minh `--weight-prune-threshold 0.005` (mặc định giữ `0.0` theo `DEC-P09-06`). Chuỗi mô tả cũ `"unbiased"` trong 2 tệp JSON bất biến `results/ensemble_weights{,_smoke}.json` đã được đính chính tại `DEC-024` (`DEC-P09-05`). *Nguồn:* `DECISIONS.md` (`DEC-006`, `DEC-022`, `DEC-024`), `figures/P_ensemble_weights.png`.
+- **(d) Lỗi cần tránh (red flag):** Chỉ báo `0.801895`, gọi `D06_CF` là "independent nested CV", hoặc quên nêu rằng ngưỡng `thr = 0.005` được chọn hậu kiểm sau khi xem ma trận trọng số OOF.
 
-### Q30 — Cách đọc bảng ablation toàn pipeline (LOCO) và tại sao tổng các `Δ` LOCO không bằng `A00 − FINAL`?
-- **(a) Câu hỏi:** *Tổng `+0.0046 + 0.0137 + 0.1514 + 0.0352 = +0.2050`, sao không trùng khít `A00 − FINAL = 0.2092`?*
-- **(b) Trả lời ngắn (20–30s):** Vì LOCO đo **đóng góp biên (marginal impact)** khi rút từng thành phần khỏi hệ thống `FINAL` đã đầy đủ, trong khi các task có **tương tác phi tuyến** (cộng hưởng lẫn thay thế một phần — ví dụ GBDT công suất lớn ở Task D tự học bù một phần cho thiếu `B05` nên `NO_B` chỉ tăng `+0.0137`, nhỏ hơn `-0.0701` khi đo trên `BasicModel` 7 cột!). Hơn nữa `A00` dùng 14 cột `AFeatures` chứ không phải 7 cột `BasicFeatures`.
-- **(c) Cơ chế & bằng chứng:** Thứ hạng đóng góp biên trên `FINAL = 0.802803`: **#1 `NO_C` (`+0.151446`, `4/4`) > #2 `NO_D` (`+0.035170`, `4/4`) > #3 `NO_B` (`+0.013738`, `3/4`) > #4 `NO_A` (`+0.004631`, `4/4`)**. Tất cả 4/4 thành phần đều **`component_helpful`**! Lưu ý confounder minh bạch: siêu tham số & trọng số `NO_A/B/C` được tune trên `FINAL` (`A09+B05+C07`). *Nguồn:* `results/ablation_pipeline_details.csv`, `figures/P_pipeline_ablation.png`.
-- **(d) Lỗi cần tránh (red flag):** Giả sử các thành phần ML có tính cộng tuyến tính (additive) hoặc bỏ qua confounder rằng `D04/D05` được tune trên `A09+B05+C07`.
+### Q30 — Cách đọc bảng Conditional LOCO (`REV-03`) và tại sao tổng các `Δ` không bằng `A00 − FINAL`?
+- **(a) Câu hỏi:** *Tổng `+0.0046 + 0.0137 + 0.1514 + 0.0352 = +0.2050`, sao không trùng khít `A00 − FINAL = 0.2092`? Có thể kết luận Task C "gây ra" đúng `-0.1514` không?*
+- **(b) Trả lời ngắn (20–30s):** **Không — tuyệt đối không diễn giải nhân quả!** Bảng `results/ablation_pipeline.csv` là **Conditional LOCO** (kiểm định độ nhạy *có điều kiện* khi rút từng thành phần khỏi `FINAL` nhưng giữ nguyên siêu tham số/trọng số trung bình chọn trên `FINAL`). Tổng các `Δ` không bằng `A00 − FINAL` vì các task có **tương tác phi tuyến** (GBDT công suất lớn ở Task D tự bù một phần cho thiếu `B05` nên `NO_B` chỉ tăng `+0.0137`, nhỏ hơn `-0.0701` trên `BasicModel` 7 cột), `A00` dùng 14 cột `AFeatures`, và tồn tại **7 điểm lệch giao thức** giữa `FINAL` và `NO_A/B/C/D` (chi tiết ở `Q39`).
+- **(c) Cơ chế & bằng chứng:** Kết quả chuẩn trên `FINAL = 0.802803`: `NO_C = 0.954249` (**`+0.151446`**, `4/4`), `NO_D = 0.837973` (**`+0.035170`**, `4/4`), `NO_B = 0.816542` (**`+0.013738`**, `3/4`; `all_rows = 0.813198` do ghi nhớ Site 0 `0.592150` vs `5.279875`), `NO_A = 0.807435` (**`+0.004631`**, `4/4`). Đối chứng chẩn đoán Phase 09 *(không phải thí nghiệm độc lập mới)*: `FINAL@cf_mean_w = 0.801913` (`all_rows = 1.055154`, offset `-0.000890`), `NO_C (0.954249) vs AG-C00 (0.947198) = +0.007051` (thổi phồng chuyển HPs 52→7 cột), và `NO_D_SINGLE_DEF = AG-D01 (0.811162) − 0.802803 = +0.008359`. *Nguồn:* `results/ablation_pipeline_details.csv`, `DECISIONS.md` (`DEC-024`), `figures/P_pipeline_ablation.png`.
+- **(d) Lỗi cần tránh (red flag):** Giả sử các thành phần ML có tính cộng tuyến tính (additive), diễn giải `Δ` LOCO là đóng góp nhân quả, hoặc bỏ qua 7 điểm lệch giao thức (đặc biệt hiệu ứng chuyển HPs 52→7 cột ở `NO_C`).
 
 ---
 
@@ -242,12 +243,13 @@
 
 ### Q32 — Phân biệt 3 nhãn `reference_cv`, `selection_cv` và `independent` score?
 - **(a) Câu hỏi:** *Điểm `0.802803` của `D06` có phải là ước lượng hoàn toàn không thiên lệch cho dữ liệu chưa thấy không?*
-- **(b) Trả lời ngắn (20–30s):** **Không hoàn toàn.** Trọng số ensemble của `D06` đã được **cross-fit** (giải quyết thiên lệch trọng số `+0.000909` của `D06_SELCV`), **nhưng** các mảng OOF đầu vào (`D01, D02, D04, D05`) vẫn sử dụng **outer-val early stopping** và siêu tham số/đặc trưng được chọn bằng cùng CV 2016 (`selection_cv`). Vì vậy ta gắn nhãn trung thực `selection_cv_cross_fitted_weights`, **không bao giờ** gọi là `"independent"`.
+- **(b) Trả lời ngắn (20–30s):** **Không.** Trọng số ensemble của `D06_CF` đã được **cross-fit ở tầng 8** (khử thiên lệch fit trọng số same-OOF `+0.000909` của `D06_SELCV`), **nhưng cả 7 tầng phía trên đều non-nested** (A00–A09 + nội suy transductive, B05, chọn `52` cột `C07`, Optuna `standard` trên cùng 4 fold tháng, outer-val ES chưa che mask [inner-split ES `DEFERRED`], cắt tỉa hậu kiểm `thr=0.005`, và cổng `cf_rmsle < best_single_rmsle` — xem bảng đủ 8 tầng ở `Q39`). Vì vậy ta gắn nhãn trung thực `selection_cv_cross_fitted_weights`, **không bao giờ** gọi là `"independent"`.
 - **(c) Cơ chế & bằng chứng:** Ba cấp độ:
   - `reference_cv`: không dùng nhãn validation để dừng cây hay chọn trọng số (`A00–A09`, `B00–B05`, `C00–C07`, `D00`, `D03`).
   - `selection_cv`: có dùng outer-val ES (`D01, D02, D04, D05`) hoặc fit trọng số trên cùng OOF (`D06_SELCV`).
-  - `DIAGNOSTIC` (`independent = false`): holdout `T1–9 → T10–12` dù **không dùng ES trên Q4** (`used_early_stopping_on_val = false`) vẫn không độc lập vì feature/params/weights/mean-iters đã nhìn toàn 2016 CV. *Nguồn:* `DECISIONS.md` (`DEC-006`, `DEC-011`).
-- **(d) Lỗi cần tránh (red flag):** Gọi điểm CV sau hàng chục vòng chọn feature + Optuna + outer-val ES là "unbiased test estimate".
+  - `selection_cv_cross_fitted_weights`: chỉ cross-fit tầng trọng số đơn hình thứ 8 trên OOF `selection_cv` (`D06_CF = 0.802803`).
+  - `DIAGNOSTIC` (`independent = false`): holdout `T1–9 → T10–12` dù **không dùng ES trên Q4** (`used_early_stopping_on_val = false`) vẫn không độc lập vì feature/params/weights/mean-iters đã nhìn toàn 2016 CV. *Nguồn:* `DECISIONS.md` (`DEC-006`, `DEC-011`, `DEC-024`).
+- **(d) Lỗi cần tránh (red flag):** Gọi điểm CV sau hàng chục vòng chọn feature + Optuna + outer-val ES + post-hoc pruning là *"independent, bias-free test estimate"* (ước lượng test độc lập không thiên lệch).
 
 ### Q33 — Vì sao `T1–9 → T10–12` (`1.032539`) cao hơn modulo-4 CV (`0.802803`) tới `+0.229735`, và sao local CV khác Kaggle LB?
 - **(a) Câu hỏi:** *Chênh lệch `+0.23` RMSLE có nghĩa mô hình bị overfitting nghiêm trọng không? Và dự kiến điểm Kaggle 2017–2018 là bao nhiêu?*
@@ -273,13 +275,37 @@
 
 ---
 
-## 10. Kỹ nghệ hệ thống, độ lặp lại & Bảng chống bẫy (`Q36`)
+## 10. Kỹ nghệ hệ thống & độ lặp lại (`Q36`)
 
 ### Q36 — Làm sao chạy trọn `20.2M` dòng train + `41.7M` dòng test trên laptop Apple M1 Pro `16 GiB` RAM mà không crash?
 - **(a) Câu hỏi:** *Dữ liệu hơn 61.9 triệu dòng tổng cộng, làm sao tránh OOM/swap thrashing và đảm bảo tái lập được?*
-- **(b) Trả lời ngắn (20–30s):** Bằng 6 kỷ luật kỹ nghệ hệ thống: **(1)** ép kiểu gọn (`float32` cho đặc trưng, `int8/16/32` cho ID/cờ, giữ `float64` cho `meter_reading`/OOF); **(2)** cache Parquet tách theo meter (`snappy`, tổng `5.00 GiB <= 25 GiB`); **(3)** giải phóng bộ nhớ `del + gc.collect()` sau mỗi `(meter, fold)`; **(4)** **khóa PID `logs/.heavy_job.lock`** cấm chạy song song >1 tác vụ nặng, giới hạn **`6` P-core** (cấm song song lồng nhau); **(5)** ghi nguyên tử `.tmp.<pid>` + `os.replace()` và checkpoint gắn khóa `(dataset_fingerprint, code_version, config_hash)` tự hủy khi đổi code; **(6)** suy luận `test.csv` theo **chunk `1,000,000` dòng** (`42` chunk) và **fail-fast `ValueError`** nếu gặp `NaN/±inf` (không bao giờ thay ngầm bằng `0`).
-- **(c) Cơ chế & bằng chứng:** Toàn bộ các phiên CV nặng đều giữ đỉnh RSS **dưới trần mềm `6.5 GiB`** (`Task A: 3.3634`, `Task B: 2.9440`, `Task C: 3.7108`, `D00/D01: 5.5437`, `D02: 6.1722`, `D03: 6.2427`, `D04: 4.7883`, `D05: 5.2041`, `D06: 2.5592`, `Temporal: 5.3788`, `LOCO: 5.3714 GiB`). Lưu ý đặc thù macOS: `ru_maxrss` trả về **bytes** (không phải KiB như Linux), và `lightgbm 4.7.0` bỏ qua `OMP_NUM_THREADS=6` khi `n_jobs=None` nên phải truyền tường minh `n_jobs=6`. Bộ test tự động `pytest` đạt **`118 passed, 0 failed, 0 skipped`** (`22.99s`). *Chi tiết dung lượng model cuối & checksum `outputs/submission.csv` xem tại `reports/final_report.md`.* *Nguồn:* `src/utils.py`, `AGENTS.md` §3, `logs/workers/qa-verifier/w6_pipeline_code_audit.md`.
-- **(d) Lỗi cần tránh (red flag):** Nạp thẳng `pd.read_csv("test.csv")` 41.7M dòng vào RAM, dùng `ctypes.windll` trên macOS, hoặc thay `NaN` dự đoán bằng `0.0` cho "qua bài test".
+- **(b) Trả lời ngắn (20–30s):** Bằng 6 kỷ luật kỹ nghệ hệ thống: **(1)** ép kiểu gọn (`float32` cho đặc trưng, `int8/16/32` cho ID/cờ, giữ `float64` cho `meter_reading`/OOF); **(2)** cache Parquet tách theo meter (`snappy`, `5.00 GiB` sau Phase 04 / `5.75 GiB` sau Phase 05, `<= 25 GiB`); **(3)** giải phóng bộ nhớ `del + gc.collect()` sau mỗi `(meter, fold)`; **(4)** **khóa PID `logs/.heavy_job.lock`** cấm chạy song song >1 tác vụ nặng, giới hạn **`6` P-core** (cấm song song lồng nhau); **(5)** ghi nguyên tử `.tmp.<pid>` + `os.replace()` và checkpoint gắn khóa `(dataset_fingerprint, code_version, config_hash)` tự hủy khi đổi code; **(6)** suy luận `test.csv` theo **chunk `1,000,000` dòng** (`42` chunk) và **fail-fast `ValueError`** nếu gặp `NaN/±inf` (không bao giờ thay ngầm bằng `0`).
+- **(c) Cơ chế & bằng chứng:** Toàn bộ các phiên CV & huấn luyện nặng đều giữ đỉnh RSS **dưới trần mềm `6.5 GiB`** (`Task A: 3.3634`, `Task B: 2.9440`, `Task C: 3.7108`, `D00/D01: 5.5437`, `D02: 6.1722`, `D03: 6.2427`, `D04: 4.7883`, `D05: 5.2041`, `D06: 2.5592`, `Temporal: 5.3788`, `Conditional LOCO: 5.3714`, `Train: 5.3623`, `Predict: 2.6407 GiB`). Lưu ý đặc thù macOS: `ru_maxrss` trả về **bytes** (không phải KiB như Linux), và `lightgbm 4.7.0` bỏ qua `OMP_NUM_THREADS=6` khi `n_jobs=None` nên phải truyền tường minh `n_jobs=6`. Mốc **historical Phase 06 baseline `G9 PASS`** (`#76`, offline commit `5bdfd0a` / `pipeline_code_fingerprint = 44e442cf9b7f...`): `pytest -q` đạt **`118 passed, 0 failed, 0 skipped`** (`18.41s`); trên nhánh `yuhmad`, `scripts/predict.py --validate-only` đã được sửa sang chế độ chỉ đọc (`REV-04`, kèm `--write-validation-report <new_path>`), và bộ `pytest` mở rộng đang ở trạng thái **`PENDING QA` (`Q11-06`)**. *Nguồn:* `src/utils.py`, `MASTER_PLAN.md` §5, `CONTRIBUTING.md`, `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md`.
+- **(d) Lỗi cần tránh (red flag):** Nạp thẳng `pd.read_csv("test.csv")` 41.7M dòng vào RAM, dùng `ctypes.windll` trên macOS, tự ý điền số lượng `pytest` mới trước khi `Q11-06` hoàn tất, hoặc thay `NaN` dự đoán bằng `0.0`.
+
+---
+
+## 11. Đối chiếu đa nhánh & Phản biện phương pháp (`Q37–Q39`)
+
+### Q37 — So sánh khách quan reported CV giữa upstream `main` (`6c91f1f8`) và nhánh đề xuất `yuhmad`, kèm lưu ý `month`/`dayofyear`?
+- **(a) Câu hỏi:** *Tại sao nhánh `yuhmad` báo `AG-D06_CF = 0.802803` thấp hơn `GRP-D06 = 0.834470` (`-0.031667`) của nhánh `main` chính thức (`MinhAgain`)? Có phải Task C đóng góp nhân quả 85.2% khoảng cách đó không?*
+- **(b) Trả lời ngắn (20–30s):** **Không được so thẳng như cùng hoàn toàn giao thức và KHÔNG diễn giải nhân quả 85.2%!** Cả 3 nhánh (gồm cả Task C v1 `070fa41c` của `ManhHaHuy06`: `GRP0-C03 = 0.934731`) khớp **chính xác 6 chữ số** tại mốc neo chung **`GRP0-C00 = GRP-C00 = AG-C00 = 0.947198`**. Sau đó `AG-C07` (`52` cột, `0.837973`) thấp hơn `GRP-C06b` (`44` cột, `0.864957`) là **`-0.026984`** (về số học bằng `85.2%` của `-0.031667`). Tuy nhiên yếu tố lớn nhất là `AG-C07` giữ số nguyên thô `month`/`dayofyear` (vs `GRP-C08` của upstream chỉ dùng `sin_doy/cos_doy = 0.873318`), vốn trộn lẫn ngưỡng mùa/học kỳ thật (`Education = 37.9%`) với **nội suy trong năm sắc hơn** giữa hai tháng kề dưới CV modulo-4!
+- **(c) Cơ chế & bằng chứng:** Bằng chứng đối chiếu trực tiếp: trên **Ridge tuyến tính**, hai bộ đặc trưng chỉ lệch **`-0.003636`** (`AG-D03 = 1.087084` vs `GRP-D01 = 1.090720`, nhỏ hơn `7.4×`), còn khi buộc ngoại suy sang Q4 chưa thấy (`T1–9 → T10–12`), `AG-D06_CF` tăng lên **`1.032539`** (`M0 = 0.591731`, nhãn `DIAGNOSTIC`, không độc lập). Ngoài ra hai nhánh khác OS/phần cứng (Windows `x86_64` + RTX 4060 GPU + `numpy 2.5.4/pandas 3.1.0/sklearn 1.9.1` vs macOS `arm64` CPU-only + `numpy 1.26.4/pandas 2.2.3/sklearn 1.5.2`), HPO/trọng số dùng chung same-OOF vs riêng theo meter cross-fit tầng 8 (`AG-D06_SELCV = 0.801895`), và có `14` ID trùng (`C01–C07`, `D00–D06`) được tách tiền tố `GRP0-`/`GRP-`/`AG-`/`SYN-`. Toàn bộ `32` tệp upstream `6c91f1f8` và `8` tệp `070fa41c` được lưu nguyên bản tại `archive/`. *Nguồn:* `reports/final_report.md` §6.5, `archive/README.md`, `docs/YUHMAD-BRANCH-PROVENANCE.md`.
+- **(d) Lỗi cần tránh (red flag):** Tuyên bố nhánh `yuhmad` "thắng tuyệt đối" hay "đã thay thế nhánh `main`", trộn lẫn ID `D01/D02/D03` (upstream tráo thứ tự `Ridge/LGBM/CatBoost` so với `LGBM/CatBoost/Ridge`!), hoặc quy công nhân quả `85.2%` cho Task C mà quên caveats của `month`/`dayofyear`.
+
+### Q38 — Tại sao CatBoost GPU của upstream `main` vượt trội CatBoost CPU trên `yuhmad`, và kế hoạch `v2.0` ra sao?
+- **(a) Câu hỏi:** *Trong bảng đối chiếu, CatBoost của `MinhAgain` (`6c91f1f8`) tốt hơn hẳn nhánh `yuhmad` — tại sao không train lại CatBoost mạnh hơn?*
+- **(b) Trả lời ngắn (20–30s):** Ta **ghi nhận hoàn toàn công bằng** lợi thế này: trên **NVIDIA RTX 4060 GPU**, upstream đạt **`GRP-D03 = 0.904564`** (1200 cây, `depth=7`) vs `AG-D02 = 0.976574` CPU (400 cây, `depth=6`, lệch `+0.072010`), và **`GRP-D05 = 0.864304`** (1600 cây, `depth=9`) vs `AG-D05 = 0.897060` CPU (500–800 cây, `depth=7–8`, lệch `+0.032756`). Trên nhánh `yuhmad`, ta áp dụng chính sách **Option A (Zero-Retrain Canonical Preservation, `DEC-023` / `DEC-P10-01`)** trên máy Apple M1 Pro CPU-only nên **không chạy thêm** mô hình CatBoost để giữ nguyên 100% `pipeline_code_fingerprint = 44e442cf9b7f...` và 11 model / submission đã kiểm chứng.
+- **(c) Cơ chế & bằng chứng:** Bù cho khoảng cách đặc trưng `~-0.027`, ở cấp độ mô hình đơn, CatBoost GPU mạnh hơn đáng kể vì không bị chạm trần cây sớm (`AG-D05` chạm `700` cây trên `M1` và `800` cây trên `M2`). Hàng đợi nghiên cứu **`v2.0` (chưa chạy)** đặt ưu tiên số 1 (**`P1`**) là chạy CatBoost GPU (`depth=8–9, iter=2000–2500`) trên nền `AG-C07` (`52` cột) và blend với `AG-D01/D04`, cùng **`P2`** (bỏ `month`/`dayofyear` thô kiểm tra nội suy), **`P3`** (masked / inner-split ES hoặc `median(best_iter)` cho `D04 M0`), **`P4`** (thêm đặc trưng `air_temp_minus_mean24`, `air_temp_{min,max}_72h`, `log_sqft_per_floor`), **`P5`** (lịch ngày lễ pure-Python gắn nhãn `EXTERNAL-PRIOR / DIAGNOSTIC`), và **`P6`** (độ nhạy trọng số shared vs per-meter). *Nguồn:* `reports/final_report.md` §6.5 & §13, `DECISIONS.md` (`DEC-024`).
+- **(d) Lỗi cần tránh (red flag):** Che giấu kết quả CatBoost yếu hơn của nhánh `yuhmad`, chê CatBoost kém LightGBM nói chung, hoặc bịa điểm dự kiến của `v2.0` như kết quả đã chạy.
+
+### Q39 — Tại sao `D06_CF` (`0.802803`) KHÔNG phải fully nested CV (8 tầng `REV-02`), và tại sao LOCO là Conditional LOCO (7 điểm lệch `REV-03`)?
+- **(a) Câu hỏi:** *Hội đồng phản biện hỏi sâu về phương pháp: (1) cross-fit trọng số ensemble đã đủ để gọi `D06_CF` là independent nested CV chưa? (2) 7 sai khác giao thức trong bảng LOCO là gì?*
+- **(b) Trả lời ngắn (20–30s):** **(1) Chưa.** Cross-fitting trong `D06_CF` chỉ khử thiên lệch ở **tầng 8** (ước lượng trọng số đơn hình trên OOF, thu hẹp lạc quan `+0.000909` so với `D06_SELCV = 0.801895`), còn **7 tầng phía trên đều non-nested** trên cùng 4 fold tháng 2016 → `D06_CF` **không** phải independent test score. **(2) Bảng LOCO là Conditional LOCO** (độ nhạy có điều kiện, **cấm diễn giải nhân quả**) vì `FINAL` và `NO_A/B/C/D` khác nhau trên **7 trục giao thức** cụ thể trong `scripts/evaluate.py`.
+- **(c) Cơ chế & bằng chứng:**
+  - **8 tầng `REV-02`:** (1) `A00–A09` + nội suy thời tiết *transductive* `2016–2018`; (2) luật làm sạch `B05`; (3) chọn `52` cột `C07`; (4) Optuna HPO trên `standard` cùng 4 fold tháng `F0..F3`; (5) outer-val early stopping chưa che `eval_mask` (`inner-split ES` ở trạng thái **`DEFERRED`**); (6) cắt tỉa hậu kiểm `DEC-022` `thr = 0.005` (`0.802827 → 0.802803`, `Δ = -0.000023201`); (7) cổng chọn `cf_rmsle < best_single_rmsle`; (8) *duy nhất được cross-fit:* SLSQP trọng số đơn hình `leave-one-fold-out`. *(Erratum `DEC-P09-05`: chuỗi `"unbiased"` trong 2 tệp bất biến `results/ensemble_weights{,_smoke}.json` đã được giải trình/đính chính tại `DEC-024`; `scripts/evaluate.py:11,444,586` đã cập nhật.)*
+  - **7 trục lệch giao thức `REV-03`:** (1) `FINAL` dùng `cf_per_fold_w[k]` vs `NO_A/B/C` dùng `selected_weights` cố định (`cf_mean_w`) — *đối chứng chẩn đoán:* `FINAL@cf_mean_w = 0.801913` (`all_rows = 1.055154`, offset `-0.000890`); (2) clip `>= 0` trước blend (`FINAL`) vs sau blend (`NO_A/B/C`); (3) outer-val unmasked ES (`NO_A/B/C`) vs `D00` cố định `300` cây không ES (`NO_D`) — *chẩn đoán:* `NO_D_SINGLE_DEF = AG-D01 0.811162 − 0.802803 = +0.008359`; (4) `NO_A` rolling theo số dòng trải qua `3,848` giờ khuyết + fallback `isna()` giữ `52` cột; (5) `NO_B` (`clean_fn=None`) ghi nhớ Site 0 (`0.592150` vs `5.279875`, `all_rows = 0.813198`) & đổi ES `M0-F0/F1`; (6) `NO_C` chuyển HPs `52` cột sang `7` cột — *chẩn đoán:* `0.954249 vs AG-C00 0.947198 = +0.007051`; (7) checkpoint `EnsembleModel` của `NO_A/B/C` ghi `best_iteration: null`. *Nguồn:* `DECISIONS.md` (`DEC-024`), `reports/final_report.md` §3.2 & §7, `scripts/evaluate.py`.
+- **(d) Lỗi cần tránh (red flag):** Nhầm cross-fitting tầng 8 với nested CV toàn phần `4 × 3`, xem 3 con số chẩn đoán Phase 09 là "thí nghiệm mới đã retrain", hoặc khẳng định `Δ` LOCO là đóng góp nhân quả.
 
 ---
 
@@ -288,12 +314,14 @@
 | Câu bẫy của giảng viên | Sự thật & con số chốt | Câu trả lời 1 dòng an toàn |
 |---|---|---|
 | *"Cộng delta Task A (`-0.0055`) + Task B (`-0.0701`) = `-0.0756`?"* | **SAI (`DEC-014`).** `A00/A09` dùng `AFeatures` (14/18 cột); `B00/B05` dùng `BasicFeatures` (7 cột). | *"Không được cộng vì khác bộ đặc trưng; mốc tích hợp chung là `C00 = B05 = 0.947198`."* |
-| *"`NO_B` có `all_rows = 0.813` < `FINAL 1.055`, vậy bỏ Task B tốt hơn?"* | **SAI.** `NO_B` học thuộc `348,560` dòng `0.0` lỗi Site 0; trên `eval_mask`, `NO_B` **xấu hơn `+0.013738`**. | *"Đó là bẫy ghi nhớ vùng cảm biến lỗi; trên `19.87M` dòng sạch `FINAL` thắng `0.802803` vs `0.816542`."* |
+| *"`NO_B` có `all_rows = 0.813` < `FINAL 1.055`, vậy bỏ Task B tốt hơn?"* | **SAI.** `NO_B` học thuộc `348,560` dòng `0.0` lỗi Site 0; trên `eval_mask`, `NO_B` **tăng `+0.013738`**. | *"Đó là bẫy ghi nhớ vùng cảm biến lỗi; trên `19.87M` dòng sạch `FINAL` đạt `0.802803` vs `0.816542`."* |
 | *"Pipeline của bạn là dự báo nhân quả thời gian thực (online causal)?"* | **SAI (`DEC-017`).** Rolling `C04` chỉ nhìn quá khứ, nhưng `prepare_weather` nội suy 2 chiều xuyên 2016–2018. | *"Rolling `C04` causal, nhưng thời tiết ngoại sinh dùng giả định `transductive` (nội suy 2 chiều)."* |
-| *"`D06` đạt `0.801895` independent test score?"* | **SAI (`DEC-006`).** `0.801895` là `D06_SELCV` (lạc quan `+0.000909`). | *"Số chọn chính thức là `D06_CF = 0.802803` (cross-fitted weights trên `selection_cv` OOF)."* |
+| *"`D06` đạt `0.801895` (hoặc `0.802803`) independent nested CV?"* | **SAI (`DEC-006`, `REV-02`).** `0.801895` là `D06_SELCV` (lạc quan `+0.000909`); `D06_CF = 0.802803` chỉ cross-fit tầng 8. | *"`D06_CF = 0.802803` chỉ cross-fit trọng số tầng 8 trên `selection_cv` OOF; 7 tầng trên non-nested, không phải test độc lập."* |
+| *"LOCO chứng minh nhân quả Task C giúp giảm đúng `-0.1514`?"* | **SAI (`REV-03`).** Conditional LOCO có 7 điểm lệch giao thức (gồm `NO_C 0.954249 vs AG-C00 0.947198 = +0.007051`). | *"Đó là Conditional LOCO (độ nhạy có điều kiện, offset mốc `-0.000890`), tuyệt đối không diễn giải nhân quả."* |
+| *"`yuhmad` (`0.802803`) thắng toàn diện `main` (`0.834470`) vì Task C?"* | **SAI (`DEC-P10-01`).** Khác phần cứng/giao thức; `GRP-D05` CatBoost GPU (`0.864304`) thắng CPU (`0.897060`); `month`/`dayofyear` nội suy CV xen kẽ. | *"Đây là reported CV khác giao thức trên nhánh đề xuất `yuhmad` (không thay `main`); không quy công nhân quả `85.2%`."* |
 | *"Holdout `T1–9→T10–12` (`1.032539`) là test độc lập?"* | **SAI (`DEC-011`).** `independent = false`, gắn nhãn `DIAGNOSTIC`. | *"Không dừng sớm trên Q4, nhưng feature/params/weights đã chọn qua CV 2016 nên chỉ là `DIAGNOSTIC`."* |
 | *"`C06` LOMO target stats tăng `+0.034` chắc do bug?"* | **SAI.** Đạt `G3 PASS` `27/27`; phạt tăng đơn điệu `M0 +0.001 << M3 +0.125`. | *"Chính vì không rò rỉ nên LOMO bộc lộ dịch chuyển trung bình mùa ngược dấu + `ln(9/8)` shift."* |
 | *"Site 0 là Orlando, Site 1 là London, sao không dùng lễ Mỹ/Anh?"* | **SAI (`DEC-019`).** CSV Kaggle gốc có **0** cột quốc gia/thành phố/tọa độ. | *"Không gán nhãn địa lý từ tin đồn khi thiếu nguồn chính thức & lịch nghỉ đại học (`37.9%` `Education`)."* |
 | *"Điền `precip_depth_1_hr` xong là sạch hoàn toàn?"* | **SAI (`DEC-020`).** Sites `7, 11, 15` có **`0` dòng `0.0`** (mã hóa khô = `NaN`). | *"Nội suy bắc cầu giờ khô bằng số `>0`, nên bắt buộc giữ cờ `precip_depth_1_hr_missing`."* |
-| *"Đã nộp Kaggle chưa? Điểm LB bao nhiêu?"* | **`NOT SUBMITTED` (`DEC-010`).** | *"Swarm không tự nộp Kaggle; tệp nộp bài do chủ dự án kiểm tra & tải lên thủ công."* |
+| *"Đã nộp Kaggle chưa? Điểm LB bao nhiêu?"* | **`NOT SUBMITTED` (`DEC-010`).** | *"Hệ thống không tự nộp Kaggle; tệp nộp bài do chủ dự án kiểm tra & tải lên thủ công."* |
 | *"`D04 M0` tệ hơn `D01` vì Optuna overfit?"* | **SAI.** `X_val` chưa che Site 0 zeros làm `D04` dừng sớm ở **`F0=36, F1=175`**. | *"Trên `F2/F3` ít lỗi, `D04` thắng `D01`; blend `0.6446 D01 + 0.3554 D04` đạt `0.483660`."* |

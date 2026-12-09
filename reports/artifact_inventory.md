@@ -1,9 +1,11 @@
-# Danh mục Artifact & Kiểm kê Đóng gói (`ASHRAE-GEPIII-v1.0.0-Review.zip`)
+# Danh mục Artifact & Kiểm kê Đóng gói (Branch `yuhmad` & Offline Baseline `v1.0.0`)
 
-> **Phiên bản hệ thống:** `v1.0.0` · **Ngày kiểm kê:** `2026-12-09` · **Mốc commit QA `G7–G9`:** `5bdfd0ac8a1b408094bd63e61377a96dbabea7ca` (`#76`)
-> **Mục đích (`G11`):** Ghi nhận đầy đủ đường dẫn, kích thước chính xác (bytes / MiB / GiB) và mã băm **`SHA-256`** đã xác minh cho **toàn bộ artifact dung lượng lớn được loại trừ** khỏi gói review `ASHRAE-GEPIII-v1.0.0-Review.zip` (nhằm giữ gói gọn nhẹ, không phát tán lại dữ liệu Kaggle gốc), đồng thời liệt kê checksum các sản phẩm học thuật & QA chính **được đóng gói**.
-> **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010`) · **Trạng thái cổng QA:** `G0–G9: PASS` (`#76`), **`G10–G11: PENDING QA SIGN-OFF`**.
-> **Nguồn dữ liệu băm (chỉ đọc, không tải lại tệp đa-GB):** SHA-256 của tệp lớn được trích trực tiếp từ manifest đã kiểm toán (`logs/workers/data-eng/wave0_data_env_audit.json`, `artifacts/manifests/train_full.json`, `artifacts/manifests/submission_full.json`, `artifacts/manifests/submission_smoke.json`) và đối chiếu khớp **100% `stat().st_size`** trên đĩa. Các tệp nhỏ được đóng gói (`reports/*`, `notebooks/*`, biên bản QA, 8 JSON meta) được tính SHA-256 trực tiếp sau khi đồng bộ `G7–G9`.
+> **Phiên bản / Nhánh:** `v1.0.0` (tích hợp Phase 10 trên nhánh đề xuất **`yuhmad`**, Strategy G2 single-parent selective snapshot atop `MinhAgain/project@6c91f1f8`, **KHÔNG** thay thế nhánh `main` chính thức — `DEC-P10-01`) · **Ngày kiểm kê:** `2026-12-09`
+> **Dấu vân tay mã nguồn & mốc offline:** **`pipeline_code_fingerprint = 44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7`** (`10/10` `src/*.py` khóa nguyên bản theo Option A / `DEC-023`; tương ứng các commit cục bộ offline Phase 00–07 `a1c1aac` [core], `5bdfd0ac8a1b408094bd63e61377a96dbabea7ca` [`G7–G9` `#76`], và `4f00d556531e50f551197446bf5f0cc75fa8f967` [`G10–G11` `#85`], nằm ngoài phả hệ single-parent Strategy G2 — xem `docs/YUHMAD-BRANCH-PROVENANCE.md`).
+> **Mục đích (`G11` / `DEC-024`):** Ghi nhận đầy đủ đường dẫn, kích thước chính xác (bytes / MiB / GiB) và mã băm **`SHA-256`** đã xác minh cho **toàn bộ artifact dung lượng lớn được loại trừ** khỏi Git và gói review (nhằm giữ kho gọn nhẹ, không phát tán lại dữ liệu Kaggle gốc), đồng thời liệt kê checksum **đã làm mới sau Phase 10** của các sản phẩm học thuật & QA chính **trên nhánh `yuhmad`**.
+> **Trạng thái nộp Kaggle:** **`NOT SUBMITTED`** (`DEC-010`) · **Trạng thái cổng QA:** Mốc offline Phase 00–07 **`G0–G11: PASS (12/12)`** (`#76`, `#85`); đối chiếu Phase 09 **`R09-01–R09-07: PASS (7/7)`**; kiểm định nhánh `yuhmad` **Phase 11 `Q11-01–Q11-11: PENDING QA`** *(xem `PROGRESS.md`)*.
+> **Phân biệt bản công khai đã sanitize vs artifact offline bất biến (`DEC-P09-01`, `DEC-P09-02`):** Các bảng Mục 1–6 ghi kích thước/SHA-256 của **artifact cục bộ offline bất biến** (gitignored — không sửa đổi byte nào dưới Option A). Trên nhánh công khai `yuhmad`, `2` tệp điều phối AI nội bộ (`AGENTS.md`, `ASHRAE-GEPIII-Neon-Swarm-Master-Prompt.md`) bị loại trừ, và **`58` tệp văn bản/JSON/notebook** đã được thay chuỗi đường dẫn/tên máy cục bộ bằng placeholder (`<REPO_ROOT>`, `<HOME>`, `<LOCAL_SCRATCH>`, `<LOCAL_HOST>`) mà **không làm thay đổi bất kỳ số đo thực nghiệm, binary, hay checkpoint hash nào** (ví dụ Mục 7 bên dưới: `notebooks/01_eda.ipynb` `755,770 → 755,744 B` và `notebooks/02_results_demo.ipynb` `458,813 → 458,787 B` giữ nguyên output Phase 07 đã chạy sạch, **không** chạy lại trong Phase 10–11; bảng đối chiếu SHA-256 gốc vs sanitized đầy đủ cả `58` tệp nằm tại `docs/YUHMAD-BRANCH-PROVENANCE.md`). Các bản gốc upstream được lưu nguyên bản tại `archive/group_upstream/` (`32` tệp từ `6c91f1f8`) và `archive/group_upstream_taskC_v1/` (`8` tệp từ `070fa41c`).
+> **Nguồn dữ liệu băm:** SHA-256 của tệp lớn (Mục 1–3) trích từ manifest đã kiểm toán (`logs/workers/data-eng/wave0_data_env_audit.json`, `artifacts/manifests/train_full.json`, `artifacts/manifests/submission_full.json`, `artifacts/manifests/submission_smoke.json`). Các tệp nhỏ tại Mục 7 được tính SHA-256 trực tiếp trên bản staging nhánh `yuhmad` sau khi đồng bộ `REV-02`–`REV-06` và rebuild `reports/presentation.pptx`.
 
 ---
 
@@ -65,7 +67,7 @@ Nguồn SHA-256: `artifacts/manifests/submission_full.json` & `artifacts/manifes
 | `smoke` | `outputs/submission_smoke.csv` | `101,952` | `1,887,216` | `1.80` | `0.0018` | **`NOT SUBMITTED`** | `872bb5c0f4d67ae41966f09dbdda43c6e2a460828d262329e0778ea0d4bc4fa2` |
 | — | **Tổng `outputs/` (`2` tệp)** | — | **`797,997,567`** | **`761.03`** | **`0.7432`** | **`NOT SUBMITTED`** | — |
 
-*Lưu ý kiểm định chỉ đọc (`LOW`, `#76`):* Lệnh `python -m scripts.predict --profile full --validate-only` hiện ghi đè `artifacts/manifests/submission_full.json` với `params.prediction = null` (`scripts/predict.py:240-277`). Để kiểm định lại mà không ghi đè manifest, hãy gọi trực tiếp `src.pipeline.validate_submission_streaming` (xem Mục 8).
+*Lưu ý kiểm định chỉ đọc (`REV-04` — **ĐÃ SỬA** trên nhánh `yuhmad` ở Phase 10):* Ở mốc offline Phase 06 (`#76`), `scripts/predict.py --validate-only` từng ghi đè `artifacts/manifests/submission_full.json` với `params.prediction = null` nên QA `G8` gọi trực tiếp `src.pipeline.validate_submission_streaming`. Trên nhánh `yuhmad`, `scripts/predict.py --validate-only` nay **chỉ đọc nghiêm ngặt theo mặc định** (không chạm `submission_<profile>.json`), và hỗ trợ cờ tùy chọn `--write-validation-report <new_path>` (từ chối symlink, tệp đã tồn tại và alias manifest; xem Mục 8).
 
 ---
 
@@ -195,7 +197,7 @@ Nguồn SHA-256: `artifacts/manifests/train_full.json` (khớp **`15/15`** với
 | `.venv/` | `23,564` | `671,102,171` | `640.01` | `0.6250` | CPython `3.12.4 arm64` + thư viện khóa (`requirements-lock.txt`) |
 | `.git/` | `344` | `8,434,170` | `8.04` | `0.0079` | Lịch sử Git cục bộ (không đóng gói trong review ZIP) |
 | `catboost_info/` | `4` | `1,928` | `0.00` | `0.0000` | Log huấn luyện CatBoost mặc định |
-| `.pytest_cache/` | `4` | `10,618` | `0.01` | `0.0000` | Cache chạy `pytest` (`118 passed`) |
+| `.pytest_cache/` | `4` | `10,618` | `0.01` | `0.0000` | Cache chạy `pytest` cục bộ *(historical Phase 06 `G9`: `118 passed, 18.41s`; `Q11-06` `PENDING`)* |
 | `src/__pycache__/` | `10` | `458,917` | `0.44` | `0.0004` | Bytecode Python tạm *(loại theo `#76` §4.2)* |
 | `scripts/__pycache__/` | `11` | `418,177` | `0.40` | `0.0004` | Bytecode Python tạm *(loại theo `#76` §4.2)* |
 | `tests/__pycache__/` | `18` | `893,783` | `0.85` | `0.0008` | Bytecode Python tạm *(loại theo `#76` §4.2)* |
@@ -205,28 +207,30 @@ Nguồn SHA-256: `artifacts/manifests/train_full.json` (khớp **`15/15`** với
 
 ---
 
-## 7. Tóm tắt các Sản phẩm Học thuật & QA Chính **ĐƯỢC ĐÓNG GÓI** (SHA-256 sau đồng bộ `G7–G9`)
+## 7. Tóm tắt các Sản phẩm Học thuật & QA Chính **ĐƯỢC THEO DÕI / ĐÓNG GÓI** (SHA-256 nhánh `yuhmad`, làm mới sau Phase 10)
 
 | # | Đường dẫn | Quy mô | Bytes | MiB | SHA-256 (64 hex) | Vai trò |
 |---:|---|---|---:|---:|---|---|
-| 1 | `reports/task_A.md` | 262 dòng | `39,885` | `0.04` | `62593001a487841d6d171a34c041f93a4c8a0a4cb595da1d81e7c54413243bc6` | Báo cáo Task A (7 mục hợp đồng, historical vs reproduced full) |
-| 2 | `reports/task_B.md` | 276 dòng | `34,399` | `0.03` | `23df02038209a0d747ee1f2683228b93d7c186b8822e3fdd14e79569a002e2a1` | Báo cáo Task B (7 mục hợp đồng, đối soát 6 dòng `B05=C00`) |
-| 3 | `reports/task_C.md` | 210 dòng | `33,635` | `0.03` | `fac428ce24b32cd4b2357f355eb788df0d932c97b399516534b934a97607f913` | Báo cáo Task C (`C00–C07`, `52` đặc trưng, `G3 PASS`) |
-| 4 | `reports/task_D.md` | 255 dòng | `36,538` | `0.03` | `cfb44bbca6c79464fc10abe1ffab31a6440f735f741453cc3cdd4ef95b6eb888` | Báo cáo Task D (3 họ mô hình, Optuna, `DEC-022`, LOCO, Temporal) |
-| 5 | `reports/final_report.md` | 390 dòng | `53,191` | `0.05` | `e81790058c9b0b5c50832d2e3d15fb3235e08f4bf7ee72e3a5b398a79c0e9ca7` | Báo cáo tổng kết 14 mục (đã đồng bộ `G0–G9: PASS` `#76`) |
-| 6 | `reports/presentation.md` | 248 dòng | `21,800` | `0.02` | `a423f2bbb36f55fc4ad3f8aa8df72d4f0b120fe73ce5d1380901336ffcc8f43c` | Kịch bản 18 slide trình chiếu + speaker notes (đã đồng bộ `G0–G9`) |
-| 7 | `reports/presentation.pptx` | 18 slide | `2,097,136` | `2.00` | `6f3ec2f8773347544ca5074d1420efc36c8c98b395a92adddc07f141c408d5a9` | Bộ slide PowerPoint 16:9 (`18` slide, `11` PNG, `13` bảng native) |
-| 8 | `reports/defense_guide.md` | 299 dòng | `64,244` | `0.06` | `5f1221ec30b79004d4b6def27566d7c78399f2f67d4638312bb1a50bf6b7eee7` | Hướng dẫn bảo vệ (`36` Q&A `Q1–Q36` + bảng bẫy phản biện) |
-| 9 | `reports/_generated_tables.md` | 344 dòng | `28,199` | `0.03` | `ff4a3ca484266497cec848689c5deda32fcf7784d3dbffb127ebccb732aa3ac1` | 18 khối bảng đồng bộ tự động (`839` ô, `errors=0`) |
-| 10 | `notebooks/01_eda.ipynb` | 17 cell | `755,770` | `0.72` | `588f85e28fae7b2e91865dbc0f8f29081cf037f2668c92b4bd07c80e34728f9c` | Notebook EDA & đối soát lỗi Site 0 / múi giờ / thời tiết |
-| 11 | `notebooks/02_results_demo.ipynb` | 15 cell | `458,813` | `0.44` | `f3d7b812b26f3735b7a20a9822aa207d2a1658aaa1bbf2658f2d13b9fd6f80f5` | Notebook demo kết quả + live inference frozen full-2016 (`15` cell) |
-| 12 | `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md` | 170 dòng | `19,998` | `0.02` | `b6e1655d859174e10a28ad27f65ff5f041cf960ae8ba45b037a8a3838df40c86` | Biên bản QA độc lập ký duyệt `G7`, `G8`, `G9: PASS` (`#76`) |
-| — | **Tổng `12` tệp chính trên** | — | **`3,643,608`** | **`3.47`** | — | — |
-| — | `reports/figures/*.png` | **`22` PNG** *(11 mới + 11 lịch sử)* | **`7,088,257`** | **`6.76`** | *(`IHDR` `22/22` hợp lệ; 11 lịch sử `cmp -s` khớp gốc)* | Biểu đồ báo cáo & slide |
+| 1 | `reports/task_A.md` | 262 dòng | `39,885` | `0.04` | `62593001a487841d6d171a34c041f93a4c8a0a4cb595da1d81e7c54413243bc6` | Báo cáo Task A (7 mục hợp đồng, historical vs reproduced full; giữ nguyên) |
+| 2 | `reports/task_B.md` | 276 dòng | `34,399` | `0.03` | `23df02038209a0d747ee1f2683228b93d7c186b8822e3fdd14e79569a002e2a1` | Báo cáo Task B (7 mục hợp đồng, đối soát 6 dòng `B05=C00`; giữ nguyên) |
+| 3 | `reports/task_C.md` | 210 dòng | `33,635` | `0.03` | `fac428ce24b32cd4b2357f355eb788df0d932c97b399516534b934a97607f913` | Báo cáo Task C (`C00–C07`, `52` đặc trưng, `G3 PASS`; giữ nguyên) |
+| 4 | `reports/task_D.md` | 269 dòng | `41,986` | `0.04` | `1a1f282546bcec9cc954143aa68d16da5a326d517bc3f47a57653459eff0e208` | Báo cáo Task D (đồng bộ `REV-02` 8-layer, `REV-03` Conditional LOCO & upstream) |
+| 5 | `reports/final_report.md` | 443 dòng | `68,386` | `0.07` | `f4d10419e46f19ca3eaa8268afbb091f201b0f946070830a28531880db22fe14` | Báo cáo tổng kết 14 mục (đồng bộ `G0–G11`, `R09`, `Q11 PENDING`, `REV-02`–`REV-06`) |
+| 6 | `reports/presentation.md` | 259 dòng | `27,041` | `0.03` | `de1fd1e2124888cb44621b2dbc31a0e4b954c2d0e08d9e24b084905fd6512c54` | Kịch bản 18 slide trình chiếu + speaker notes (đồng bộ Phase 10) |
+| 7 | `reports/presentation.pptx` | 18 slide | `2,100,461` | `2.00` | `96af81b106330499a6bde4194a8ca6bcd5cc8a566a48af92076a2018f450b38f` | Bộ slide PowerPoint 16:9 (`18` slide, `11` PNG, `14` bảng native, `18/18` notes) |
+| 8 | `reports/defense_guide.md` | 327 dòng | `75,491` | `0.07` | `293181b5e676454cdb9caf9e77156e6fc209637d3f183846e2b63721b3fd02dd` | Hướng dẫn bảo vệ (**`39` Q&A** `Q1–Q39` + bảng bẫy phản biện) |
+| 9 | `reports/_generated_tables.md` | 344 dòng | `28,199` | `0.03` | `ff4a3ca484266497cec848689c5deda32fcf7784d3dbffb127ebccb732aa3ac1` | 18 khối bảng đồng bộ tự động (`839` ô, `errors=0`; giữ nguyên) |
+| 10 | `notebooks/01_eda.ipynb` | 17 cell | `755,744` | `0.72` | `989391ebf70cf1611736f42629f318b797549a327cb3bba31c99b515f3a91e72` | Notebook EDA *(output Phase 07; sanitize đường dẫn `DEC-P09-01`, gốc `755,770 B`)* |
+| 11 | `notebooks/02_results_demo.ipynb` | 15 cell | `458,787` | `0.44` | `2828f771790b6bbc2bad8a7ea2ff36f5c6aac137db134118e13e7e2666391c56` | Notebook demo kết quả *(output Phase 07; sanitize `DEC-P09-01`, gốc `458,813 B`)* |
+| 12 | `logs/workers/qa-verifier/w6_g7_g8_g9_qualification.md` | 170 dòng | `19,998` | `0.02` | `b6e1655d859174e10a28ad27f65ff5f041cf960ae8ba45b037a8a3838df40c86` | Biên bản QA offline Phase 06 ký duyệt `G7`, `G8`, `G9: PASS` (`#76`) |
+| — | **Tổng `12` tệp chính trên** | — | **`3,684,012`** | **`3.51`** | — | — |
+| — | `reports/figures/*.png` | **`22` PNG** *(11 mới + 11 lịch sử)* | **`7,088,257`** | **`6.76`** | *(`IHDR` `22/22` hợp lệ; 11 lịch sử khớp gốc `6c91f1f8`)* | Biểu đồ báo cáo & slide |
 
 *Ghi chú:*
-- `reports/artifact_inventory.md` (chính tệp này) không thể tự chứa mã băm SHA-256 của bản thân; kiểm tra bằng `shasum -a 256 reports/artifact_inventory.md` khi đóng gói `G11`.
-- `README.md` và `PROGRESS.md` được đồng bộ độc lập bởi `research-eda` (`#79`) và `coordinator` nên không đóng băng SHA-256 tại đây; checksum cuối cùng của cả hai và của `ASHRAE-GEPIII-v1.0.0-Review.zip` được ghi nhận trong biên bản `G11`.
+- `reports/artifact_inventory.md` (chính tệp này) không thể tự chứa mã băm SHA-256 của bản thân; kiểm tra bằng `shasum -a 256 reports/artifact_inventory.md` tại Phase 11 (`Q11-10`).
+- `README.md`, `DECISIONS.md`, `PROGRESS.md`, `MASTER_PLAN.md`, `CONTRIBUTING.md`, `docs/YUHMAD-BRANCH-PROVENANCE.md` và `archive/` (`32` + `8` tệp upstream verbatim) được kiểm tra trực tiếp bằng Git & Phase 11 QA.
+- Mốc gói review offline Phase 07 (`G11 PASS`, `#85`, loại khỏi Git): `ASHRAE-GEPIII-v1.0.0-Review.zip` (`240` tệp, `10,728,494 B` / `10.23 MiB`, SHA-256 `decbe95ac58fbe6ff09a7a6b989b3020327f04f2771d856d8185b97562d7e4cf`).
+- SHA-256 gốc offline của 2 notebook trước khi sanitize chuỗi đường dẫn hiển thị (`DEC-P09-01`): `01_eda.ipynb` = `588f85e28fae7b2e91865dbc0f8f29081cf037f2668c92b4bd07c80e34728f9c` (`755,770 B`), `02_results_demo.ipynb` = `f3d7b812b26f3735b7a20a9822aa207d2a1658aaa1bbf2658f2d13b9fd6f80f5` (`458,813 B`).
 
 ---
 
@@ -236,11 +240,13 @@ Nguồn SHA-256: `artifacts/manifests/train_full.json` (khớp **`15/15`** với
 # 1. Kiểm tra SHA-256 submission.csv và dữ liệu gốc (chỉ đọc)
 shasum -a 256 outputs/submission.csv "ashrae-energy-prediction (2)"/*.csv
 
-# 2. Kiểm định streaming submission.csv ở chế độ CHỈ ĐỌC (không ghi đè submission_full.json)
-OMP_NUM_THREADS=1 .venv/bin/python -c "from pathlib import Path; from src.pipeline import validate_submission_streaming; print(validate_submission_streaming(Path('outputs/submission.csv'), Path('data/raw/test.csv'), sample_sub_path=Path('data/raw/sample_submission.csv'), chunk_size=1_000_000, require_all_four_meters=True, raise_on_error=False)['status'])"
+# 2. Kiểm định streaming submission.csv ở chế độ CHỈ ĐỌC (REV-04 đã vá trên nhánh yuhmad; không chạm submission_full.json)
+OMP_NUM_THREADS=1 .venv/bin/python -m scripts.predict --profile full --validate-only
+#    (Tùy chọn xuất báo cáo riêng ra tệp mới: thêm --write-validation-report /path/to/new_report.json)
 
-# 3. Tái tạo cache, mô hình full-2016 và submission 41.7M dòng (tuần tự, 6 P-core)
+# 3. Tái tạo cache, bước đánh giá DEC-022 (truyền tường minh thr=0.005 theo DEC-P09-06), mô hình full-2016 và submission 41.7M dòng (6 P-core)
 OMP_NUM_THREADS=6 .venv/bin/python -m scripts.prepare --profile full --threads 6
+OMP_NUM_THREADS=6 .venv/bin/python -m scripts.evaluate --profile full --weight-prune-threshold 0.005 --threads 6
 OMP_NUM_THREADS=6 .venv/bin/python -m scripts.train --profile full --threads 6
 OMP_NUM_THREADS=6 .venv/bin/python -m scripts.predict --profile full --threads 6 --chunk-size 1000000
 ```
