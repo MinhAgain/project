@@ -3,8 +3,11 @@ data/raw/
 *.csv
 !results/ablation_*.csv
 
-# File nén bàn giao (tránh lặp nội dung đã có trong src/, reports/, results/)
+# File nén bàn giao & file lớn cục bộ (tránh đẩy lên GitHub)
 *.zip
+submission.csv
+logs/
+results/oof/
 
 # Python cache & môi trường
 __pycache__/

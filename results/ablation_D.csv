@@ -1,0 +1,8 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+D00,Baseline: FeatureBuilder + BasicModel + make_clean_mask,0.864957,1.104043,0.0,baseline,13.12
+D01,RidgeModel (sparse OneHot + median impute + StandardScaler),1.09072,1.285312,0.225763,reject,12.7
+D02,LGBMModel (default params + early stopping 80),0.845174,1.088244,-0.019783,accept,26.32
+D03,"CatBoostModel (default params, GPU + early stopping 80)",0.904564,1.131566,0.039607,reject,38.39
+D04,"LGBMModel (Optuna-tuned params + early stopping 80, full CV)",0.838345,1.083363,-0.026612,accept,53.69
+D05,"CatBoostModel (Optuna-tuned params, GPU + early stopping 80, full CV)",0.864304,1.098092,-0.000653,reject,55.63
+D06,Ensemble (D04:0.738 + D05:0.262 + D01:0.000) shared across 4 meters,0.83447,1.078914,-0.030487,accept,3.77
