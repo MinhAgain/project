@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "model_type": "catboost",
+  "meter": 3,
+  "profile": "standard",
+  "study_name": "ashrae_standard_catboost_m3",
+  "storage_db": "<REPO_ROOT>/data/cache/standard/optuna/catboost_m3.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 4,
+    "complete": 4,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 2,
+  "best_value": 1.2037920065801817,
+  "best_params": {
+    "rsm": 0.7,
+    "max_ctr_complexity": 2,
+    "learning_rate": 0.10408157353890873,
+    "depth": 8,
+    "l2_leaf_reg": 3.574171634985735,
+    "random_strength": 1.0670892218007335,
+    "bagging_temperature": 0.33920064783740084
+  },
+  "best_fold_iterations": [
+    295,
+    450,
+    450,
+    449
+  ],
+  "runtime_sec": 364.661,
+  "peak_ram_gib": 3.8999,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 1.2098501031598676,
+      "params": {
+        "rsm": 0.8,
+        "max_ctr_complexity": 1,
+        "learning_rate": 0.1,
+        "depth": 7,
+        "l2_leaf_reg": 5.0,
+        "random_strength": 1.0,
+        "bagging_temperature": 0.5
+      },
+      "duration_sec": 74.287,
+      "user_attrs": {
+        "fold_best_iterations": [
+          448,
+          445,
+          449,
+          444
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.2284732301921324,
+      "params": {
+        "rsm": 0.8999999999999999,
+        "max_ctr_complexity": 1,
+        "learning_rate": 0.06406074963516126,
+        "depth": 7,
+        "l2_leaf_reg": 3.5980344763836976,
+        "random_strength": 0.22808477519130183,
+        "bagging_temperature": 0.1959893378499201
+      },
+      "duration_sec": 76.104,
+      "user_attrs": {
+        "fold_best_iterations": [
+          449,
+          435,
+          450,
+          449
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 1.2037920065801817,
+      "params": {
+        "rsm": 0.7,
+        "max_ctr_complexity": 2,
+        "learning_rate": 0.10408157353890873,
+        "depth": 8,
+        "l2_leaf_reg": 3.574171634985735,
+        "random_strength": 1.0670892218007335,
+        "bagging_temperature": 0.33920064783740084
+      },
+      "duration_sec": 138.29,
+      "user_attrs": {
+        "fold_best_iterations": [
+          295,
+          450,
+          450,
+          449
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "value": 1.2250103457898887,
+      "params": {
+        "rsm": 0.8999999999999999,
+        "max_ctr_complexity": 1,
+        "learning_rate": 0.07669189457486365,
+        "depth": 7,
+        "l2_leaf_reg": 1.356014322091054,
+        "random_strength": 0.3697852121839424,
+        "bagging_temperature": 0.5742627655940336
+      },
+      "duration_sec": 75.038,
+      "user_attrs": {
+        "fold_best_iterations": [
+          448,
+          450,
+          450,
+          449
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T22:45:14Z"
+}

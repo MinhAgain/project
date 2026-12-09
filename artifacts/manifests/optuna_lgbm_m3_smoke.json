@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "model_type": "lgbm",
+  "meter": 3,
+  "profile": "smoke",
+  "study_name": "ashrae_smoke_lgbm_m3",
+  "storage_db": "<REPO_ROOT>/data/cache/smoke/optuna/lgbm_m3.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 2,
+    "complete": 2,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 0,
+  "best_value": 0.7832963850041269,
+  "best_params": {
+    "learning_rate": 0.1176604598824399,
+    "num_leaves": 127,
+    "max_depth": 10,
+    "min_child_samples": 50,
+    "subsample": 0.65,
+    "colsample_bytree": 0.85,
+    "reg_alpha": 2.659060351206287,
+    "reg_lambda": 1.3996117901389153
+  },
+  "best_fold_iterations": [
+    19,
+    30,
+    30,
+    30
+  ],
+  "runtime_sec": 4.436,
+  "peak_ram_gib": 1.009,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.7832963850041269,
+      "params": {
+        "learning_rate": 0.1176604598824399,
+        "num_leaves": 127,
+        "max_depth": 10,
+        "min_child_samples": 50,
+        "subsample": 0.65,
+        "colsample_bytree": 0.85,
+        "reg_alpha": 2.659060351206287,
+        "reg_lambda": 1.3996117901389153
+      },
+      "duration_sec": 2.092,
+      "user_attrs": {
+        "fold_best_iterations": [
+          19,
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 0.7900133342398067,
+      "params": {
+        "learning_rate": 0.11802154984401621,
+        "num_leaves": 111,
+        "max_depth": 8,
+        "min_child_samples": 70,
+        "subsample": 0.8,
+        "colsample_bytree": 0.65,
+        "reg_alpha": 0.008087590572950101,
+        "reg_lambda": 0.3799404319919305
+      },
+      "duration_sec": 2.129,
+      "user_attrs": {
+        "fold_best_iterations": [
+          23,
+          30,
+          30,
+          30
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T18:58:59Z"
+}

@@ -1,0 +1,74 @@
+# Standard profile: deterministic stratified ~20% building subset for fast screening/tuning
+# Zero random row sampling — preserves FULL 2016 contiguous hourly timestamps per building.
+
+profile: standard
+description: "Deterministic stratified ~20% buildings across all 16 sites (full 2016 hours, >=6 bldgs/site where available)"
+
+resources:
+  seed: 42
+  threads_default: 6
+  threads_max_exclusive: 8
+  threads_light: 2
+  n_jobs: 6
+  soft_rss_gib: 6.5
+  hard_rss_gib: 9.5
+  test_chunk_size: 1000000
+  train_chunk_size: 1000000
+  cache_max_gib: 25.0
+  require_heavy_lock: true
+  runtime_budget_min: 45
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  cache_dir: data/cache/standard
+  artifacts_dir: artifacts
+  manifests_dir: artifacts/manifests
+  models_dir: artifacts/models/standard
+  preprocessors_dir: artifacts/preprocessors/standard
+  results_dir: results
+  reports_dir: reports
+  outputs_dir: outputs
+  submission_path: outputs/submission_standard.csv
+  logs_dir: logs
+  lock_path: logs/.heavy_job.lock
+
+data:
+  strategy: stratified_by_site
+  building_fraction: 0.20
+  min_buildings_per_site: 6
+  prioritize_multi_meter: true
+  parquet_compression: snappy
+  include_test_subset: false
+  test_start: "2017-01-01 00:00:00"
+  test_end: "2018-12-31 23:00:00"
+  meters: [0, 1, 2, 3]
+  prepare_weather_on_full_raw: true
+  prepare_building_on_full_raw: true
+  force_rebuild: false
+
+cv:
+  n_folds: 4
+  scheme: monthly_modulo_4
+  use_eval_mask: true
+  sig_tol: 0.0005
+  resume: true
+
+models:
+  basic_n_estimators: 300
+  lgbm:
+    n_estimators: 500
+    learning_rate: 0.05
+    num_leaves: 63
+    early_stopping_rounds: 30
+  catboost:
+    iterations: 500
+    learning_rate: 0.06
+    depth: 6
+    early_stopping_rounds: 30
+  ridge:
+    alpha: 1.0
+  optuna:
+    n_trials: 12
+    timeout_per_meter_sec: 600
+    storage: sqlite:///artifacts/optuna_standard.db

@@ -1,0 +1,9 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+C00,Baseline: A09 + B05 + FeatureBuilder(C00 = BasicFeatures 7 cols) + BasicModel,1.032697,1.482048,0.0,baseline,0.118
+C01,"Single-group +C01 vs C00: expanded meta, raw weather & 4 Task A *_missing flags (DEC-020)",1.037219,1.48578,0.004522,reject,0.118
+C02,"Single-group +C02 vs C00: calendar & cyclic time features (hour/dow/doy/month, how)",0.965201,1.436752,-0.067496,accept,0.118
+C03,"Single-group +C03 vs C00: physical weather (RH, BoM AT, DPD, HDD/CDD @ 18.3 C, wind)",1.033968,1.483162,0.001271,reject,0.118
+C04,Single-group +C04 vs C00: strictly trailing per-site rolling weather 24h/72h (DEC-017),1.035175,1.484071,0.002478,reject,0.125
+C05,"Single-group +C05 vs C00: verifiable operating-schedule flags, no holidays (DEC-019)",1.054661,1.497096,0.021964,reject,0.107
+C06,Single-group +C06 vs C00: LOMO empirical-Bayes log1p target stats (DEC-007),1.095863,1.523784,0.063166,reject,0.135
+C07,Combined accepted groups [C02] vs C00 (dynamic DEC-004 selection),0.965201,1.436752,-0.067496,accept,0.118

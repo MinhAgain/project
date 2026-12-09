@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "submission",
+  "phase": "phase_06_submission",
+  "description": "Chunked inference & streaming validation for full submission",
+  "reference_id": "train",
+  "dataset_fingerprint": {
+    "combined_sha256": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+    "source": "wave0_audit_cache_size_matched",
+    "data_dir": "<REPO_ROOT>/data/raw",
+    "files": {
+      "building_metadata.csv": {
+        "size_bytes": 45527,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "sample_submission.csv": {
+        "size_bytes": 447562511,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "test.csv": {
+        "size_bytes": 1462461085,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "train.csv": {
+        "size_bytes": 678616640,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_test.csv": {
+        "size_bytes": 14787908,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_train.csv": {
+        "size_bytes": 7450075,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "verified_via": "wave0_audit_cache_size_matched"
+      }
+    }
+  },
+  "code_version": {
+    "combined_sha256": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "models.py": "150c03d48fbf237eada31b524c188dd692de50588c49aeba31c1f45d4b320dea",
+      "pipeline.py": "291c2ca48c6daf88b756d5c7ea712edd2b603b64924beea264eabad86ae1c879",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621"
+    }
+  },
+  "config_hash": "a81881057511378382061ec9fa3c688550cf129a77e7dbf620d69f4c3c4e9cdf",
+  "feature_schema": null,
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": null,
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "submission": 41697600,
+    "test": 41697600,
+    "sample_submission": 41697600
+  },
+  "profile": "full",
+  "status": "PASS",
+  "rmsle_masked": null,
+  "rmsle_all_rows": null,
+  "rmsle_by_meter": {
+    "0": null,
+    "1": null,
+    "2": null,
+    "3": null
+  },
+  "rmsle_by_fold": {
+    "0": null,
+    "1": null,
+    "2": null,
+    "3": null
+  },
+  "pooled_oof_rmsle": null,
+  "delta_vs_ref": null,
+  "runtime_sec": 1578.366,
+  "peak_ram_gib": 2.6407,
+  "params": {
+    "kaggle_status": "NOT SUBMITTED",
+    "validate_only": false,
+    "chunk_size": 1000000,
+    "prediction": {
+      "status": "PASS",
+      "profile": "full",
+      "submission_path": "<REPO_ROOT>/outputs/submission.csv",
+      "test_source": "<REPO_ROOT>/data/raw/test.csv",
+      "chunk_size": 1000000,
+      "n_chunks": 42,
+      "resumed_chunks": 0,
+      "total_rows": 41697600,
+      "size_bytes": 796110351,
+      "sha256": "8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b",
+      "prediction_fingerprint": "5aa8187dc06d1cd1195f615a18ba0e2401cdfd12f0578573f5567504318cb787",
+      "weather_meta": {
+        "source": "cache_parquet",
+        "raw_mode": false,
+        "include_weather_features": true,
+        "base_temp_c": 18.3,
+        "weather_rows": 420864,
+        "weather_cols": 31,
+        "weather_sites": 16,
+        "weather_ts_min": "2016-01-01 00:00:00",
+        "weather_ts_max": "2018-12-31 23:00:00",
+        "weather_duplicates_dropped": 0,
+        "building_rows": 1449,
+        "cache_fingerprint": "0de5bfa2490efb1ab3a8daa1bfa081ba3a02fefdfac7f60682cce1e1ba8a7c9d"
+      },
+      "runtime_sec": 1471.172,
+      "peak_ram_gib": 2.6407
+    },
+    "validation": {
+      "valid": true,
+      "status": "PASS",
+      "submission_path": "<REPO_ROOT>/outputs/submission.csv",
+      "test_path": "<REPO_ROOT>/data/raw/test.csv",
+      "sample_sub_path": "<REPO_ROOT>/data/raw/sample_submission.csv",
+      "header": "row_id,meter_reading",
+      "header_ok": true,
+      "rows_submission": 41697600,
+      "rows_test": 41697600,
+      "rows_sample_sub": 41697600,
+      "row_id_strictly_increasing": true,
+      "row_id_duplicates": 0,
+      "row_id_mismatches_vs_test": 0,
+      "row_id_mismatches_vs_sample": 0,
+      "bad_column_chunks": 0,
+      "nan_count": 0,
+      "inf_count": 0,
+      "negative_count": 0,
+      "meters_present": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "all_four_meters_present": true,
+      "per_meter_stats": {
+        "0": {
+          "count": 24755760,
+          "min": 0.0,
+          "median": 67.09891510009766,
+          "mean": 172.84365462155907,
+          "p99": 1576.1920166015625,
+          "max": 15952.146535,
+          "zero_count": 55190,
+          "zero_frac": 0.002229,
+          "quantile_dtype": "float32"
+        },
+        "1": {
+          "count": 8724960,
+          "min": 0.0,
+          "median": 101.65747833251953,
+          "mean": 533.1634554041344,
+          "p99": 5308.224194335939,
+          "max": 2013047.641901,
+          "zero_count": 418188,
+          "zero_frac": 0.04793,
+          "quantile_dtype": "float32"
+        },
+        "2": {
+          "count": 5676480,
+          "min": 0.0,
+          "median": 247.83419036865234,
+          "mean": 8951.927136033992,
+          "p99": 26972.480605468714,
+          "max": 34958225.487483,
+          "zero_count": 104449,
+          "zero_frac": 0.0184,
+          "quantile_dtype": "float32"
+        },
+        "3": {
+          "count": 2540400,
+          "min": 0.0,
+          "median": 33.71377754211426,
+          "mean": 250.7080689339313,
+          "p99": 2750.0466723632803,
+          "max": 180389.327635,
+          "zero_count": 143553,
+          "zero_frac": 0.056508,
+          "quantile_dtype": "float32"
+        }
+      },
+      "size_bytes": 796110351,
+      "size_mib": 759.23,
+      "sha256": "8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b",
+      "errors": [],
+      "runtime_sec": 107.194,
+      "peak_ram_gib": 2.6407
+    }
+  },
+  "decision": "validated_not_submitted",
+  "artifact_paths": {
+    "submission_csv": "<REPO_ROOT>/outputs/submission.csv",
+    "test_source": "<REPO_ROOT>/data/raw/test.csv",
+    "sample_submission_csv": "<REPO_ROOT>/data/raw/sample_submission.csv"
+  },
+  "protocol_tag": "chunked_test_inference_expm1_clip0",
+  "notes": "Automated Kaggle upload is strictly forbidden (DEC-010). Upload manually via Kaggle UI/CLI only if desired by Product Owner.",
+  "created_at_utc": "2026-12-09T04:53:31Z",
+  "updated_at_utc": "2026-12-09T04:53:31Z",
+  "kaggle_status": "NOT SUBMITTED",
+  "submission_path": "<REPO_ROOT>/outputs/submission.csv",
+  "rows_submission": 41697600,
+  "size_bytes": 796110351,
+  "sha256": "8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b",
+  "validation": {
+    "valid": true,
+    "status": "PASS",
+    "submission_path": "<REPO_ROOT>/outputs/submission.csv",
+    "test_path": "<REPO_ROOT>/data/raw/test.csv",
+    "sample_sub_path": "<REPO_ROOT>/data/raw/sample_submission.csv",
+    "header": "row_id,meter_reading",
+    "header_ok": true,
+    "rows_submission": 41697600,
+    "rows_test": 41697600,
+    "rows_sample_sub": 41697600,
+    "row_id_strictly_increasing": true,
+    "row_id_duplicates": 0,
+    "row_id_mismatches_vs_test": 0,
+    "row_id_mismatches_vs_sample": 0,
+    "bad_column_chunks": 0,
+    "nan_count": 0,
+    "inf_count": 0,
+    "negative_count": 0,
+    "meters_present": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "all_four_meters_present": true,
+    "per_meter_stats": {
+      "0": {
+        "count": 24755760,
+        "min": 0.0,
+        "median": 67.09891510009766,
+        "mean": 172.84365462155907,
+        "p99": 1576.1920166015625,
+        "max": 15952.146535,
+        "zero_count": 55190,
+        "zero_frac": 0.002229,
+        "quantile_dtype": "float32"
+      },
+      "1": {
+        "count": 8724960,
+        "min": 0.0,
+        "median": 101.65747833251953,
+        "mean": 533.1634554041344,
+        "p99": 5308.224194335939,
+        "max": 2013047.641901,
+        "zero_count": 418188,
+        "zero_frac": 0.04793,
+        "quantile_dtype": "float32"
+      },
+      "2": {
+        "count": 5676480,
+        "min": 0.0,
+        "median": 247.83419036865234,
+        "mean": 8951.927136033992,
+        "p99": 26972.480605468714,
+        "max": 34958225.487483,
+        "zero_count": 104449,
+        "zero_frac": 0.0184,
+        "quantile_dtype": "float32"
+      },
+      "3": {
+        "count": 2540400,
+        "min": 0.0,
+        "median": 33.71377754211426,
+        "mean": 250.7080689339313,
+        "p99": 2750.0466723632803,
+        "max": 180389.327635,
+        "zero_count": 143553,
+        "zero_frac": 0.056508,
+        "quantile_dtype": "float32"
+      }
+    },
+    "size_bytes": 796110351,
+    "size_mib": 759.23,
+    "sha256": "8e3f5ae3bffaf05311157d62a0d771b22390ca80ddefad20a96033800d717a6b",
+    "errors": [],
+    "runtime_sec": 107.194,
+    "peak_ram_gib": 2.6407
+  }
+}

@@ -3,11 +3,18 @@
 Giao diện bắt buộc theo PROJECT_CONTRACT.md (mục 5):
     prepare_weather(weather: pd.DataFrame) -> pd.DataFrame
     prepare_building(building: pd.DataFrame) -> pd.DataFrame
+
+Ported from `task_A/src/data.py` with surgical portability/safety guards
+(tz-naive datetime64[ns] canonicalization, empty/all-NaN guards, optional
+`flag_cols`, `keep_empty_features=True`, headless Agg plotting with 24h reindex).
+Preserves exact value parity with historical Task A on full ASHRAE data.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Sequence
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -41,6 +48,16 @@ GRID_END = "2018-12-31 23:00:00"
 EXPECTED_HOURS_PER_SITE = 26304  # 2016 (nhuận: 8784h) + 2017 (8760h) + 2018 (8760h)
 PEAK_LOCAL_HOUR = 14
 
+_OFFSET_COLS = ["site_id", "peak_hour_utc", "peak_mean_temp", "offset_hours"]
+
+
+def _canonicalize_timestamp_ns(series: pd.Series) -> pd.Series:
+    """Convert timestamp Series to tz-naive datetime64[ns] consistently."""
+    ts = pd.to_datetime(series)
+    if isinstance(ts.dtype, pd.DatetimeTZDtype):
+        ts = ts.dt.tz_convert("UTC").dt.tz_localize(None)
+    return ts.dt.as_unit("ns")
+
 
 def estimate_site_offsets(weather: pd.DataFrame) -> pd.DataFrame:
     """Ước lượng độ lệch múi giờ từng site từ nhiệt độ trung bình theo giờ UTC.
@@ -50,16 +67,44 @@ def estimate_site_offsets(weather: pd.DataFrame) -> pd.DataFrame:
         offset   = ((14 - giờ_đỉnh + 12) % 24) - 12   (đưa về [-12, 11])
         timestamp_local = timestamp_utc + offset
     """
-    ts = pd.to_datetime(weather["timestamp"])
+    if len(weather) == 0:
+        return pd.DataFrame(columns=_OFFSET_COLS)
+
+    ts = _canonicalize_timestamp_ns(weather["timestamp"])
+    temp = pd.to_numeric(weather["air_temperature"], errors="coerce")
     hourly_mean = (
-        weather.assign(_hour_utc=ts.dt.hour)
+        pd.DataFrame(
+            {
+                "site_id": weather["site_id"].to_numpy(),
+                "_hour_utc": ts.dt.hour.to_numpy(),
+                "air_temperature": temp.to_numpy(dtype=np.float64, na_value=np.nan),
+            }
+        )
         .groupby(["site_id", "_hour_utc"], sort=True)["air_temperature"]
         .mean()
         .unstack("_hour_utc")
     )
 
+    if len(hourly_mean) == 0:
+        return pd.DataFrame(columns=_OFFSET_COLS)
+
     rows = []
     for site_id, series in hourly_mean.iterrows():
+        if series.isna().all():
+            warnings.warn(
+                f"Site {site_id} has all-NaN air_temperature; defaulting offset_hours=0.",
+                UserWarning,
+                stacklevel=2,
+            )
+            rows.append(
+                {
+                    "site_id": int(site_id),
+                    "peak_hour_utc": PEAK_LOCAL_HOUR,
+                    "peak_mean_temp": float("nan"),
+                    "offset_hours": 0,
+                }
+            )
+            continue
         peak_utc = int(series.idxmax())
         offset = int(((PEAK_LOCAL_HOUR - peak_utc + 12) % 24) - 12)
         rows.append(
@@ -70,14 +115,19 @@ def estimate_site_offsets(weather: pd.DataFrame) -> pd.DataFrame:
                 "offset_hours": offset,
             }
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=_OFFSET_COLS)
 
 
 def _interpolate_circular_degrees(series: pd.Series) -> pd.Series:
     """Nội suy góc phương vị [0, 360] theo thành phần (sin, cos), giữ nguyên điểm đo thật."""
-    if series.isna().all() or series.notna().all():
-        return series
-    rad = np.deg2rad(series.to_numpy(dtype=np.float64))
+    vals = pd.Series(
+        series.to_numpy(dtype=np.float64, na_value=np.nan),
+        index=series.index,
+        dtype=np.float64,
+    )
+    if vals.isna().all() or vals.notna().all():
+        return vals
+    rad = np.deg2rad(vals.to_numpy(dtype=np.float64))
     sin_s = pd.Series(np.sin(rad), index=series.index).interpolate(
         method="linear", limit_direction="both"
     )
@@ -89,7 +139,7 @@ def _interpolate_circular_degrees(series: pd.Series) -> pd.Series:
     degenerate = (sin_s.abs() < 1e-9) & (cos_s.abs() < 1e-9)
     if degenerate.any():
         deg = deg.mask(degenerate).ffill().bfill()
-    return series.where(series.notna(), deg)
+    return vals.where(vals.notna(), deg)
 
 
 def prepare_weather(
@@ -100,6 +150,7 @@ def prepare_weather(
     interpolate: bool = True,
     add_missing_flags: bool = True,
     missing_flag_threshold: float = 0.05,
+    flag_cols: Sequence[str] | None = None,
     verbose: bool = True,
 ) -> pd.DataFrame:
     """Chuẩn hóa bảng thời tiết (2016–2018) theo yêu cầu Task A.
@@ -109,13 +160,32 @@ def prepare_weather(
     2. Tạo đủ lưới giờ liên tục 2016-01-01 00:00 -> 2018-12-31 23:00 cho từng site,
        bảo đảm không trùng khóa (site_id, timestamp).
     3. Ghi nhận cờ `<cột>_missing` (int8) trước khi nội suy cho các cột thiếu nhiều
-       (tỷ lệ thiếu trên lưới >= missing_flag_threshold, mặc định 5%).
+       (tỷ lệ thiếu trên lưới >= missing_flag_threshold, mặc định 5%, hoặc theo `flag_cols`).
     4. Nội suy tuyến tính theo từng site (nội suy vòng tròn sin/cos cho `wind_direction`);
        cột thiếu 100% ở một site được giữ nguyên NaN.
-    5. Giữ nguyên đầy đủ tên các cột gốc.
+    5. Giữ nguyên đầy đủ tên các cột gốc với `timestamp` dạng tz-naive `datetime64[ns]`.
     """
     df = weather.copy()
-    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    df["timestamp"] = _canonicalize_timestamp_ns(df["timestamp"])
+
+    if len(df) == 0:
+        out = pd.DataFrame(columns=WEATHER_BASE_COLS)
+        out["site_id"] = out["site_id"].astype(df["site_id"].dtype if "site_id" in df else "int64")
+        out["timestamp"] = pd.Series(dtype="datetime64[ns]")
+        for col in WEATHER_VALUE_COLS:
+            out[col] = pd.Series(dtype="float32")
+        created_flags: list[str] = []
+        if add_missing_flags and flag_cols is not None:
+            for item in flag_cols:
+                base_col = item[:-8] if item.endswith("_missing") else item
+                if base_col not in WEATHER_VALUE_COLS:
+                    raise ValueError(f"Unknown weather column in flag_cols: {item!r}")
+                fname = f"{base_col}_missing"
+                if fname not in created_flags:
+                    out[fname] = pd.Series(dtype="int8")
+                    created_flags.append(fname)
+        return out[WEATHER_BASE_COLS + created_flags].reset_index(drop=True)
+
     df = df.drop_duplicates(subset=["site_id", "timestamp"], keep="first")
 
     if align_tz:
@@ -124,29 +194,43 @@ def prepare_weather(
             print("[Task A] Bảng độ lệch múi giờ ước lượng (offset = 14 - peak_hour_utc):")
             print(offsets_df.to_string(index=False))
         offset_map = offsets_df.set_index("site_id")["offset_hours"]
-        df["timestamp"] = df["timestamp"] + pd.to_timedelta(
-            df["site_id"].map(offset_map), unit="h"
-        )
+        df["timestamp"] = (
+            df["timestamp"] + pd.to_timedelta(df["site_id"].map(offset_map), unit="h")
+        ).dt.as_unit("ns")
         df = df.drop_duplicates(subset=["site_id", "timestamp"], keep="first")
 
     sites = sorted(df["site_id"].unique())
     if build_grid:
-        full_ts = pd.date_range(GRID_START, GRID_END, freq="h")
+        full_ts = pd.date_range(GRID_START, GRID_END, freq="h").as_unit("ns")
         grid = pd.MultiIndex.from_product(
             [sites, full_ts], names=["site_id", "timestamp"]
         ).to_frame(index=False)
+        grid["timestamp"] = grid["timestamp"].dt.as_unit("ns")
         out = grid.merge(df, on=["site_id", "timestamp"], how="left", validate="1:1")
     else:
         out = df.sort_values(["site_id", "timestamp"]).reset_index(drop=True)
 
+    for col in WEATHER_VALUE_COLS:
+        out[col] = out[col].to_numpy(dtype=np.float64, na_value=np.nan)
+
     # Ghi nhận cờ thiếu TRƯỚC khi nội suy
-    flag_cols: list[str] = []
+    created_flag_cols: list[str] = []
     if add_missing_flags:
-        for col in WEATHER_VALUE_COLS:
-            if out[col].isna().mean() >= missing_flag_threshold:
-                flag_name = f"{col}_missing"
-                out[flag_name] = out[col].isna().astype("int8")
-                flag_cols.append(flag_name)
+        if flag_cols is not None:
+            for item in flag_cols:
+                base_col = item[:-8] if item.endswith("_missing") else item
+                if base_col not in WEATHER_VALUE_COLS:
+                    raise ValueError(f"Unknown weather column in flag_cols: {item!r}")
+                flag_name = f"{base_col}_missing"
+                if flag_name not in created_flag_cols:
+                    out[flag_name] = out[base_col].isna().astype("int8")
+                    created_flag_cols.append(flag_name)
+        else:
+            for col in WEATHER_VALUE_COLS:
+                if out[col].isna().mean() >= missing_flag_threshold:
+                    flag_name = f"{col}_missing"
+                    out[flag_name] = out[col].isna().astype("int8")
+                    created_flag_cols.append(flag_name)
 
     # Nội suy theo từng site; cột thiếu 100% cả site tự động giữ NaN
     if interpolate:
@@ -172,7 +256,7 @@ def prepare_weather(
         for col in WEATHER_VALUE_COLS:
             out[col] = out[col].astype("float32")
 
-    ordered_cols = WEATHER_BASE_COLS + flag_cols
+    ordered_cols = WEATHER_BASE_COLS + created_flag_cols
     return out[ordered_cols].reset_index(drop=True)
 
 
@@ -182,22 +266,24 @@ def _encode_unknown_groups(df: pd.DataFrame) -> pd.DataFrame:
     Giữ nguyên giá trị gốc trong `year_built` và `floor_count` để không làm lệch
     các phép toán số học ở bước tạo đặc trưng (Task C).
     """
-    yb = df["year_built"]
+    yb = df["year_built"].to_numpy(dtype=np.float64, na_value=np.nan)
     yb_group = np.zeros(len(df), dtype=np.int8)
-    yb_group[(yb < 1930)] = 1
-    yb_group[(yb >= 1930) & (yb < 1950)] = 2
-    yb_group[(yb >= 1950) & (yb < 1970)] = 3
-    yb_group[(yb >= 1970) & (yb < 1990)] = 4
-    yb_group[(yb >= 1990) & (yb < 2010)] = 5
-    yb_group[(yb >= 2010)] = 6
+    yb_valid = ~np.isnan(yb)
+    yb_group[yb_valid & (yb < 1930)] = 1
+    yb_group[yb_valid & (yb >= 1930) & (yb < 1950)] = 2
+    yb_group[yb_valid & (yb >= 1950) & (yb < 1970)] = 3
+    yb_group[yb_valid & (yb >= 1970) & (yb < 1990)] = 4
+    yb_group[yb_valid & (yb >= 1990) & (yb < 2010)] = 5
+    yb_group[yb_valid & (yb >= 2010)] = 6
     df["year_built_group"] = yb_group
 
-    fc = df["floor_count"]
+    fc = df["floor_count"].to_numpy(dtype=np.float64, na_value=np.nan)
     fc_group = np.zeros(len(df), dtype=np.int8)
-    fc_group[(fc == 1)] = 1
-    fc_group[(fc >= 2) & (fc <= 3)] = 2
-    fc_group[(fc >= 4) & (fc <= 6)] = 3
-    fc_group[(fc >= 7)] = 4
+    fc_valid = ~np.isnan(fc)
+    fc_group[fc_valid & (fc == 1)] = 1
+    fc_group[fc_valid & (fc >= 2) & (fc <= 3)] = 2
+    fc_group[fc_valid & (fc >= 4) & (fc <= 6)] = 3
+    fc_group[fc_valid & (fc >= 7)] = 4
     df["floor_count_group"] = fc_group
     return df
 
@@ -208,14 +294,29 @@ def _impute_building_metadata(df: pd.DataFrame, method: str) -> pd.DataFrame:
     Chỉ dùng metadata tòa nhà (log1p(square_feet), one-hot primary_use, year_built,
     floor_count) — tuyệt đối không dùng meter_reading để tránh rò rỉ dữ liệu.
     """
-    yb_min, yb_max = float(df["year_built"].min()), float(df["year_built"].max())
-    fc_min, fc_max = float(df["floor_count"].min()), float(df["floor_count"].max())
+    if len(df) == 0:
+        df["year_built"] = df["year_built"].astype("float32")
+        df["floor_count"] = df["floor_count"].astype("float32")
+        return df
+
+    yb_raw = df["year_built"].to_numpy(dtype=np.float64, na_value=np.nan)
+    fc_raw = df["floor_count"].to_numpy(dtype=np.float64, na_value=np.nan)
+    yb_all_nan = bool(np.isnan(yb_raw).all())
+    fc_all_nan = bool(np.isnan(fc_raw).all())
+
+    if yb_all_nan and fc_all_nan:
+        df["year_built"] = yb_raw.astype("float32")
+        df["floor_count"] = fc_raw.astype("float32")
+        return df
+
+    # Guard against subset where square_feet is also all-NaN
+    log_sqft_raw = np.log1p(df["square_feet"].to_numpy(dtype=np.float64, na_value=np.nan))
 
     num_df = pd.DataFrame(
         {
-            "log_sqft": np.log1p(df["square_feet"].astype(np.float64)),
-            "year_built": df["year_built"].astype(np.float64),
-            "floor_count": df["floor_count"].astype(np.float64),
+            "log_sqft": log_sqft_raw,
+            "year_built": yb_raw,
+            "floor_count": fc_raw,
         },
         index=df.index,
     )
@@ -226,9 +327,19 @@ def _impute_building_metadata(df: pd.DataFrame, method: str) -> pd.DataFrame:
     )
     use_dummies.index = df.index
 
+    # Only pass numeric columns that have >=1 observed value into StandardScaler
+    # and the imputer. This prevents column-shift corruption on all-NaN subset
+    # columns while avoiding a scikit-learn 1.5.2 bug where
+    # IterativeImputer(keep_empty_features=True) collapses to mean imputation
+    # even when no column is empty, AND preserves exact memory layout & bit-exact
+    # parity with task_A/src/data.py on full building_metadata.csv.
+    col_names = ("log_sqft", "year_built", "floor_count")
+    active_cols = [c for c in col_names if num_df[c].notna().any()]
+    active_pos = {c: i for i, c in enumerate(active_cols)}
+
     scaler = StandardScaler()
-    scaled_num = scaler.fit_transform(num_df)
-    X_in = np.hstack([scaled_num, use_dummies.to_numpy()])
+    scaled_active = scaler.fit_transform(num_df[active_cols])
+    X_in = np.hstack([scaled_active, use_dummies.to_numpy()])
 
     if method == "knn":
         imputer = KNNImputer(n_neighbors=5, weights="distance")
@@ -238,17 +349,22 @@ def _impute_building_metadata(df: pd.DataFrame, method: str) -> pd.DataFrame:
         raise ValueError(f"Unsupported imputation method: {method}")
 
     X_imp = imputer.fit_transform(X_in)
-    num_imp = scaler.inverse_transform(X_imp[:, :3])
+    inv_active = scaler.inverse_transform(X_imp[:, : len(active_cols)])
 
-    yb_filled = np.clip(np.rint(num_imp[:, 1]), yb_min, yb_max)
-    fc_filled = np.clip(np.rint(num_imp[:, 2]), fc_min, fc_max)
+    if yb_all_nan:
+        df["year_built"] = yb_raw.astype("float32")
+    else:
+        yb_min, yb_max = float(np.nanmin(yb_raw)), float(np.nanmax(yb_raw))
+        yb_filled = np.clip(np.rint(inv_active[:, active_pos["year_built"]]), yb_min, yb_max)
+        df["year_built"] = np.where(~np.isnan(yb_raw), yb_raw, yb_filled).astype("float32")
 
-    df["year_built"] = np.where(df["year_built"].notna(), df["year_built"], yb_filled).astype(
-        "float32"
-    )
-    df["floor_count"] = np.where(df["floor_count"].notna(), df["floor_count"], fc_filled).astype(
-        "float32"
-    )
+    if fc_all_nan:
+        df["floor_count"] = fc_raw.astype("float32")
+    else:
+        fc_min, fc_max = float(np.nanmin(fc_raw)), float(np.nanmax(fc_raw))
+        fc_filled = np.clip(np.rint(inv_active[:, active_pos["floor_count"]]), fc_min, fc_max)
+        df["floor_count"] = np.where(~np.isnan(fc_raw), fc_raw, fc_filled).astype("float32")
+
     return df
 
 
@@ -271,7 +387,8 @@ def prepare_building(
         raise ValueError(f"strategy phải thuộc {valid_strategies}, nhận được: {strategy!r}")
 
     df = building.copy()
-    assert df["building_id"].is_unique, "building_metadata có building_id bị trùng!"
+    if not df["building_id"].is_unique:
+        raise ValueError("building_metadata có building_id bị trùng!")
 
     if add_missing_flags:
         df["year_built_missing"] = df["year_built"].isna().astype("int8")
@@ -386,33 +503,43 @@ def plot_temperature_alignment(
     weather_aligned: pd.DataFrame,
     save_path: str | Path,
 ) -> Path:
-    """Vẽ đường nhiệt độ trung bình theo giờ trong ngày trước và sau khi căn múi giờ."""
-    import matplotlib.pyplot as plt
+    """Vẽ đường nhiệt độ trung bình theo giờ trong ngày trước và sau khi căn múi giờ.
 
-    raw_ts = pd.to_datetime(weather_raw["timestamp"])
-    aln_ts = pd.to_datetime(weather_aligned["timestamp"])
+    Uses headless `FigureCanvasAgg` without mutating global pyplot backend or user figures.
+    """
+    from matplotlib import colormaps
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    raw_ts = _canonicalize_timestamp_ns(weather_raw["timestamp"])
+    aln_ts = _canonicalize_timestamp_ns(weather_aligned["timestamp"])
+    hours = np.arange(24)
 
     before = (
         weather_raw.assign(_h=raw_ts.dt.hour)
         .groupby(["site_id", "_h"])["air_temperature"]
         .mean()
         .unstack("_h")
+        .reindex(columns=hours)
     )
     after = (
         weather_aligned.assign(_h=aln_ts.dt.hour)
         .groupby(["site_id", "_h"])["air_temperature"]
         .mean()
         .unstack("_h")
+        .reindex(columns=hours)
     )
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), sharey=True)
-    cmap = plt.get_cmap("tab20")
-    hours = np.arange(24)
+    fig = Figure(figsize=(14, 5.5))
+    FigureCanvasAgg(fig)
+    axes = fig.subplots(1, 2, sharey=True)
+    cmap = colormaps["tab20"]
 
     for idx, site_id in enumerate(before.index):
         color = cmap(idx / max(1, len(before.index)))
-        axes[0].plot(hours, before.loc[site_id], color=color, alpha=0.85, linewidth=1.6, label=f"Site {site_id}")
-        axes[1].plot(hours, after.loc[site_id], color=color, alpha=0.85, linewidth=1.6, label=f"Site {site_id}")
+        axes[0].plot(hours, before.loc[site_id].to_numpy(), color=color, alpha=0.85, linewidth=1.6, label=f"Site {site_id}")
+        if site_id in after.index:
+            axes[1].plot(hours, after.loc[site_id].to_numpy(), color=color, alpha=0.85, linewidth=1.6, label=f"Site {site_id}")
 
     axes[0].axvline(14, color="black", linestyle="--", linewidth=1.2, alpha=0.7, label="Mốc 14h")
     axes[1].axvline(14, color="black", linestyle="--", linewidth=1.2, alpha=0.7, label="Mốc 14h")
@@ -426,13 +553,17 @@ def plot_temperature_alignment(
     axes[0].set_ylabel("Nhiệt độ không khí trung bình (°C)")
     axes[1].legend(ncol=2, fontsize=8, loc="upper left", bbox_to_anchor=(1.02, 1.0))
 
-    fig.suptitle("Nhiệt độ trung bình theo giờ của 16 site trước và sau căn múi giờ", fontsize=13, fontweight="bold")
+    fig.suptitle(
+        f"Nhiệt độ trung bình theo giờ của {len(before.index)} site trước và sau căn múi giờ",
+        fontsize=13,
+        fontweight="bold",
+    )
     fig.tight_layout()
 
     out_path = Path(save_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
+    fig.clear()
     return out_path
 
 
@@ -490,4 +621,3 @@ def run_self_checks() -> None:
 
 if __name__ == "__main__":
     run_self_checks()
-

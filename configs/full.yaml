@@ -1,0 +1,71 @@
+# Full profile: 100% ASHRAE dataset (20,216,100 train rows; 41,697,600 test rows)
+# Tuned for Apple M1 Pro (8P+2E cores, 16 GiB unified RAM, 394 GiB free disk).
+
+profile: full
+description: "Full ASHRAE GEPIII dataset (1,449 buildings, 20.2M train, 41.7M test, 4-fold monthly CV)"
+
+resources:
+  seed: 42
+  threads_default: 6
+  threads_max_exclusive: 8
+  threads_light: 2
+  n_jobs: 6
+  soft_rss_gib: 6.5
+  hard_rss_gib: 9.5
+  test_chunk_size: 1000000
+  train_chunk_size: 1000000
+  cache_max_gib: 25.0
+  require_heavy_lock: true
+  runtime_budget_min: 360
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  cache_dir: data/cache/full
+  artifacts_dir: artifacts
+  manifests_dir: artifacts/manifests
+  models_dir: artifacts/models/full
+  preprocessors_dir: artifacts/preprocessors/full
+  results_dir: results
+  reports_dir: reports
+  outputs_dir: outputs
+  submission_path: outputs/submission.csv
+  logs_dir: logs
+  lock_path: logs/.heavy_job.lock
+
+data:
+  strategy: all
+  parquet_compression: snappy
+  include_test_subset: false
+  test_start: "2017-01-01 00:00:00"
+  test_end: "2018-12-31 23:00:00"
+  meters: [0, 1, 2, 3]
+  prepare_weather_on_full_raw: true
+  prepare_building_on_full_raw: true
+  force_rebuild: false
+
+cv:
+  n_folds: 4
+  scheme: monthly_modulo_4
+  use_eval_mask: true
+  sig_tol: 0.0005
+  resume: true
+
+models:
+  basic_n_estimators: 300
+  lgbm:
+    n_estimators: 2500
+    learning_rate: 0.05
+    num_leaves: 63
+    early_stopping_rounds: 50
+  catboost:
+    iterations: 2000
+    learning_rate: 0.06
+    depth: 6
+    early_stopping_rounds: 50
+  ridge:
+    alpha: 1.0
+  optuna:
+    n_trials: 20
+    timeout_per_meter_sec: 1800
+    storage: sqlite:///artifacts/optuna_full.db

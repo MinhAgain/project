@@ -1,151 +1,50 @@
-"""Task A: Mốc A00 và chuỗi thí nghiệm ablation cho dữ liệu, múi giờ, thời tiết.
+"""Task A controlled reproduction & ablation runner (low-RAM per-meter CV).
 
-Chạy từ thư mục gốc project/:
-    python -m scripts.task_A --exp A00
-    python -m scripts.task_A --exp A01
+Usage:
+    python -m scripts.task_A --profile smoke --exps A00,A09
+    python -m scripts.task_A --profile full --exps A00,A09 --resume
+    python -m scripts.task_A --profile full --exps all --resume
+
+Writes:
+    - full profile:    results/ablation_A.csv + results/ablation_A_details.csv
+    - other profiles:  results/ablation_A_<profile>.csv + results/ablation_A_<profile>_details.csv
+    - manifests:       artifacts/manifests/<exp_id>_<profile>.json
+Never modifies `results/historical/` or `task_A/`.
 """
 
 from __future__ import annotations
 
 import argparse
-import ctypes
-import gc
+import hashlib
 import json
-import time
 from pathlib import Path
+from typing import Any
 
-import numpy as np
 import pandas as pd
 
-from src.common import BasicFeatures, BasicModel, build_base, load_raw, run_cv
-from src.data import prepare_building, prepare_weather, validate_building, validate_weather
+from src import config as C
+from src.common import BasicFeatures, build_base
+from src.data import _canonicalize_timestamp_ns, prepare_building, prepare_weather
+from src.evaluation import evaluate_decision, run_cv_extended, upsert_ablation_row
+from src.utils import (
+    PROJECT_ROOT,
+    apply_thread_caps,
+    code_fingerprint,
+    config_hash,
+    dataset_fingerprint,
+    format_memory_info,
+    heavy_job_lock,
+    load_config,
+    release_memory,
+    write_manifest,
+)
 
-RESULTS_CSV = Path("results/ablation_A.csv")
-CSV_COLUMNS = [
-    "exp_id",
-    "description",
-    "rmsle",
-    "rmsle_all_rows",
-    "delta_vs_base",
-    "decision",
-    "runtime_min",
-]
-
-# Điểm chuẩn A00 đã chạy thật trên toàn bộ 20,216,100 dòng train (Bước 3)
-A00_REF_SCORES = {
-    "rmsle": 1.011991,
-    "rmsle_all_rows": 1.058076,
-    "rmsle_meter0": 0.738160,
-    "rmsle_meter1": 1.222274,
-    "rmsle_meter2": 1.364235,
-    "rmsle_meter3": 1.454837,
-}
-
-
-def get_ram_info() -> str:
-    """Trả chuỗi mô tả RAM trống / tổng RAM trên Windows (fallback nếu hệ khác)."""
-    try:
-        class MEMORYSTATUSEX(ctypes.Structure):
-            _fields_ = [
-                ("dwLength", ctypes.c_ulong),
-                ("dwMemoryLoad", ctypes.c_ulong),
-                ("ullTotalPhys", ctypes.c_ulonglong),
-                ("ullAvailPhys", ctypes.c_ulonglong),
-                ("ullTotalPageFile", ctypes.c_ulonglong),
-                ("ullAvailPageFile", ctypes.c_ulonglong),
-                ("ullTotalVirtual", ctypes.c_ulonglong),
-                ("ullAvailVirtual", ctypes.c_ulonglong),
-                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
-            ]
-
-        m = MEMORYSTATUSEX()
-        m.dwLength = ctypes.sizeof(m)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-        avail = m.ullAvailPhys / (1024**3)
-        total = m.ullTotalPhys / (1024**3)
-        return f"Avail RAM: {avail:.2f} / {total:.2f} GB ({m.dwMemoryLoad}% used)"
-    except Exception:
-        return "RAM info unavailable"
-
-
-class AFeatures(BasicFeatures):
-    """Mở rộng BasicFeatures cho ablation Task A.
-
-    Thêm year_built, floor_count, các cột thời tiết còn lại mà BasicFeatures bỏ qua,
-    các cờ *_missing (nếu có) và nhóm *_group (nếu có).
-    Không sửa src/common.py hay src/features.py.
-    """
-
-    EXTRA_BUILDING_COLS = ["year_built", "floor_count"]
-    EXTRA_WEATHER_COLS = [
-        "cloud_coverage",
-        "precip_depth_1_hr",
-        "sea_level_pressure",
-        "wind_direction",
-        "wind_speed",
-    ]
-
-    # Biến theo dõi tiến độ từng fold (chỉ in log, không ảnh hưởng dữ liệu hay mô hình)
-    _progress_exp: str = ""
-    _progress_t0: float = 0.0
-    _progress_count: int = 0
-
-    @classmethod
-    def reset_progress(cls, exp_id: str) -> None:
-        cls._progress_exp = exp_id
-        cls._progress_t0 = time.perf_counter()
-        cls._progress_count = 0
-
-    def __init__(self):
-        self.categorical_cols = list(BasicFeatures.categorical_cols)
-        self._extra_cat_cols: list[str] = []
-
-    def fit(self, df: pd.DataFrame):
-        super().fit(df)
-        self._extra_cat_cols = sorted(c for c in df.columns if c.endswith("_group"))
-        self.categorical_cols = list(BasicFeatures.categorical_cols) + self._extra_cat_cols
-
-        AFeatures._progress_count += 1
-        if AFeatures._progress_exp:
-            elapsed = (time.perf_counter() - AFeatures._progress_t0) / 60.0
-            meter_val = int(df["meter"].iloc[0]) if "meter" in df.columns and len(df) > 0 else -1
-            print(
-                f"  [{AFeatures._progress_exp}] fit {AFeatures._progress_count:2d}/16 "
-                f"(meter={meter_val}, n_tr={len(df):,}, elapsed={elapsed:.1f}m)",
-                flush=True,
-            )
-        return self
-
-    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
-        X = super().transform(df)
-
-        # Ép kiểu nguyên gọn để giảm RAM đỉnh mà không đổi giá trị
-        X["building_id"] = X["building_id"].astype("int16")
-        X["square_feet"] = X["square_feet"].astype("int32")
-        X["hour"] = X["hour"].astype("int8")
-        X["dayofweek"] = X["dayofweek"].astype("int8")
-
-        for col in self.EXTRA_BUILDING_COLS + self.EXTRA_WEATHER_COLS:
-            if col in df.columns:
-                X[col] = df[col].astype("float32")
-
-        missing_cols = sorted(c for c in df.columns if c.endswith("_missing"))
-        for col in missing_cols:
-            X[col] = df[col].astype("int8")
-
-        for col in self._extra_cat_cols:
-            if col in df.columns:
-                X[col] = df[col].astype("int16")
-
-        return X
-
-
-# Cấu hình từng thí nghiệm ablation (A01..A06 chỉ đổi đúng 1 thứ so với A00)
-EXPERIMENTS: dict[str, dict] = {
+# Exact historical Task A experiment matrix (from task_A/scripts/task_A.py)
+EXPERIMENTS: dict[str, dict[str, Any]] = {
     "A00": {
         "description": "Baseline: raw data + AFeatures + BasicModel",
-        "weather_kwargs": None,  # dùng weather thô nguyên bản
-        "building_kwargs": None,  # dùng building thô nguyên bản
+        "weather_kwargs": None,
+        "building_kwargs": None,
     },
     "A01": {
         "description": "Weather: timezone alignment only (offset = 14 - peak_utc)",
@@ -206,179 +105,418 @@ EXPERIMENTS: dict[str, dict] = {
     },
 }
 
-
-def downcast_for_ram(df: pd.DataFrame, building: pd.DataFrame, weather: pd.DataFrame) -> None:
-    """Ép kiểu nguyên an toàn (không đổi giá trị) để giảm đỉnh RAM khi nối bảng."""
-    df["building_id"] = df["building_id"].astype("int16")
-    df["meter"] = df["meter"].astype("int8")
-    building["building_id"] = building["building_id"].astype("int16")
-    building["site_id"] = building["site_id"].astype("int8")
-    building["square_feet"] = building["square_feet"].astype("int32")
-    weather["site_id"] = weather["site_id"].astype("int8")
-
-
-def save_ablation_row(row: dict, csv_path: Path = RESULTS_CSV) -> None:
-    """Ghi hoặc cập nhật một dòng exp_id trong results/ablation_A.csv."""
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
-    if csv_path.exists():
-        df_res = pd.read_csv(csv_path)
-        df_res = df_res[df_res["exp_id"] != row["exp_id"]]
-        df_res = pd.concat([df_res, pd.DataFrame([row])], ignore_index=True)
-    else:
-        df_res = pd.DataFrame([row])
-    df_res = df_res[CSV_COLUMNS].sort_values("exp_id").reset_index(drop=True)
-    df_res.to_csv(csv_path, index=False)
-
-
-def save_details_json(exp_id: str, payload: dict, details_path: Path) -> None:
-    """Lưu chi tiết điểm từng meter vào file JSON phụ trợ (không làm thay đổi CSV hợp đồng)."""
-    details_path.parent.mkdir(parents=True, exist_ok=True)
-    if details_path.exists():
-        data = json.loads(details_path.read_text(encoding="utf-8"))
-    else:
-        data = {}
-    data[exp_id] = payload
-    details_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+DETAILS_COLUMNS = [
+    "exp_id",
+    "description",
+    "profile",
+    "protocol_tag",
+    "rmsle",
+    "rmsle_all_rows",
+    "pooled_oof_rmsle",
+    "rmsle_meter0",
+    "rmsle_meter1",
+    "rmsle_meter2",
+    "rmsle_meter3",
+    "rmsle_fold0",
+    "rmsle_fold1",
+    "rmsle_fold2",
+    "rmsle_fold3",
+    "delta_vs_base",
+    "meters_not_worse",
+    "significant_0005",
+    "decision",
+    "n_features",
+    "runtime_min",
+    "peak_ram_gib",
+    "manifest_path",
+]
 
 
-def decide(exp_id: str, scores: dict, base_scores: dict) -> tuple[float, str, int]:
-    """Đánh giá theo quy tắc hợp đồng mục 4: nhận nếu rmsle giảm và đa số meter không xấu đi."""
-    if exp_id == "A00":
-        return 0.0, "baseline", 4
-    delta = scores["rmsle"] - base_scores["rmsle"]
-    meters_not_worse = sum(
-        1
+class AFeatures(BasicFeatures):
+    """Exact Task A feature builder matching historical `task_A/scripts/task_A.py`."""
+
+    EXTRA_BUILDING_COLS = ["year_built", "floor_count"]
+    EXTRA_WEATHER_COLS = [
+        "cloud_coverage",
+        "precip_depth_1_hr",
+        "sea_level_pressure",
+        "wind_direction",
+        "wind_speed",
+    ]
+
+    def __init__(self) -> None:
+        self.categorical_cols = list(BasicFeatures.categorical_cols)
+        self._extra_cat_cols: list[str] = []
+
+    def fit(self, df: pd.DataFrame) -> "AFeatures":
+        super().fit(df)
+        self._extra_cat_cols = sorted(c for c in df.columns if c.endswith("_group"))
+        self.categorical_cols = list(BasicFeatures.categorical_cols) + self._extra_cat_cols
+        return self
+
+    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        X = super().transform(df)
+        X["building_id"] = X["building_id"].astype("int16")
+        X["square_feet"] = X["square_feet"].astype("int32")
+        X["hour"] = X["hour"].astype("int8")
+        X["dayofweek"] = X["dayofweek"].astype("int8")
+
+        for col in self.EXTRA_BUILDING_COLS + self.EXTRA_WEATHER_COLS:
+            if col in df.columns:
+                X[col] = df[col].astype("float32")
+
+        for col in sorted(c for c in df.columns if c.endswith("_missing")):
+            X[col] = df[col].astype("int8")
+
+        for col in self._extra_cat_cols:
+            if col in df.columns:
+                X[col] = df[col].astype("int16")
+        return X
+
+
+def _make_basic_model_factory(n_estimators: int, n_jobs: int):
+    class _ThreadCappedBasicModel:
+        def fit(self, X, y_log, categorical_cols, X_val=None, y_val=None):
+            import lightgbm as lgb
+
+            self.model = lgb.LGBMRegressor(
+                n_estimators=int(n_estimators),
+                learning_rate=0.05,
+                num_leaves=63,
+                random_state=C.SEED,
+                n_jobs=int(n_jobs),
+                verbose=-1,
+            )
+            self.model.fit(X, y_log, categorical_feature=categorical_cols)
+            return self
+
+        def predict(self, X):
+            return self.model.predict(X)
+
+    return _ThreadCappedBasicModel
+
+
+def _parse_exp_list(raw_exps: str) -> list[str]:
+    if raw_exps.strip().lower() == "all":
+        return list(EXPERIMENTS.keys())
+    items = [tok.strip() for tok in raw_exps.replace(" ", ",").split(",") if tok.strip()]
+    unknown = [e for e in items if e not in EXPERIMENTS]
+    if unknown:
+        raise ValueError(f"Unknown Task A exp_id(s): {unknown}. Valid: {list(EXPERIMENTS)}")
+    return items
+
+
+def _output_paths(results_dir: Path, profile: str) -> tuple[Path, Path]:
+    if profile == "full":
+        return results_dir / "ablation_A.csv", results_dir / "ablation_A_details.csv"
+    return (
+        results_dir / f"ablation_A_{profile}.csv",
+        results_dir / f"ablation_A_{profile}_details.csv",
+    )
+
+
+def _load_a00_reference(details_path: Path) -> tuple[float, dict[str, float]] | tuple[None, None]:
+    if not details_path.exists() or details_path.stat().st_size == 0:
+        return None, None
+    df = pd.read_csv(details_path)
+    sub = df[df["exp_id"].astype(str) == "A00"]
+    if sub.empty:
+        return None, None
+    row = sub.iloc[0]
+    m_scores = {
+        str(m): float(row[f"rmsle_meter{m}"])
         for m in range(4)
-        if scores.get(f"rmsle_meter{m}", np.inf) <= base_scores.get(f"rmsle_meter{m}", np.inf) + 1e-6
-    )
-    decision = "accept" if (delta < 0 and meters_not_worse >= 3) else "reject"
-    return delta, decision, meters_not_worse
+        if f"rmsle_meter{m}" in row and pd.notna(row[f"rmsle_meter{m}"])
+    }
+    return float(row["rmsle"]), m_scores
 
 
-def run_experiment(
-    exp_id: str,
-    smoke_rows: int | None = None,
-    details_path: Path | None = None,
-) -> dict:
-    """Chạy một thí nghiệm ablation và lưu kết quả vào results/ablation_A.csv."""
-    cfg = EXPERIMENTS[exp_id]
-    t0 = time.perf_counter()
-    print(f"\n{'=' * 72}", flush=True)
-    print(f"[{exp_id}] {cfg['description']}", flush=True)
-    print(f"[{exp_id}] Start | {get_ram_info()}", flush=True)
+def run_task_a(
+    profile_or_path: str | Path,
+    *,
+    exps: list[str],
+    resume: bool = False,
+    threads: int | None = None,
+    verbose: bool = True,
+) -> list[dict[str, Any]]:
+    cfg = load_config(profile_or_path)
+    profile = str(cfg["profile"])
+    res_cfg = cfg["resources"]
+    paths_cfg = cfg["paths"]
 
-    df, building, weather = load_raw("train")
-    if smoke_rows is not None:
-        step = max(1, len(df) // smoke_rows)
-        df = df.iloc[::step].reset_index(drop=True)
-        print(f"[{exp_id}] SMOKE MODE: {len(df):,} rows (will NOT save CSV)", flush=True)
+    n_threads = int(threads) if threads is not None else int(res_cfg.get("n_jobs", res_cfg["threads_default"]))
+    apply_thread_caps(n_threads)
 
-    w_raw_ref = weather
-    b_raw_ref = building
-    if cfg["weather_kwargs"] is not None:
-        w_kw = cfg["weather_kwargs"]
-        weather = prepare_weather(weather, **w_kw)
-        validate_weather(
-            weather,
-            w_raw_ref,
-            expect_full_grid=w_kw.get("build_grid", True),
-            expect_interpolated=w_kw.get("interpolate", True),
+    cache_dir = (PROJECT_ROOT / paths_cfg["cache_dir"]).resolve()
+    raw_dir = (PROJECT_ROOT / paths_cfg["raw_dir"]).resolve()
+    results_dir = (PROJECT_ROOT / paths_cfg["results_dir"]).resolve()
+    manifests_dir = (PROJECT_ROOT / paths_cfg["manifests_dir"]).resolve()
+    meters = [int(m) for m in cfg["data"].get("meters", C.METERS)]
+    n_estimators = int(cfg["models"].get("basic_n_estimators", 300))
+    sig_tol = float(cfg["cv"].get("sig_tol", 0.0005))
+    soft_gib = float(res_cfg.get("soft_rss_gib", 6.5))
+    hard_gib = float(res_cfg.get("hard_rss_gib", 9.5))
+
+    main_csv, details_csv = _output_paths(results_dir, profile)
+
+    # Ensure cache exists
+    if not (cache_dir / "manifest.json").exists():
+        raise FileNotFoundError(
+            f"Prepared cache missing at {cache_dir}. Run `python -m scripts.prepare --profile {profile}` first."
         )
-    if cfg["building_kwargs"] is not None:
-        building = prepare_building(building, **cfg["building_kwargs"])
-        validate_building(building, b_raw_ref)
 
-    downcast_for_ram(df, building, weather)
-    base = build_base(df, building, weather)
-    base["primary_use"] = base["primary_use"].astype("category")
-    del df, building, weather, w_raw_ref, b_raw_ref
-    gc.collect()
-
-    print(
-        f"[{exp_id}] Built base: shape={base.shape}, "
-        f"mem={base.memory_usage(deep=True).sum() / (1024**3):.2f} GB | {get_ram_info()}",
-        flush=True,
+    data_fp = dataset_fingerprint(raw_dir)
+    code_fp = code_fingerprint(
+        only_files=["config.py", "common.py", "data.py", "evaluation.py", "utils.py"],
+        extra_files=[PROJECT_ROOT / "scripts" / "task_A.py"],
     )
+    cfg_h = config_hash(cfg)
 
-    fb_preview = AFeatures().fit(base.iloc[:10])
-    X_preview = fb_preview.transform(base.iloc[:10])
-    print(f"[{exp_id}] Features ({len(X_preview.columns)}): {list(X_preview.columns)}", flush=True)
-    print(f"[{exp_id}] Categorical cols: {fb_preview.categorical_cols}", flush=True)
+    lock_enabled = bool(res_cfg.get("require_heavy_lock", profile in {"standard", "full"}))
+    lock_path = PROJECT_ROOT / paths_cfg.get("lock_path", "logs/.heavy_job.lock")
 
-    AFeatures.reset_progress(exp_id)
-    scores, _ = run_cv(base, clean_fn=None, features=AFeatures, model=BasicModel)
-    AFeatures.reset_progress("")
-    elapsed_min = (time.perf_counter() - t0) / 60.0
-    del base
-    gc.collect()
+    summaries: list[dict[str, Any]] = []
+    with heavy_job_lock(
+        owner="scripts.task_A",
+        task_id=f"task_A_{profile}_{','.join(exps)}",
+        lock_path=lock_path,
+        enabled=lock_enabled,
+    ):
+        weather_raw = pd.read_parquet(cache_dir / "weather_raw.parquet")
+        building_raw = pd.read_parquet(cache_dir / "building_raw.parquet")
+        weather_raw["timestamp"] = _canonicalize_timestamp_ns(weather_raw["timestamp"])
+        weather_raw["site_id"] = weather_raw["site_id"].astype("int8")
+        building_raw["building_id"] = building_raw["building_id"].astype("int16")
+        building_raw["site_id"] = building_raw["site_id"].astype("int8")
+        building_raw["square_feet"] = building_raw["square_feet"].astype("int32")
 
-    delta, decision, n_ok = decide(exp_id, scores, A00_REF_SCORES)
-    print(f"\n[{exp_id}] CV SCORES:", flush=True)
-    for k, v in scores.items():
-        ref_v = A00_REF_SCORES.get(k)
-        diff_str = f" (delta={v - ref_v:+.6f})" if (ref_v is not None and exp_id != "A00") else ""
-        print(f"  {k}: {v:.6f}{diff_str}", flush=True)
-    print(
-        f"  delta_vs_base: {delta:+.6f} | meters_not_worse: {n_ok}/4 | "
-        f"decision: {decision} | runtime_min: {elapsed_min:.2f}",
-        flush=True,
-    )
-    print(f"[{exp_id}] End | {get_ram_info()}", flush=True)
+        model_factory = _make_basic_model_factory(n_estimators=n_estimators, n_jobs=n_threads)
 
-    if smoke_rows is None:
-        row = {
-            "exp_id": exp_id,
-            "description": cfg["description"],
-            "rmsle": round(scores["rmsle"], 6),
-            "rmsle_all_rows": round(scores["rmsle_all_rows"], 6),
-            "delta_vs_base": round(delta, 6),
-            "decision": decision,
-            "runtime_min": round(elapsed_min, 2),
-        }
-        save_ablation_row(row)
-        print(f"[{exp_id}] Saved row to {RESULTS_CSV}", flush=True)
-        if details_path is not None:
-            save_details_json(
-                exp_id,
-                {
-                    "description": cfg["description"],
-                    "scores": {k: round(float(v), 6) for k, v in scores.items()},
-                    "delta_vs_base": round(float(delta), 6),
-                    "meters_not_worse": n_ok,
-                    "decision": decision,
-                    "runtime_min": round(elapsed_min, 2),
-                    "features": list(X_preview.columns),
-                    "categorical_cols": list(fb_preview.categorical_cols),
-                },
-                details_path,
+        for exp_id in exps:
+            spec = EXPERIMENTS[exp_id]
+            desc = spec["description"]
+            w_kw = spec["weather_kwargs"]
+            b_kw = spec["building_kwargs"]
+
+            exp_fp = hashlib.sha256(
+                json.dumps(
+                    {
+                        "exp_id": exp_id,
+                        "profile": profile,
+                        "weather_kwargs": w_kw,
+                        "building_kwargs": b_kw,
+                        "n_estimators": n_estimators,
+                        "seed": C.SEED,
+                        "dataset": data_fp["combined_sha256"],
+                        "code": code_fp["combined_sha256"],
+                        "config": cfg_h,
+                    },
+                    sort_keys=True,
+                ).encode("utf-8")
+            ).hexdigest()
+
+            if verbose:
+                print(
+                    f"\n=== [task_A:{profile}] {exp_id}: {desc} "
+                    f"(n_estimators={n_estimators}, threads={n_threads}) | {format_memory_info()} ===",
+                    flush=True,
+                )
+
+            if exp_id == "A09":
+                # Fast path: use cached A09 per-meter Parquets directly
+                loader: Any = {m: cache_dir / f"train_base_a09_m{m}.parquet" for m in meters}
+                w_use = None
+                b_use = None
+            else:
+                w_full = weather_raw if w_kw is None else prepare_weather(weather_raw, **w_kw)
+                w_use = w_full[w_full["timestamp"] <= pd.Timestamp("2016-12-31 23:00:00")].copy()
+                w_use["site_id"] = w_use["site_id"].astype("int8")
+                b_use = building_raw if b_kw is None else prepare_building(building_raw, **b_kw)
+                b_use["building_id"] = b_use["building_id"].astype("int16")
+                b_use["site_id"] = b_use["site_id"].astype("int8")
+                b_use["square_feet"] = b_use["square_feet"].astype("int32")
+                if w_kw is not None:
+                    del w_full
+
+                def _make_loader(b_tbl: pd.DataFrame, w_tbl: pd.DataFrame):
+                    def _load(m: int) -> pd.DataFrame:
+                        keys = pd.read_parquet(
+                            cache_dir / f"train_base_a09_m{m}.parquet",
+                            columns=["building_id", "meter", "timestamp", "meter_reading"],
+                        )
+                        keys["timestamp"] = _canonicalize_timestamp_ns(keys["timestamp"])
+                        out = build_base(keys, b_tbl, w_tbl)
+                        out["building_id"] = out["building_id"].astype("int16")
+                        out["meter"] = out["meter"].astype("int8")
+                        out["site_id"] = out["site_id"].astype("int8")
+                        out["square_feet"] = out["square_feet"].astype("int32")
+                        return out
+
+                    return _load
+
+                loader = _make_loader(b_use, w_use)
+
+            ckpt_dir = cache_dir / "checkpoints" / "task_A" / exp_id
+            cv_res = run_cv_extended(
+                loader,
+                clean_fn=None,
+                features_factory=AFeatures,
+                model_factory=model_factory,
+                checkpoint_dir=ckpt_dir,
+                resume=resume,
+                fingerprint=exp_fp,
+                soft_rss_gib=soft_gib,
+                hard_rss_gib=hard_gib,
+                meter_list=meters,
+                protocol_tag="reference_cv",
+                verbose=verbose,
             )
 
-    return scores
+            scores = cv_res["scores"]
+            ref_rmsle, ref_meters = (None, None) if exp_id == "A00" else _load_a00_reference(details_csv)
+            dec = evaluate_decision(
+                scores["rmsle_masked"],
+                ref_rmsle,
+                scores["rmsle_by_meter"],
+                ref_meters,
+                sig_tol=sig_tol,
+                is_baseline=(exp_id == "A00"),
+            )
+
+            manifest_path = write_manifest(
+                exp_id=exp_id,
+                phase="Phase 01 - Task A Integration",
+                description=desc,
+                reference_id=None if exp_id == "A00" else "A00",
+                dataset_fp=data_fp["combined_sha256"],
+                code_version=code_fp,
+                cfg_hash=cfg_h,
+                feature_schema={
+                    "builder": "AFeatures",
+                    "columns": cv_res["feature_cols"],
+                    "categorical_cols": cv_res["categorical_cols"],
+                },
+                seed=C.SEED,
+                threads=n_threads,
+                folds=list(range(C.N_FOLDS)),
+                meters=meters,
+                rows=scores["rows"],
+                profile=profile,
+                status="PASS",
+                rmsle_masked=scores["rmsle_masked"],
+                rmsle_all_rows=scores["rmsle_all_rows"],
+                rmsle_by_meter=scores["rmsle_by_meter"],
+                rmsle_by_fold=scores["rmsle_by_fold"],
+                pooled_oof_rmsle=scores["pooled_oof_rmsle"],
+                delta_vs_ref=dec["delta_vs_ref"],
+                runtime_sec=cv_res["runtime_sec"],
+                peak_ram_gib=cv_res["peak_ram_gib"],
+                params={
+                    "weather_kwargs": w_kw,
+                    "building_kwargs": b_kw,
+                    "n_estimators": n_estimators,
+                    "learning_rate": 0.05,
+                    "num_leaves": 63,
+                    "significant_0005": dec["significant_0005"],
+                    "meters_not_worse": dec["meters_not_worse"],
+                },
+                decision=dec["decision"],
+                artifact_paths={
+                    "ablation_csv": str(main_csv.relative_to(PROJECT_ROOT)),
+                    "details_csv": str(details_csv.relative_to(PROJECT_ROOT)),
+                    "checkpoint_dir": str(ckpt_dir.relative_to(PROJECT_ROOT)),
+                },
+                protocol_tag="reference_cv",
+                notes="Controlled reproduction using AFeatures (14-18 cols). Do not add Task A delta directly to Task B (which uses 7-col BasicFeatures).",
+                manifest_dir=manifests_dir,
+            )
+
+            delta_val = dec["delta_vs_ref"]
+            contract_row = {
+                "exp_id": exp_id,
+                "description": desc,
+                "rmsle": round(float(scores["rmsle_masked"]), 6),
+                "rmsle_all_rows": round(float(scores["rmsle_all_rows"]), 6),
+                "delta_vs_base": round(float(delta_val), 6) if delta_val is not None else float("nan"),
+                "decision": dec["decision"],
+                "runtime_min": round(float(cv_res["runtime_min"]), 3),
+            }
+            details_row = {
+                "exp_id": exp_id,
+                "description": desc,
+                "profile": profile,
+                "protocol_tag": "reference_cv",
+                "rmsle": contract_row["rmsle"],
+                "rmsle_all_rows": contract_row["rmsle_all_rows"],
+                "pooled_oof_rmsle": contract_row["rmsle"],
+                "rmsle_meter0": scores["rmsle_by_meter"].get("0"),
+                "rmsle_meter1": scores["rmsle_by_meter"].get("1"),
+                "rmsle_meter2": scores["rmsle_by_meter"].get("2"),
+                "rmsle_meter3": scores["rmsle_by_meter"].get("3"),
+                "rmsle_fold0": scores["rmsle_by_fold"].get("0"),
+                "rmsle_fold1": scores["rmsle_by_fold"].get("1"),
+                "rmsle_fold2": scores["rmsle_by_fold"].get("2"),
+                "rmsle_fold3": scores["rmsle_by_fold"].get("3"),
+                "delta_vs_base": contract_row["delta_vs_base"],
+                "meters_not_worse": dec["meters_not_worse"],
+                "significant_0005": dec["significant_0005"],
+                "decision": dec["decision"],
+                "n_features": len(cv_res["feature_cols"]),
+                "runtime_min": contract_row["runtime_min"],
+                "peak_ram_gib": cv_res["peak_ram_gib"],
+                "manifest_path": str(manifest_path.relative_to(PROJECT_ROOT)),
+            }
+            upsert_ablation_row(
+                main_csv,
+                contract_row,
+                details_csv_path=details_csv,
+                details_dict=details_row,
+                details_columns=DETAILS_COLUMNS,
+            )
+
+            if verbose:
+                d_str = f"{delta_val:+.6f}" if delta_val is not None else "null"
+                print(
+                    f"  => {exp_id} [{profile}] rmsle={contract_row['rmsle']:.6f} "
+                    f"(all={contract_row['rmsle_all_rows']:.6f}) delta={d_str} "
+                    f"decision={dec['decision']} ({dec['meters_not_worse']}/{dec['meters_compared']} meters <=0) "
+                    f"time={contract_row['runtime_min']:.2f}m",
+                    flush=True,
+                )
+
+            summaries.append(details_row)
+            del w_use, b_use, loader, cv_res
+            release_memory()
+
+    return summaries
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Task A ablation experiments")
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Controlled Task A ablation runner.")
+    parser.add_argument("--profile", default="smoke", help="Profile name or YAML path.")
     parser.add_argument(
-        "--exp",
-        nargs="+",
-        default=["A00"],
-        choices=sorted(EXPERIMENTS.keys()),
-        help="Danh sách mã thí nghiệm cần chạy (vd: --exp A01 A02)",
+        "--exps",
+        default="A00,A09",
+        help="Comma-separated experiment IDs (e.g. A00,A09) or 'all'.",
     )
-    parser.add_argument(
-        "--smoke-rows", type=int, default=None, help="Chạy thử nhanh với N dòng (không ghi CSV)"
-    )
-    parser.add_argument(
-        "--details-path",
-        type=Path,
-        default=None,
-        help="Đường dẫn JSON lưu thêm điểm chi tiết từng meter",
-    )
-    args = parser.parse_args()
+    parser.add_argument("--resume", action="store_true", help="Resume from per-(meter,fold) checkpoints.")
+    parser.add_argument("--threads", type=int, default=None, help="Override OpenMP/LightGBM thread count.")
+    parser.add_argument("--quiet", action="store_true", help="Reduce stdout logging.")
+    return parser.parse_args(argv)
 
-    for exp_id in args.exp:
-        run_experiment(exp_id, smoke_rows=args.smoke_rows, details_path=args.details_path)
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    exp_list = _parse_exp_list(args.exps)
+    run_task_a(
+        args.profile,
+        exps=exp_list,
+        resume=args.resume,
+        threads=args.threads,
+        verbose=not args.quiet,
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,0 +1,2602 @@
+{
+  "schema_version": "1.0",
+  "profile": "full",
+  "source": "full_2016_fitted_models_DEC022",
+  "n_features": 52,
+  "n_active_models_total": 11,
+  "n_tree_models_exported": 10,
+  "normalization_note": "Each active tree component's importance (LGBM gain; CatBoost PredictionValuesChange) is first normalized to sum to 100.0%, then averaged per meter using its normalized DEC-022 GBDT ensemble weight (so each meter sums strictly to 100.0%). Grouping `feature_importance.csv` by `feature` and taking `.mean()` yields the equal-meter average ensemble-weighted percentage share (sums to 100.0%).",
+  "ridge_note": "M3 D03 sparse Ridge (weight=0.011293, OHE csr float32) operates in high-dimensional one-hot space and is excluded from native tree feature importance aggregation; M3 GBDT weights (sum=0.988707) are renormalized to 1.0 when computing M3 tree share.",
+  "top_20_overall": [
+    {
+      "rank": 1,
+      "feature": "building_id",
+      "mean_importance_pct": 41.6588
+    },
+    {
+      "rank": 2,
+      "feature": "square_feet",
+      "mean_importance_pct": 14.0573
+    },
+    {
+      "rank": 3,
+      "feature": "apparent_temperature",
+      "mean_importance_pct": 5.0703
+    },
+    {
+      "rank": 4,
+      "feature": "site_id",
+      "mean_importance_pct": 4.7721
+    },
+    {
+      "rank": 5,
+      "feature": "sqft_per_floor",
+      "mean_importance_pct": 3.4819
+    },
+    {
+      "rank": 6,
+      "feature": "floor_count",
+      "mean_importance_pct": 2.9839
+    },
+    {
+      "rank": 7,
+      "feature": "air_temp_roll_mean_24h",
+      "mean_importance_pct": 2.7054
+    },
+    {
+      "rank": 8,
+      "feature": "air_temp_roll_mean_72h",
+      "mean_importance_pct": 2.4689
+    },
+    {
+      "rank": 9,
+      "feature": "year_built",
+      "mean_importance_pct": 2.3822
+    },
+    {
+      "rank": 10,
+      "feature": "log_square_feet",
+      "mean_importance_pct": 2.3255
+    },
+    {
+      "rank": 11,
+      "feature": "primary_use_code",
+      "mean_importance_pct": 2.0288
+    },
+    {
+      "rank": 12,
+      "feature": "dayofyear",
+      "mean_importance_pct": 1.9116
+    },
+    {
+      "rank": 13,
+      "feature": "doy_sin",
+      "mean_importance_pct": 1.3959
+    },
+    {
+      "rank": 14,
+      "feature": "air_temp_roll_max_24h",
+      "mean_importance_pct": 1.3049
+    },
+    {
+      "rank": 15,
+      "feature": "building_age",
+      "mean_importance_pct": 1.2179
+    },
+    {
+      "rank": 16,
+      "feature": "doy_cos",
+      "mean_importance_pct": 1.1766
+    },
+    {
+      "rank": 17,
+      "feature": "air_temp_roll_min_24h",
+      "mean_importance_pct": 1.1534
+    },
+    {
+      "rank": 18,
+      "feature": "month_cos",
+      "mean_importance_pct": 1.1391
+    },
+    {
+      "rank": 19,
+      "feature": "air_temperature",
+      "mean_importance_pct": 0.7916
+    },
+    {
+      "rank": 20,
+      "feature": "hour",
+      "mean_importance_pct": 0.6618
+    }
+  ],
+  "top_10_by_meter": {
+    "0": [
+      {
+        "rank": 1,
+        "feature": "building_id",
+        "importance_pct": 39.2856
+      },
+      {
+        "rank": 2,
+        "feature": "square_feet",
+        "importance_pct": 33.0073
+      },
+      {
+        "rank": 3,
+        "feature": "log_square_feet",
+        "importance_pct": 6.3449
+      },
+      {
+        "rank": 4,
+        "feature": "floor_count",
+        "importance_pct": 5.3638
+      },
+      {
+        "rank": 5,
+        "feature": "site_id",
+        "importance_pct": 3.7347
+      },
+      {
+        "rank": 6,
+        "feature": "sqft_per_floor",
+        "importance_pct": 2.2894
+      },
+      {
+        "rank": 7,
+        "feature": "primary_use_code",
+        "importance_pct": 1.9587
+      },
+      {
+        "rank": 8,
+        "feature": "dayofyear",
+        "importance_pct": 1.3147
+      },
+      {
+        "rank": 9,
+        "feature": "year_built",
+        "importance_pct": 1.0249
+      },
+      {
+        "rank": 10,
+        "feature": "doy_sin",
+        "importance_pct": 0.6241
+      }
+    ],
+    "1": [
+      {
+        "rank": 1,
+        "feature": "building_id",
+        "importance_pct": 42.0629
+      },
+      {
+        "rank": 2,
+        "feature": "apparent_temperature",
+        "importance_pct": 15.1545
+      },
+      {
+        "rank": 3,
+        "feature": "site_id",
+        "importance_pct": 7.0043
+      },
+      {
+        "rank": 4,
+        "feature": "square_feet",
+        "importance_pct": 6.3129
+      },
+      {
+        "rank": 5,
+        "feature": "air_temperature",
+        "importance_pct": 2.3823
+      },
+      {
+        "rank": 6,
+        "feature": "year_built",
+        "importance_pct": 2.2142
+      },
+      {
+        "rank": 7,
+        "feature": "sqft_per_floor",
+        "importance_pct": 1.9796
+      },
+      {
+        "rank": 8,
+        "feature": "floor_count",
+        "importance_pct": 1.937
+      },
+      {
+        "rank": 9,
+        "feature": "air_temp_roll_mean_24h",
+        "importance_pct": 1.82
+      },
+      {
+        "rank": 10,
+        "feature": "dayofyear",
+        "importance_pct": 1.5552
+      }
+    ],
+    "2": [
+      {
+        "rank": 1,
+        "feature": "building_id",
+        "importance_pct": 46.3822
+      },
+      {
+        "rank": 2,
+        "feature": "square_feet",
+        "importance_pct": 9.399
+      },
+      {
+        "rank": 3,
+        "feature": "sqft_per_floor",
+        "importance_pct": 4.7105
+      },
+      {
+        "rank": 4,
+        "feature": "air_temp_roll_mean_24h",
+        "importance_pct": 4.6063
+      },
+      {
+        "rank": 5,
+        "feature": "apparent_temperature",
+        "importance_pct": 4.3466
+      },
+      {
+        "rank": 6,
+        "feature": "site_id",
+        "importance_pct": 3.7416
+      },
+      {
+        "rank": 7,
+        "feature": "air_temp_roll_mean_72h",
+        "importance_pct": 3.1383
+      },
+      {
+        "rank": 8,
+        "feature": "air_temp_roll_max_24h",
+        "importance_pct": 2.8813
+      },
+      {
+        "rank": 9,
+        "feature": "year_built",
+        "importance_pct": 2.481
+      },
+      {
+        "rank": 10,
+        "feature": "primary_use_code",
+        "importance_pct": 2.3545
+      }
+    ],
+    "3": [
+      {
+        "rank": 1,
+        "feature": "building_id",
+        "importance_pct": 38.9047
+      },
+      {
+        "rank": 2,
+        "feature": "square_feet",
+        "importance_pct": 7.5099
+      },
+      {
+        "rank": 3,
+        "feature": "air_temp_roll_mean_72h",
+        "importance_pct": 5.4277
+      },
+      {
+        "rank": 4,
+        "feature": "sqft_per_floor",
+        "importance_pct": 4.9482
+      },
+      {
+        "rank": 5,
+        "feature": "site_id",
+        "importance_pct": 4.6079
+      },
+      {
+        "rank": 6,
+        "feature": "air_temp_roll_mean_24h",
+        "importance_pct": 4.299
+      },
+      {
+        "rank": 7,
+        "feature": "year_built",
+        "importance_pct": 3.8087
+      },
+      {
+        "rank": 8,
+        "feature": "month_cos",
+        "importance_pct": 3.0166
+      },
+      {
+        "rank": 9,
+        "feature": "dayofyear",
+        "importance_pct": 2.9522
+      },
+      {
+        "rank": 10,
+        "feature": "floor_count",
+        "importance_pct": 2.7058
+      }
+    ]
+  },
+  "importances": [
+    {
+      "meter": 0,
+      "feature": "building_id",
+      "importance": 39.28555996082555,
+      "importance_norm": 0.3928555996082555,
+      "importance_lgbm_gain_weighted": 82620390.88739063,
+      "importance_lgbm_split_weighted": 20145.129521473405,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "square_feet",
+      "importance": 33.00727483852929,
+      "importance_norm": 0.33007274838529294,
+      "importance_lgbm_gain_weighted": 68332277.94486456,
+      "importance_lgbm_split_weighted": 4569.431219654183,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "log_square_feet",
+      "importance": 6.344923699983378,
+      "importance_norm": 0.06344923699983378,
+      "importance_lgbm_gain_weighted": 14111195.803972907,
+      "importance_lgbm_split_weighted": 959.3838830213663,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "floor_count",
+      "importance": 5.363805514454264,
+      "importance_norm": 0.053638055144542646,
+      "importance_lgbm_gain_weighted": 8468053.5913145,
+      "importance_lgbm_split_weighted": 693.7854049454704,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "site_id",
+      "importance": 3.7347089860122153,
+      "importance_norm": 0.037347089860122154,
+      "importance_lgbm_gain_weighted": 7002136.737678735,
+      "importance_lgbm_split_weighted": 1517.8054635099038,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "sqft_per_floor",
+      "importance": 2.289443751413214,
+      "importance_norm": 0.022894437514132143,
+      "importance_lgbm_gain_weighted": 3854149.3205329236,
+      "importance_lgbm_split_weighted": 1760.2106149265512,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "primary_use_code",
+      "importance": 1.9586631866747366,
+      "importance_norm": 0.019586631866747365,
+      "importance_lgbm_gain_weighted": 3441850.002267681,
+      "importance_lgbm_split_weighted": 1672.3072782561753,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dayofyear",
+      "importance": 1.3146518020047469,
+      "importance_norm": 0.013146518020047468,
+      "importance_lgbm_gain_weighted": 2716081.0445331144,
+      "importance_lgbm_split_weighted": 6373.0818342051525,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "year_built",
+      "importance": 1.0248923964561358,
+      "importance_norm": 0.010248923964561358,
+      "importance_lgbm_gain_weighted": 1830232.8411988795,
+      "importance_lgbm_split_weighted": 1906.18934653127,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "doy_sin",
+      "importance": 0.6240820207371528,
+      "importance_norm": 0.006240820207371528,
+      "importance_lgbm_gain_weighted": 1214902.371203096,
+      "importance_lgbm_split_weighted": 4432.031297677498,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "sea_level_pressure",
+      "importance": 0.5877475233864021,
+      "importance_norm": 0.005877475233864021,
+      "importance_lgbm_gain_weighted": 1116753.8677747194,
+      "importance_lgbm_split_weighted": 1446.2487025102935,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "building_age",
+      "importance": 0.5658401914506812,
+      "importance_norm": 0.005658401914506812,
+      "importance_lgbm_gain_weighted": 1014493.4704841732,
+      "importance_lgbm_split_weighted": 757.3160977075445,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "hour",
+      "importance": 0.44656988669948244,
+      "importance_norm": 0.004465698866994825,
+      "importance_lgbm_gain_weighted": 895020.7560420298,
+      "importance_lgbm_split_weighted": 2232.7665562118846,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "month",
+      "importance": 0.4139652628328311,
+      "importance_norm": 0.004139652628328311,
+      "importance_lgbm_gain_weighted": 777290.9913700963,
+      "importance_lgbm_split_weighted": 891.0228683426996,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "hour_cos",
+      "importance": 0.3955982399665624,
+      "importance_norm": 0.003955982399665624,
+      "importance_lgbm_gain_weighted": 797513.0305346814,
+      "importance_lgbm_split_weighted": 1565.9594927545622,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "doy_cos",
+      "importance": 0.38282152778505907,
+      "importance_norm": 0.003828215277850591,
+      "importance_lgbm_gain_weighted": 741506.9541226159,
+      "importance_lgbm_split_weighted": 3289.0670050806802,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "hour_of_week",
+      "importance": 0.284379249067066,
+      "importance_norm": 0.0028437924906706603,
+      "importance_lgbm_gain_weighted": 575305.7946321705,
+      "importance_lgbm_split_weighted": 1722.5896586245267,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_mean_72h",
+      "importance": 0.24289271310327964,
+      "importance_norm": 0.0024289271310327966,
+      "importance_lgbm_gain_weighted": 486314.72660852724,
+      "importance_lgbm_split_weighted": 2523.530692762074,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dew_temp_roll_mean_72h",
+      "importance": 0.1776572094777415,
+      "importance_norm": 0.001776572094777415,
+      "importance_lgbm_gain_weighted": 355097.859723576,
+      "importance_lgbm_split_weighted": 1990.9767415407296,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "cloud_coverage",
+      "importance": 0.13370551225982474,
+      "importance_norm": 0.0013370551225982475,
+      "importance_lgbm_gain_weighted": 247759.2470920871,
+      "importance_lgbm_split_weighted": 493.13077078538817,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "month_sin",
+      "importance": 0.12612457332056604,
+      "importance_norm": 0.0012612457332056603,
+      "importance_lgbm_gain_weighted": 233771.05977882142,
+      "importance_lgbm_split_weighted": 644.6718829462496,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "month_cos",
+      "importance": 0.1142466039670399,
+      "importance_norm": 0.0011424660396703989,
+      "importance_lgbm_gain_weighted": 216330.5063632233,
+      "importance_lgbm_split_weighted": 492.52507320554184,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "apparent_temperature",
+      "importance": 0.11410784450061129,
+      "importance_norm": 0.001141078445006113,
+      "importance_lgbm_gain_weighted": 226291.00889174145,
+      "importance_lgbm_split_weighted": 565.9322146861782,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_min_24h",
+      "importance": 0.10334387903516862,
+      "importance_norm": 0.0010334387903516862,
+      "importance_lgbm_gain_weighted": 200150.2074040593,
+      "importance_lgbm_split_weighted": 1152.2069854340082,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_mean_24h",
+      "importance": 0.09647768132316395,
+      "importance_norm": 0.0009647768132316395,
+      "importance_lgbm_gain_weighted": 192313.63464981617,
+      "importance_lgbm_split_weighted": 1424.5896586245267,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dayofweek",
+      "importance": 0.09443871865315384,
+      "importance_norm": 0.0009443871865315385,
+      "importance_lgbm_gain_weighted": 183762.21645097702,
+      "importance_lgbm_split_weighted": 832.1207415031715,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "precip_depth_1_hr",
+      "importance": 0.0851980446651085,
+      "importance_norm": 0.0008519804466510849,
+      "importance_lgbm_gain_weighted": 153388.9501629208,
+      "importance_lgbm_split_weighted": 480.12796100712205,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_max_24h",
+      "importance": 0.08432737057957856,
+      "importance_norm": 0.0008432737057957856,
+      "importance_lgbm_gain_weighted": 167461.13017257635,
+      "importance_lgbm_split_weighted": 1124.018458617015,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dew_temp_roll_mean_24h",
+      "importance": 0.07740493618457295,
+      "importance_norm": 0.0007740493618457294,
+      "importance_lgbm_gain_weighted": 144502.48136118037,
+      "importance_lgbm_split_weighted": 1195.795434227687,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dow_sin",
+      "importance": 0.06980523041711466,
+      "importance_norm": 0.0006980523041711466,
+      "importance_lgbm_gain_weighted": 142170.03060803734,
+      "importance_lgbm_split_weighted": 615.6646634422991,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_std_72h",
+      "importance": 0.06092072442678041,
+      "importance_norm": 0.0006092072442678041,
+      "importance_lgbm_gain_weighted": 120963.22175916536,
+      "importance_lgbm_split_weighted": 1413.9249951822276,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temperature",
+      "importance": 0.05691108350186792,
+      "importance_norm": 0.0005691108350186793,
+      "importance_lgbm_gain_weighted": 113102.0833326235,
+      "importance_lgbm_split_weighted": 577.2113951596928,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "cdd_hourly",
+      "importance": 0.043101547149189845,
+      "importance_norm": 0.00043101547149189845,
+      "importance_lgbm_gain_weighted": 84937.46290554035,
+      "importance_lgbm_split_weighted": 85.2085853814266,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "precip_depth_1_hr_missing",
+      "importance": 0.0416749318035116,
+      "importance_norm": 0.00041674931803511604,
+      "importance_lgbm_gain_weighted": 65446.8506097951,
+      "importance_lgbm_split_weighted": 55.818692686957476,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "is_weekend",
+      "importance": 0.03740546821668263,
+      "importance_norm": 0.00037405468216682625,
+      "importance_lgbm_gain_weighted": 75775.626429569,
+      "importance_lgbm_split_weighted": 101.74528781660356,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "hour_sin",
+      "importance": 0.036541063778654334,
+      "importance_norm": 0.00036541063778654335,
+      "importance_lgbm_gain_weighted": 70876.20159149301,
+      "importance_lgbm_split_weighted": 681.3610146786666,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dew_temperature",
+      "importance": 0.03603078086818658,
+      "importance_norm": 0.00036030780868186575,
+      "importance_lgbm_gain_weighted": 70103.87078501593,
+      "importance_lgbm_split_weighted": 549.8977171138436,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_range_24h",
+      "importance": 0.021749764271883784,
+      "importance_norm": 0.00021749764271883785,
+      "importance_lgbm_gain_weighted": 42945.13693921804,
+      "importance_lgbm_split_weighted": 576.3882927470506,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_roll_std_24h",
+      "importance": 0.0195771429069387,
+      "importance_norm": 0.000195771429069387,
+      "importance_lgbm_gain_weighted": 39663.87974652909,
+      "importance_lgbm_split_weighted": 510.9883707703649,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_diff_24h",
+      "importance": 0.019005435041283686,
+      "importance_norm": 0.00019005435041283687,
+      "importance_lgbm_gain_weighted": 37816.40594954135,
+      "importance_lgbm_split_weighted": 276.4905756332071,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "relative_humidity",
+      "importance": 0.01773987520594816,
+      "importance_norm": 0.0001773987520594816,
+      "importance_lgbm_gain_weighted": 33895.70515379975,
+      "importance_lgbm_split_weighted": 345.53510248775854,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dew_point_depression",
+      "importance": 0.013669662882326808,
+      "importance_norm": 0.00013669662882326807,
+      "importance_lgbm_gain_weighted": 25043.72358768014,
+      "importance_lgbm_split_weighted": 318.3337366102826,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "dow_cos",
+      "importance": 0.01017436759119851,
+      "importance_norm": 0.0001017436759119851,
+      "importance_lgbm_gain_weighted": 20623.37603158628,
+      "importance_lgbm_split_weighted": 258.4560780608724,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "wind_direction",
+      "importance": 0.009869140929440249,
+      "importance_norm": 9.86914092944025e-05,
+      "importance_lgbm_gain_weighted": 19403.480365783515,
+      "importance_lgbm_split_weighted": 237.49057563320713,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "hdd_hourly",
+      "importance": 0.00921516109398794,
+      "importance_norm": 9.215161093987941e-05,
+      "importance_lgbm_gain_weighted": 16919.731027980793,
+      "importance_lgbm_split_weighted": 132.176897587358,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "wind_speed",
+      "importance": 0.008291977839632264,
+      "importance_norm": 8.291977839632264e-05,
+      "importance_lgbm_gain_weighted": 16117.42163815238,
+      "importance_lgbm_split_weighted": 201.7870048928889,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "wind_dir_sin",
+      "importance": 0.005585515417256812,
+      "importance_norm": 5.585515417256812e-05,
+      "importance_lgbm_gain_weighted": 10801.26651043722,
+      "importance_lgbm_split_weighted": 185.1351805110727,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "wind_dir_cos",
+      "importance": 0.0028045078479757794,
+      "importance_norm": 2.8045078479757794e-05,
+      "importance_lgbm_gain_weighted": 5475.941990190916,
+      "importance_lgbm_split_weighted": 113.48054635099038,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "air_temp_diff_1h",
+      "importance": 0.0023385678045182105,
+      "importance_norm": 2.3385678045182105e-05,
+      "importance_lgbm_gain_weighted": 4368.776273951513,
+      "importance_lgbm_split_weighted": 109.94384391581343,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "sea_level_pressure_missing",
+      "importance": 0.0020030847369715402,
+      "importance_norm": 2.0030847369715404e-05,
+      "importance_lgbm_gain_weighted": 3751.724073223756,
+      "importance_lgbm_split_weighted": 28.72803903043621,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "cloud_coverage_missing",
+      "importance": 0.0007086927497779827,
+      "importance_norm": 7.086927497779827e-06,
+      "importance_lgbm_gain_weighted": 1435.653240149189,
+      "importance_lgbm_split_weighted": 22.132370732806585,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 0,
+      "feature": "wind_direction_missing",
+      "importance": 2.3148170286708873e-05,
+      "importance_norm": 2.3148170286708874e-07,
+      "importance_lgbm_gain_weighted": 35.08268718462524,
+      "importance_lgbm_split_weighted": 1.0661853664032916,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "building_id",
+      "importance": 42.06287729790439,
+      "importance_norm": 0.42062877297904394,
+      "importance_lgbm_gain_weighted": 120373624.0223032,
+      "importance_lgbm_split_weighted": 67632.79224082436,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "apparent_temperature",
+      "importance": 15.154509392790736,
+      "importance_norm": 0.15154509392790735,
+      "importance_lgbm_gain_weighted": 43999246.43093243,
+      "importance_lgbm_split_weighted": 8582.1041016457,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "site_id",
+      "importance": 7.004270172082993,
+      "importance_norm": 0.07004270172082994,
+      "importance_lgbm_gain_weighted": 21073699.73758534,
+      "importance_lgbm_split_weighted": 5719.017586416627,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "square_feet",
+      "importance": 6.312879297696748,
+      "importance_norm": 0.06312879297696748,
+      "importance_lgbm_gain_weighted": 19144302.797720604,
+      "importance_lgbm_split_weighted": 25227.773155486124,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temperature",
+      "importance": 2.382271830311401,
+      "importance_norm": 0.023822718303114013,
+      "importance_lgbm_gain_weighted": 7018881.984841624,
+      "importance_lgbm_split_weighted": 7130.997733508982,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "year_built",
+      "importance": 2.2142329189315584,
+      "importance_norm": 0.022142329189315583,
+      "importance_lgbm_gain_weighted": 6923874.4937643735,
+      "importance_lgbm_split_weighted": 13700.153054449167,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "sqft_per_floor",
+      "importance": 1.9795590838136206,
+      "importance_norm": 0.019795590838136205,
+      "importance_lgbm_gain_weighted": 6236243.745384513,
+      "importance_lgbm_split_weighted": 15993.959690750426,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "floor_count",
+      "importance": 1.937020857870832,
+      "importance_norm": 0.019370208578708317,
+      "importance_lgbm_gain_weighted": 6188387.90025507,
+      "importance_lgbm_split_weighted": 3859.9584669928636,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_mean_24h",
+      "importance": 1.820008792419831,
+      "importance_norm": 0.01820008792419831,
+      "importance_lgbm_gain_weighted": 5263378.7643006435,
+      "importance_lgbm_split_weighted": 11429.366230021775,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dayofyear",
+      "importance": 1.5551802538241928,
+      "importance_norm": 0.015551802538241928,
+      "importance_lgbm_gain_weighted": 4589552.501956073,
+      "importance_lgbm_split_weighted": 26280.752271917416,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "hdd_hourly",
+      "importance": 1.4895843497284829,
+      "importance_norm": 0.014895843497284829,
+      "importance_lgbm_gain_weighted": 4704777.1739539765,
+      "importance_lgbm_split_weighted": 2596.1878410894224,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_min_24h",
+      "importance": 1.4818584860918234,
+      "importance_norm": 0.014818584860918234,
+      "importance_lgbm_gain_weighted": 4648771.477916702,
+      "importance_lgbm_split_weighted": 8383.501862189429,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "primary_use_code",
+      "importance": 1.4236261337367007,
+      "importance_norm": 0.014236261337367006,
+      "importance_lgbm_gain_weighted": 4431022.110066185,
+      "importance_lgbm_split_weighted": 7186.706698333586,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_max_24h",
+      "importance": 1.259429292886996,
+      "importance_norm": 0.012594292928869958,
+      "importance_lgbm_gain_weighted": 3764776.3188830605,
+      "importance_lgbm_split_weighted": 9638.455685171313,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "hour",
+      "importance": 1.1461525477357901,
+      "importance_norm": 0.011461525477357902,
+      "importance_lgbm_gain_weighted": 3400390.7648665747,
+      "importance_lgbm_split_weighted": 12149.178347898574,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "building_age",
+      "importance": 1.1449700058233576,
+      "importance_norm": 0.011449700058233576,
+      "importance_lgbm_gain_weighted": 3601538.537374201,
+      "importance_lgbm_split_weighted": 6168.434801602607,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "doy_sin",
+      "importance": 1.1324253340032087,
+      "importance_norm": 0.011324253340032087,
+      "importance_lgbm_gain_weighted": 3344178.5553597338,
+      "importance_lgbm_split_weighted": 21194.07797063173,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_mean_72h",
+      "importance": 1.0667966699465354,
+      "importance_norm": 0.010667966699465355,
+      "importance_lgbm_gain_weighted": 3028102.7662562695,
+      "importance_lgbm_split_weighted": 15284.035131799475,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "doy_cos",
+      "importance": 1.015134020616778,
+      "importance_norm": 0.01015134020616778,
+      "importance_lgbm_gain_weighted": 3031000.4090172364,
+      "importance_lgbm_split_weighted": 16572.833153508225,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "log_square_feet",
+      "importance": 0.7308956895861496,
+      "importance_norm": 0.007308956895861496,
+      "importance_lgbm_gain_weighted": 2137488.5333448155,
+      "importance_lgbm_split_weighted": 10179.385327432414,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "hour_cos",
+      "importance": 0.6930886808469376,
+      "importance_norm": 0.006930886808469376,
+      "importance_lgbm_gain_weighted": 2009517.698242493,
+      "importance_lgbm_split_weighted": 6703.258116760766,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dew_temp_roll_mean_72h",
+      "importance": 0.6280877495495569,
+      "importance_norm": 0.006280877495495569,
+      "importance_lgbm_gain_weighted": 1925829.2824408812,
+      "importance_lgbm_split_weighted": 13753.295515051259,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "month_cos",
+      "importance": 0.6267030983161619,
+      "importance_norm": 0.006267030983161619,
+      "importance_lgbm_gain_weighted": 1888583.1716014047,
+      "importance_lgbm_split_weighted": 2751.5762315436373,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dew_temp_roll_mean_24h",
+      "importance": 0.5051152853490706,
+      "importance_norm": 0.005051152853490706,
+      "importance_lgbm_gain_weighted": 1514750.0199769563,
+      "importance_lgbm_split_weighted": 11189.239651745796,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "hour_sin",
+      "importance": 0.44954221946961365,
+      "importance_norm": 0.004495422194696137,
+      "importance_lgbm_gain_weighted": 1333442.5601928523,
+      "importance_lgbm_split_weighted": 5935.733420709447,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "month",
+      "importance": 0.3884321311932862,
+      "importance_norm": 0.003884321311932862,
+      "importance_lgbm_gain_weighted": 1186500.0169309932,
+      "importance_lgbm_split_weighted": 4583.321605031451,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "hour_of_week",
+      "importance": 0.36596996430255574,
+      "importance_norm": 0.0036596996430255575,
+      "importance_lgbm_gain_weighted": 1080793.1116918349,
+      "importance_lgbm_split_weighted": 11417.968826709659,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "cloud_coverage",
+      "importance": 0.2937977005976448,
+      "importance_norm": 0.002937977005976448,
+      "importance_lgbm_gain_weighted": 930577.9488972413,
+      "importance_lgbm_split_weighted": 4915.728378433078,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "cdd_hourly",
+      "importance": 0.20171897042177944,
+      "importance_norm": 0.0020171897042177943,
+      "importance_lgbm_gain_weighted": 605416.9152548154,
+      "importance_lgbm_split_weighted": 1275.9978155765393,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "month_sin",
+      "importance": 0.1897988068598096,
+      "importance_norm": 0.001897988068598096,
+      "importance_lgbm_gain_weighted": 583552.8496627633,
+      "importance_lgbm_split_weighted": 2985.725163348555,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dew_temperature",
+      "importance": 0.16293433546430847,
+      "importance_norm": 0.0016293433546430848,
+      "importance_lgbm_gain_weighted": 503744.619590772,
+      "importance_lgbm_split_weighted": 6020.882709745978,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dayofweek",
+      "importance": 0.15756426677786367,
+      "importance_norm": 0.0015756426677786368,
+      "importance_lgbm_gain_weighted": 472441.99647855235,
+      "importance_lgbm_split_weighted": 3383.6689017777007,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_std_72h",
+      "importance": 0.14878357871892853,
+      "importance_norm": 0.0014878357871892852,
+      "importance_lgbm_gain_weighted": 444839.20165373705,
+      "importance_lgbm_split_weighted": 10290.74056534172,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "precip_depth_1_hr_missing",
+      "importance": 0.12544832646449222,
+      "importance_norm": 0.0012544832646449221,
+      "importance_lgbm_gain_weighted": 403854.03492802643,
+      "importance_lgbm_split_weighted": 201.6858968324362,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "sea_level_pressure",
+      "importance": 0.1073671546931184,
+      "importance_norm": 0.001073671546931184,
+      "importance_lgbm_gain_weighted": 319046.2202725379,
+      "importance_lgbm_split_weighted": 8847.996263548748,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dew_point_depression",
+      "importance": 0.08340538924895942,
+      "importance_norm": 0.0008340538924895942,
+      "importance_lgbm_gain_weighted": 260524.28304329788,
+      "importance_lgbm_split_weighted": 4058.487133625711,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_diff_1h",
+      "importance": 0.08128978840945875,
+      "importance_norm": 0.0008128978840945875,
+      "importance_lgbm_gain_weighted": 246127.5654963523,
+      "importance_lgbm_split_weighted": 2880.1398779132396,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "precip_depth_1_hr",
+      "importance": 0.0642938487207591,
+      "importance_norm": 0.000642938487207591,
+      "importance_lgbm_gain_weighted": 202168.96729542993,
+      "importance_lgbm_split_weighted": 1627.8102906849524,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_range_24h",
+      "importance": 0.0587999242055027,
+      "importance_norm": 0.000587999242055027,
+      "importance_lgbm_gain_weighted": 176996.78266362165,
+      "importance_lgbm_split_weighted": 5801.08790312175,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "is_weekend",
+      "importance": 0.057843470447283704,
+      "importance_norm": 0.000578434704472837,
+      "importance_lgbm_gain_weighted": 173560.59326380084,
+      "importance_lgbm_split_weighted": 431.72556161394704,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_roll_std_24h",
+      "importance": 0.05605180270622323,
+      "importance_norm": 0.0005605180270622323,
+      "importance_lgbm_gain_weighted": 170385.9155140625,
+      "importance_lgbm_split_weighted": 5891.717181151718,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "relative_humidity",
+      "importance": 0.054388155359517645,
+      "importance_norm": 0.0005438815535951765,
+      "importance_lgbm_gain_weighted": 165718.2175871758,
+      "importance_lgbm_split_weighted": 4967.637137125469,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dow_sin",
+      "importance": 0.05144208849313059,
+      "importance_norm": 0.0005144208849313059,
+      "importance_lgbm_gain_weighted": 157112.29844436428,
+      "importance_lgbm_split_weighted": 2395.8773512717735,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "air_temp_diff_24h",
+      "importance": 0.042016088162946434,
+      "importance_norm": 0.00042016088162946435,
+      "importance_lgbm_gain_weighted": 127282.54306361341,
+      "importance_lgbm_split_weighted": 5000.082503613766,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "wind_dir_sin",
+      "importance": 0.019915141728571784,
+      "importance_norm": 0.00019915141728571784,
+      "importance_lgbm_gain_weighted": 61161.10957877342,
+      "importance_lgbm_split_weighted": 1914.793693895609,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "wind_direction",
+      "importance": 0.019283777117918906,
+      "importance_norm": 0.00019283777117918907,
+      "importance_lgbm_gain_weighted": 58414.762027189674,
+      "importance_lgbm_split_weighted": 2156.5495502015547,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "wind_speed",
+      "importance": 0.0185813151846218,
+      "importance_norm": 0.000185813151846218,
+      "importance_lgbm_gain_weighted": 55432.27901742199,
+      "importance_lgbm_split_weighted": 1663.4918597042458,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "dow_cos",
+      "importance": 0.01635221090907202,
+      "importance_norm": 0.00016352210909072022,
+      "importance_lgbm_gain_weighted": 49789.144567671945,
+      "importance_lgbm_split_weighted": 1329.9934877633966,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "wind_dir_cos",
+      "importance": 0.015266500691269724,
+      "importance_norm": 0.00015266500691269724,
+      "importance_lgbm_gain_weighted": 46450.84503812592,
+      "importance_lgbm_split_weighted": 1666.3216460652293,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "cloud_coverage_missing",
+      "importance": 0.002135368590934716,
+      "importance_norm": 2.135368590934716e-05,
+      "importance_lgbm_gain_weighted": 6563.55862221417,
+      "importance_lgbm_split_weighted": 188.2055506073848,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "sea_level_pressure_missing",
+      "importance": 0.0007648848747934893,
+      "importance_norm": 7.648848747934893e-06,
+      "importance_lgbm_gain_weighted": 2192.3233851581576,
+      "importance_lgbm_split_weighted": 64.3887476858292,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 1,
+      "feature": "wind_direction_missing",
+      "importance": 0.00013554832177206373,
+      "importance_norm": 1.3554832177206374e-06,
+      "importance_lgbm_gain_weighted": 383.7978296299318,
+      "importance_lgbm_split_weighted": 20.436710862011616,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "building_id",
+      "importance": 46.38218062255149,
+      "importance_norm": 0.4638218062255149,
+      "importance_lgbm_gain_weighted": 72091162.86551635,
+      "importance_lgbm_split_weighted": 42023.210886997134,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "square_feet",
+      "importance": 9.399031704189714,
+      "importance_norm": 0.09399031704189714,
+      "importance_lgbm_gain_weighted": 15373547.849532044,
+      "importance_lgbm_split_weighted": 23015.801446469108,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "sqft_per_floor",
+      "importance": 4.710462484599876,
+      "importance_norm": 0.04710462484599876,
+      "importance_lgbm_gain_weighted": 7743182.836186997,
+      "importance_lgbm_split_weighted": 13460.554473387147,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_mean_24h",
+      "importance": 4.606313441772092,
+      "importance_norm": 0.04606313441772092,
+      "importance_lgbm_gain_weighted": 7154305.161129534,
+      "importance_lgbm_split_weighted": 11041.259984317136,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "apparent_temperature",
+      "importance": 4.346593571298584,
+      "importance_norm": 0.04346593571298584,
+      "importance_lgbm_gain_weighted": 6958927.840853639,
+      "importance_lgbm_split_weighted": 10863.277546393425,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "site_id",
+      "importance": 3.7416121543418255,
+      "importance_norm": 0.03741612154341825,
+      "importance_lgbm_gain_weighted": 6091447.184043078,
+      "importance_lgbm_split_weighted": 2457.8309522474415,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_mean_72h",
+      "importance": 3.1382975529626678,
+      "importance_norm": 0.031382975529626676,
+      "importance_lgbm_gain_weighted": 4977950.472381948,
+      "importance_lgbm_split_weighted": 12766.655152922118,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_max_24h",
+      "importance": 2.88127470846733,
+      "importance_norm": 0.0288127470846733,
+      "importance_lgbm_gain_weighted": 4714778.4852367025,
+      "importance_lgbm_split_weighted": 8028.805228532709,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "year_built",
+      "importance": 2.4809514354195144,
+      "importance_norm": 0.024809514354195143,
+      "importance_lgbm_gain_weighted": 4098453.004515176,
+      "importance_lgbm_split_weighted": 9527.013160612985,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "primary_use_code",
+      "importance": 2.354503191704116,
+      "importance_norm": 0.02354503191704116,
+      "importance_lgbm_gain_weighted": 3871525.4478094038,
+      "importance_lgbm_split_weighted": 4847.4081798401585,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "floor_count",
+      "importance": 1.9290928090393022,
+      "importance_norm": 0.019290928090393022,
+      "importance_lgbm_gain_weighted": 3190434.845653881,
+      "importance_lgbm_split_weighted": 3240.5126195502658,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dayofyear",
+      "importance": 1.8241729984493371,
+      "importance_norm": 0.01824172998449337,
+      "importance_lgbm_gain_weighted": 2863113.066796854,
+      "importance_lgbm_split_weighted": 17795.568118614334,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "doy_sin",
+      "importance": 1.4957471875976092,
+      "importance_norm": 0.014957471875976092,
+      "importance_lgbm_gain_weighted": 2384290.168719548,
+      "importance_lgbm_split_weighted": 15367.3860596266,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "doy_cos",
+      "importance": 1.2312553929975625,
+      "importance_norm": 0.012312553929975625,
+      "importance_lgbm_gain_weighted": 2001232.8474633265,
+      "importance_lgbm_split_weighted": 12453.711449948316,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "building_age",
+      "importance": 0.8257210690216316,
+      "importance_norm": 0.008257210690216316,
+      "importance_lgbm_gain_weighted": 1341064.172765843,
+      "importance_lgbm_split_weighted": 3944.867016443806,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "month",
+      "importance": 0.8156112201270989,
+      "importance_norm": 0.008156112201270988,
+      "importance_lgbm_gain_weighted": 1324237.0796601877,
+      "importance_lgbm_split_weighted": 3163.2991965850906,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_min_24h",
+      "importance": 0.8055173995700953,
+      "importance_norm": 0.008055173995700953,
+      "importance_lgbm_gain_weighted": 1341897.0023818999,
+      "importance_lgbm_split_weighted": 6518.016771410315,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "month_cos",
+      "importance": 0.7988473685911157,
+      "importance_norm": 0.007988473685911157,
+      "importance_lgbm_gain_weighted": 1278876.2837289604,
+      "importance_lgbm_split_weighted": 2018.7483121068085,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "log_square_feet",
+      "importance": 0.6630931400384042,
+      "importance_norm": 0.006630931400384042,
+      "importance_lgbm_gain_weighted": 1069839.1291166667,
+      "importance_lgbm_split_weighted": 8920.317221387118,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dew_temp_roll_mean_72h",
+      "importance": 0.5952069591972375,
+      "importance_norm": 0.005952069591972376,
+      "importance_lgbm_gain_weighted": 969831.0953918416,
+      "importance_lgbm_split_weighted": 11914.048128091603,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "hour",
+      "importance": 0.5136700423497047,
+      "importance_norm": 0.0051367004234970474,
+      "importance_lgbm_gain_weighted": 828129.498490342,
+      "importance_lgbm_split_weighted": 10795.177187502539,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "cloud_coverage",
+      "importance": 0.47383894621557004,
+      "importance_norm": 0.004738389462155701,
+      "importance_lgbm_gain_weighted": 783619.8839058521,
+      "importance_lgbm_split_weighted": 6039.598549844145,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temperature",
+      "importance": 0.4421485395634449,
+      "importance_norm": 0.004421485395634449,
+      "importance_lgbm_gain_weighted": 713348.6795657927,
+      "importance_lgbm_split_weighted": 8429.61783533404,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "month_sin",
+      "importance": 0.3806607160367526,
+      "importance_norm": 0.003806607160367526,
+      "importance_lgbm_gain_weighted": 623689.1923344401,
+      "importance_lgbm_split_weighted": 1995.3220928723144,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "hour_cos",
+      "importance": 0.3507949476525361,
+      "importance_norm": 0.003507949476525361,
+      "importance_lgbm_gain_weighted": 559404.535743677,
+      "importance_lgbm_split_weighted": 5681.531748366197,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "hdd_hourly",
+      "importance": 0.3166015984103096,
+      "importance_norm": 0.003166015984103096,
+      "importance_lgbm_gain_weighted": 511170.54135881184,
+      "importance_lgbm_split_weighted": 2446.7658741830983,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dew_temp_roll_mean_24h",
+      "importance": 0.3013738180041612,
+      "importance_norm": 0.003013738180041612,
+      "importance_lgbm_gain_weighted": 493754.32863230334,
+      "importance_lgbm_split_weighted": 10386.793150045163,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "hour_of_week",
+      "importance": 0.2837613479283802,
+      "importance_norm": 0.002837613479283802,
+      "importance_lgbm_gain_weighted": 455672.96855186805,
+      "importance_lgbm_split_weighted": 11373.236461334054,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "hour_sin",
+      "importance": 0.205568537831761,
+      "importance_norm": 0.0020556853783176097,
+      "importance_lgbm_gain_weighted": 328663.0932844536,
+      "importance_lgbm_split_weighted": 6052.598079822253,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_std_72h",
+      "importance": 0.19637325294423386,
+      "importance_norm": 0.0019637325294423386,
+      "importance_lgbm_gain_weighted": 316501.3430165141,
+      "importance_lgbm_split_weighted": 12319.033699494594,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dew_temperature",
+      "importance": 0.1710769179733025,
+      "importance_norm": 0.001710769179733025,
+      "importance_lgbm_gain_weighted": 272986.9430021055,
+      "importance_lgbm_split_weighted": 6973.272062804681,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "sea_level_pressure",
+      "importance": 0.16744144454384027,
+      "importance_norm": 0.0016744144454384027,
+      "importance_lgbm_gain_weighted": 270809.3649090625,
+      "importance_lgbm_split_weighted": 12309.705959063416,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "precip_depth_1_hr_missing",
+      "importance": 0.11500484677703603,
+      "importance_norm": 0.0011500484677703603,
+      "importance_lgbm_gain_weighted": 192813.67178097618,
+      "importance_lgbm_split_weighted": 142.85259514295245,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "precip_depth_1_hr",
+      "importance": 0.11073780652529311,
+      "importance_norm": 0.001107378065252931,
+      "importance_lgbm_gain_weighted": 183119.48832715646,
+      "importance_lgbm_split_weighted": 3066.766500878955,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_diff_1h",
+      "importance": 0.10850250924785781,
+      "importance_norm": 0.001085025092478578,
+      "importance_lgbm_gain_weighted": 175627.54796879797,
+      "importance_lgbm_split_weighted": 7216.8554079781525,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_roll_std_24h",
+      "importance": 0.10580525057883558,
+      "importance_norm": 0.0010580525057883557,
+      "importance_lgbm_gain_weighted": 172389.005065039,
+      "importance_lgbm_split_weighted": 9303.538798694583,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_range_24h",
+      "importance": 0.09812183658647868,
+      "importance_norm": 0.0009812183658647867,
+      "importance_lgbm_gain_weighted": 159784.05300359766,
+      "importance_lgbm_split_weighted": 6993.674132360238,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "air_temp_diff_24h",
+      "importance": 0.09411423991623205,
+      "importance_norm": 0.0009411423991623206,
+      "importance_lgbm_gain_weighted": 153045.79225003553,
+      "importance_lgbm_split_weighted": 9280.02225499906,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dayofweek",
+      "importance": 0.0873625971005815,
+      "importance_norm": 0.000873625971005815,
+      "importance_lgbm_gain_weighted": 139740.913263461,
+      "importance_lgbm_split_weighted": 2613.3478092908927,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "relative_humidity",
+      "importance": 0.08498741361754174,
+      "importance_norm": 0.0008498741361754173,
+      "importance_lgbm_gain_weighted": 138731.29413924657,
+      "importance_lgbm_split_weighted": 8853.86622577783,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dew_point_depression",
+      "importance": 0.08081278698873105,
+      "importance_norm": 0.0008081278698873106,
+      "importance_lgbm_gain_weighted": 132378.15473735187,
+      "importance_lgbm_split_weighted": 6785.108975958913,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "wind_direction",
+      "importance": 0.04376929425252889,
+      "importance_norm": 0.0004376929425252889,
+      "importance_lgbm_gain_weighted": 71715.30721889978,
+      "importance_lgbm_split_weighted": 5504.246503060067,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "wind_dir_sin",
+      "importance": 0.04271207781158255,
+      "importance_norm": 0.00042712077811582553,
+      "importance_lgbm_gain_weighted": 69647.60105352124,
+      "importance_lgbm_split_weighted": 5165.999992703846,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "wind_speed",
+      "importance": 0.04015703820420717,
+      "importance_norm": 0.0004015703820420717,
+      "importance_lgbm_gain_weighted": 65937.569933888,
+      "importance_lgbm_split_weighted": 4313.490349958899,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "wind_dir_cos",
+      "importance": 0.03938779125660267,
+      "importance_norm": 0.0003938779125660267,
+      "importance_lgbm_gain_weighted": 64649.00076877858,
+      "importance_lgbm_split_weighted": 4747.515753029548,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "cdd_hourly",
+      "importance": 0.038605532833209145,
+      "importance_norm": 0.00038605532833209144,
+      "importance_lgbm_gain_weighted": 63729.7274588234,
+      "importance_lgbm_split_weighted": 1639.9534240557316,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dow_sin",
+      "importance": 0.03543430030410208,
+      "importance_norm": 0.0003543430030410208,
+      "importance_lgbm_gain_weighted": 57706.28332055882,
+      "importance_lgbm_split_weighted": 2046.552137869995,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "is_weekend",
+      "importance": 0.02084496429815574,
+      "importance_norm": 0.0002084496429815574,
+      "importance_lgbm_gain_weighted": 34175.95991618712,
+      "importance_lgbm_split_weighted": 185.01662203250504,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "dow_cos",
+      "importance": 0.013532290823354866,
+      "importance_norm": 0.00013532290823354865,
+      "importance_lgbm_gain_weighted": 21750.36422911431,
+      "importance_lgbm_split_weighted": 1010.8373831761245,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "sea_level_pressure_missing",
+      "importance": 0.006527964567406589,
+      "importance_norm": 6.52796456740659e-05,
+      "importance_lgbm_gain_weighted": 10365.998374969573,
+      "importance_lgbm_split_weighted": 118.06570476019951,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "cloud_coverage_missing",
+      "importance": 0.003303968041023583,
+      "importance_norm": 3.303968041023583e-05,
+      "importance_lgbm_gain_weighted": 5238.395854656534,
+      "importance_lgbm_split_weighted": 262.12325517811064,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 2,
+      "feature": "wind_direction_missing",
+      "importance": 0.001478968878645667,
+      "importance_norm": 1.478968878645667e-05,
+      "importance_lgbm_gain_weighted": 2360.6535171465794,
+      "importance_lgbm_split_weighted": 125.93460858772873,
+      "gbdt_weight_sum": 1.0,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "building_id",
+      "importance": 38.904660651916245,
+      "importance_norm": 0.38904660651916245,
+      "importance_lgbm_gain_weighted": 19016682.422946576,
+      "importance_lgbm_split_weighted": 15621.596009958364,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "square_feet",
+      "importance": 7.509871751639447,
+      "importance_norm": 0.07509871751639446,
+      "importance_lgbm_gain_weighted": 3509324.166673067,
+      "importance_lgbm_split_weighted": 4790.689651238622,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_mean_72h",
+      "importance": 5.427697990983247,
+      "importance_norm": 0.05427697990983247,
+      "importance_lgbm_gain_weighted": 2673763.5719465776,
+      "importance_lgbm_split_weighted": 3372.4759537229147,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "sqft_per_floor",
+      "importance": 4.94823200699986,
+      "importance_norm": 0.0494823200699986,
+      "importance_lgbm_gain_weighted": 1738401.6103188565,
+      "importance_lgbm_split_weighted": 2457.574063009705,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "site_id",
+      "importance": 4.607861177995231,
+      "importance_norm": 0.04607861177995231,
+      "importance_lgbm_gain_weighted": 1993411.056937538,
+      "importance_lgbm_split_weighted": 447.2715741824027,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_mean_24h",
+      "importance": 4.298986203961364,
+      "importance_norm": 0.04298986203961364,
+      "importance_lgbm_gain_weighted": 1830940.4180635526,
+      "importance_lgbm_split_weighted": 2650.527480697593,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "year_built",
+      "importance": 3.808715596438554,
+      "importance_norm": 0.03808715596438554,
+      "importance_lgbm_gain_weighted": 1534537.484457076,
+      "importance_lgbm_split_weighted": 2295.6213081351157,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "month_cos",
+      "importance": 3.0165672313292564,
+      "importance_norm": 0.030165672313292563,
+      "importance_lgbm_gain_weighted": 1259300.7263092287,
+      "importance_lgbm_split_weighted": 529.3756075682021,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dayofyear",
+      "importance": 2.952243179773849,
+      "importance_norm": 0.029522431797738488,
+      "importance_lgbm_gain_weighted": 1103306.6815873205,
+      "importance_lgbm_split_weighted": 5190.557640353392,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "floor_count",
+      "importance": 2.705827853017069,
+      "importance_norm": 0.02705827853017069,
+      "importance_lgbm_gain_weighted": 1166058.9612895064,
+      "importance_lgbm_split_weighted": 1002.2154398348316,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "primary_use_code",
+      "importance": 2.378509547641285,
+      "importance_norm": 0.02378509547641285,
+      "importance_lgbm_gain_weighted": 731636.830075612,
+      "importance_lgbm_split_weighted": 1129.660350819378,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "building_age",
+      "importance": 2.3349634241885355,
+      "importance_norm": 0.023349634241885357,
+      "importance_lgbm_gain_weighted": 808955.8569949863,
+      "importance_lgbm_split_weighted": 825.3717760143846,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "doy_sin",
+      "importance": 2.3314040432995435,
+      "importance_norm": 0.023314040432995436,
+      "importance_lgbm_gain_weighted": 865792.1458518041,
+      "importance_lgbm_split_weighted": 4719.0930986045205,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_min_24h",
+      "importance": 2.2230637231081234,
+      "importance_norm": 0.022230637231081235,
+      "importance_lgbm_gain_weighted": 1157975.978926019,
+      "importance_lgbm_split_weighted": 1854.4614291559333,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "doy_cos",
+      "importance": 2.077002800340351,
+      "importance_norm": 0.02077002800340351,
+      "importance_lgbm_gain_weighted": 648163.3601297743,
+      "importance_lgbm_split_weighted": 3237.4388673005083,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "log_square_feet",
+      "importance": 1.5629130839913885,
+      "importance_norm": 0.015629130839913886,
+      "importance_lgbm_gain_weighted": 182778.11439236676,
+      "importance_lgbm_split_weighted": 1097.2866496984757,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_max_24h",
+      "importance": 0.9947351313830121,
+      "importance_norm": 0.00994735131383012,
+      "importance_lgbm_gain_weighted": 483260.97608430096,
+      "importance_lgbm_split_weighted": 2026.6933272702868,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "month",
+      "importance": 0.7014281149528393,
+      "importance_norm": 0.007014281149528393,
+      "importance_lgbm_gain_weighted": 252673.49415923073,
+      "importance_lgbm_split_weighted": 764.7332004786921,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "apparent_temperature",
+      "importance": 0.666058748148864,
+      "importance_norm": 0.00666058748148864,
+      "importance_lgbm_gain_weighted": 279543.59458333126,
+      "importance_lgbm_split_weighted": 1935.2406668774274,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "hour_sin",
+      "importance": 0.617052885342658,
+      "importance_norm": 0.00617052885342658,
+      "importance_lgbm_gain_weighted": 196015.06559162814,
+      "importance_lgbm_split_weighted": 1494.1493621676732,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dew_temp_roll_mean_72h",
+      "importance": 0.5761911541386847,
+      "importance_norm": 0.0057619115413868474,
+      "importance_lgbm_gain_weighted": 226146.31550748224,
+      "importance_lgbm_split_weighted": 3214.8358005629007,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "hour",
+      "importance": 0.5409076629914032,
+      "importance_norm": 0.005409076629914033,
+      "importance_lgbm_gain_weighted": 240927.32833315403,
+      "importance_lgbm_split_weighted": 2318.327464584617,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "month_sin",
+      "importance": 0.5189204935419822,
+      "importance_norm": 0.0051892049354198225,
+      "importance_lgbm_gain_weighted": 139026.1875688308,
+      "importance_lgbm_split_weighted": 585.5864387334419,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "hour_cos",
+      "importance": 0.46642469345148996,
+      "importance_norm": 0.0046642469345149,
+      "importance_lgbm_gain_weighted": 158176.15956151867,
+      "importance_lgbm_split_weighted": 1287.2034407394888,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dew_temp_roll_mean_24h",
+      "importance": 0.39961109366457,
+      "importance_norm": 0.0039961109366457,
+      "importance_lgbm_gain_weighted": 162616.82691982237,
+      "importance_lgbm_split_weighted": 2626.3623932809273,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "hour_of_week",
+      "importance": 0.31254587195853534,
+      "importance_norm": 0.0031254587195853533,
+      "importance_lgbm_gain_weighted": 132128.52783527636,
+      "importance_lgbm_split_weighted": 2651.824396212096,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_std_72h",
+      "importance": 0.3094564241351445,
+      "importance_norm": 0.003094564241351445,
+      "importance_lgbm_gain_weighted": 125319.29906190955,
+      "importance_lgbm_split_weighted": 2948.0172477585747,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "cloud_coverage",
+      "importance": 0.2987844870235902,
+      "importance_norm": 0.002987844870235902,
+      "importance_lgbm_gain_weighted": 136049.5103969545,
+      "importance_lgbm_split_weighted": 1187.9394593099905,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temperature",
+      "importance": 0.2852257091144808,
+      "importance_norm": 0.0028522570911448083,
+      "importance_lgbm_gain_weighted": 133892.46357637108,
+      "importance_lgbm_split_weighted": 1665.4315991971712,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "sea_level_pressure",
+      "importance": 0.2589698266635102,
+      "importance_norm": 0.002589698266635102,
+      "importance_lgbm_gain_weighted": 110985.45073168128,
+      "importance_lgbm_split_weighted": 2906.7136093605163,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dew_temperature",
+      "importance": 0.19745191368851917,
+      "importance_norm": 0.0019745191368851917,
+      "importance_lgbm_gain_weighted": 75852.80011850614,
+      "importance_lgbm_split_weighted": 1642.1787963920665,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "precip_depth_1_hr",
+      "importance": 0.19471374535276328,
+      "importance_norm": 0.0019471374535276328,
+      "importance_lgbm_gain_weighted": 79848.50419769685,
+      "importance_lgbm_split_weighted": 683.1696347713364,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dew_point_depression",
+      "importance": 0.18446847588597232,
+      "importance_norm": 0.0018446847588597232,
+      "importance_lgbm_gain_weighted": 82430.13307649118,
+      "importance_lgbm_split_weighted": 1239.2167460739681,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "precip_depth_1_hr_missing",
+      "importance": 0.1752197287773686,
+      "importance_norm": 0.001752197287773686,
+      "importance_lgbm_gain_weighted": 71829.93215527892,
+      "importance_lgbm_split_weighted": 37.61033598068646,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_range_24h",
+      "importance": 0.16199569903814995,
+      "importance_norm": 0.0016199569903814996,
+      "importance_lgbm_gain_weighted": 60629.01869199837,
+      "importance_lgbm_split_weighted": 1714.2280975830324,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_diff_24h",
+      "importance": 0.14274836017835854,
+      "importance_norm": 0.0014274836017835854,
+      "importance_lgbm_gain_weighted": 51778.578454354094,
+      "importance_lgbm_split_weighted": 1908.494714606747,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "cdd_hourly",
+      "importance": 0.1371101131591206,
+      "importance_norm": 0.001371101131591206,
+      "importance_lgbm_gain_weighted": 43951.90058027829,
+      "importance_lgbm_split_weighted": 250.01489889826198,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_roll_std_24h",
+      "importance": 0.13397273785793654,
+      "importance_norm": 0.0013397273785793653,
+      "importance_lgbm_gain_weighted": 57955.91697231099,
+      "importance_lgbm_split_weighted": 1979.5346679462484,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "hdd_hourly",
+      "importance": 0.11915658823965812,
+      "importance_norm": 0.0011915658823965813,
+      "importance_lgbm_gain_weighted": 44094.24757619556,
+      "importance_lgbm_split_weighted": 505.560331201675,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "relative_humidity",
+      "importance": 0.10592665655958369,
+      "importance_norm": 0.001059266565595837,
+      "importance_lgbm_gain_weighted": 53019.952579181314,
+      "importance_lgbm_split_weighted": 1592.3452222101073,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "air_temp_diff_1h",
+      "importance": 0.08794281008165353,
+      "importance_norm": 0.0008794281008165353,
+      "importance_lgbm_gain_weighted": 31868.00397393156,
+      "importance_lgbm_split_weighted": 1132.0473936039236,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dayofweek",
+      "importance": 0.0735008371761973,
+      "importance_norm": 0.0007350083717619731,
+      "importance_lgbm_gain_weighted": 33733.37015345053,
+      "importance_lgbm_split_weighted": 492.94327018430556,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dow_cos",
+      "importance": 0.044478741464494556,
+      "importance_norm": 0.0004447874146449456,
+      "importance_lgbm_gain_weighted": 17203.16545670532,
+      "importance_lgbm_split_weighted": 319.1520602165528,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "dow_sin",
+      "importance": 0.043056501892152266,
+      "importance_norm": 0.00043056501892152266,
+      "importance_lgbm_gain_weighted": 18007.524584207295,
+      "importance_lgbm_split_weighted": 482.0323180878507,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "wind_direction",
+      "importance": 0.04152993803714954,
+      "importance_norm": 0.0004152993803714954,
+      "importance_lgbm_gain_weighted": 19598.098187975444,
+      "importance_lgbm_split_weighted": 954.8379393223504,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "wind_speed",
+      "importance": 0.03962672360876318,
+      "importance_norm": 0.0003962672360876318,
+      "importance_lgbm_gain_weighted": 16585.27772316032,
+      "importance_lgbm_split_weighted": 740.4241770253383,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "wind_dir_cos",
+      "importance": 0.03466501419331478,
+      "importance_norm": 0.0003466501419331478,
+      "importance_lgbm_gain_weighted": 18420.447249268796,
+      "importance_lgbm_split_weighted": 800.5970378291746,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "wind_dir_sin",
+      "importance": 0.03174080431470831,
+      "importance_norm": 0.0003174080431470831,
+      "importance_lgbm_gain_weighted": 15972.41461128911,
+      "importance_lgbm_split_weighted": 712.6593805797021,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "is_weekend",
+      "importance": 0.01072142993004694,
+      "importance_norm": 0.0001072142993004694,
+      "importance_lgbm_gain_weighted": 5212.526236953115,
+      "importance_lgbm_split_weighted": 36.78546608036755,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "cloud_coverage_missing",
+      "importance": 0.004764773834733956,
+      "importance_norm": 4.764773834733957e-05,
+      "importance_lgbm_gain_weighted": 2721.479312369547,
+      "importance_lgbm_split_weighted": 61.516344704788224,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "wind_direction_missing",
+      "importance": 0.0002311069560865219,
+      "importance_norm": 2.311069560865219e-06,
+      "importance_lgbm_gain_weighted": 132.0171687810231,
+      "importance_lgbm_split_weighted": 7.2708533581954375,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    },
+    {
+      "meter": 3,
+      "feature": "sea_level_pressure_missing",
+      "importance": 0.0001447366391625137,
+      "importance_norm": 1.447366391625137e-06,
+      "importance_lgbm_gain_weighted": 84.12115602941557,
+      "importance_lgbm_split_weighted": 5.293003980061103,
+      "gbdt_weight_sum": 0.9887070081369426,
+      "profile": "full"
+    }
+  ],
+  "artifacts_summary": {
+    "total_bytes": 186237146,
+    "total_mib": 177.6096,
+    "max_reload_parity_abs_diff": 0.0,
+    "items": [
+      {
+        "meter": 0,
+        "kind": "preprocessor",
+        "name": "feature_builder",
+        "path": "artifacts/preprocessors/full/m0/feature_builder.joblib",
+        "size_bytes": 11166,
+        "size_mib": 0.0106,
+        "sha256": "2bb687d4c6c3880d992a5fe4916c1b835ece6d7330c31fbb07ab0543350b6eb1"
+      },
+      {
+        "meter": 0,
+        "kind": "model",
+        "name": "D01",
+        "model_type": "lgbm",
+        "weight": 0.6446048778655694,
+        "final_iterations": 1142,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 178.458,
+        "path": "artifacts/models/full/m0/D01.artifact",
+        "size_bytes": 9517879,
+        "size_mib": 9.077,
+        "sha256": "e7d5e844e1676db8154bd69502780f357991579d64ba0ca1997de7aeb7b73a50"
+      },
+      {
+        "meter": 0,
+        "kind": "model",
+        "name": "D04",
+        "model_type": "lgbm",
+        "weight": 0.3553951221344306,
+        "final_iterations": 388,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 109.1,
+        "path": "artifacts/models/full/m0/D04.artifact",
+        "size_bytes": 9996188,
+        "size_mib": 9.5331,
+        "sha256": "f797310431cfc6f643e4a94d87b3d04858c27d93c03f45cc0ab24119fbbb360e"
+      },
+      {
+        "meter": 1,
+        "kind": "preprocessor",
+        "name": "feature_builder",
+        "path": "artifacts/preprocessors/full/m1/feature_builder.joblib",
+        "size_bytes": 10958,
+        "size_mib": 0.0105,
+        "sha256": "c97200238de88e726dc294ca982b9e5f546908d3dbce0396cd47a17fbafba34d"
+      },
+      {
+        "meter": 1,
+        "kind": "model",
+        "name": "D01",
+        "model_type": "lgbm",
+        "weight": 0.24017311252570445,
+        "final_iterations": 1906,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 121.1,
+        "path": "artifacts/models/full/m1/D01.artifact",
+        "size_bytes": 14133294,
+        "size_mib": 13.4786,
+        "sha256": "a37b6ebf673aec136a63c5ee016f614e345f1ce886f4bebf296d33a3de438741"
+      },
+      {
+        "meter": 1,
+        "kind": "model",
+        "name": "D04",
+        "model_type": "lgbm",
+        "weight": 0.7598268874742955,
+        "final_iterations": 3047,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 306.582,
+        "path": "artifacts/models/full/m1/D04.artifact",
+        "size_bytes": 56305230,
+        "size_mib": 53.6969,
+        "sha256": "bf4aead871363263fe24afd501631e3028160531c87b7e3ab0bf70428ee530a3"
+      },
+      {
+        "meter": 2,
+        "kind": "preprocessor",
+        "name": "feature_builder",
+        "path": "artifacts/preprocessors/full/m2/feature_builder.joblib",
+        "size_bytes": 11150,
+        "size_mib": 0.0106,
+        "sha256": "838f53cd822a07cecdb0f72c948d19bd8a42ed51508e02f93a643f06bcfc42ee"
+      },
+      {
+        "meter": 2,
+        "kind": "model",
+        "name": "D01",
+        "model_type": "lgbm",
+        "weight": 0.3032774043117696,
+        "final_iterations": 1894,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 95.775,
+        "path": "artifacts/models/full/m2/D01.artifact",
+        "size_bytes": 13682455,
+        "size_mib": 13.0486,
+        "sha256": "be2fcccb5835a9fa885c6fe01389fa6988d58b0e320e42dbe72f9eec616c3f92"
+      },
+      {
+        "meter": 2,
+        "kind": "model",
+        "name": "D04",
+        "model_type": "lgbm",
+        "weight": 0.6967225956882305,
+        "final_iterations": 2340,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 261.787,
+        "path": "artifacts/models/full/m2/D04.artifact",
+        "size_bytes": 50815963,
+        "size_mib": 48.4619,
+        "sha256": "6993b4d753a97d77bc1a7c154bfbd188112d38c3d711bd3c81692c19b411836f"
+      },
+      {
+        "meter": 3,
+        "kind": "preprocessor",
+        "name": "feature_builder",
+        "path": "artifacts/preprocessors/full/m3/feature_builder.joblib",
+        "size_bytes": 10478,
+        "size_mib": 0.01,
+        "sha256": "8a0c696f4128726217c75cc3f9a0ab224418f4bf3036708c2f7b8d251a5646b7"
+      },
+      {
+        "meter": 3,
+        "kind": "model",
+        "name": "D01",
+        "model_type": "lgbm",
+        "weight": 0.209344864951545,
+        "final_iterations": 1243,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 44.013,
+        "path": "artifacts/models/full/m3/D01.artifact",
+        "size_bytes": 8769148,
+        "size_mib": 8.3629,
+        "sha256": "536eb51a81b579f3c0426d21f8ca3c003ea7ce50f789d3f5a6854a5136675361"
+      },
+      {
+        "meter": 3,
+        "kind": "model",
+        "name": "D02",
+        "model_type": "catboost",
+        "weight": 0.008976404392444787,
+        "final_iterations": 457,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 43.265,
+        "path": "artifacts/models/full/m3/D02.artifact",
+        "size_bytes": 536935,
+        "size_mib": 0.5121,
+        "sha256": "90b815054a4405aabfdf429bbb65ce4e4a3be906b686031939475f8ba318d324"
+      },
+      {
+        "meter": 3,
+        "kind": "model",
+        "name": "D03",
+        "model_type": "ridge",
+        "weight": 0.01129299186305737,
+        "final_iterations": null,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 19.337,
+        "path": "artifacts/models/full/m3/D03.artifact",
+        "size_bytes": 5054,
+        "size_mib": 0.0048,
+        "sha256": "20ed5e084c793ca7ced896d1b7d3aab09e5ba3dfdc004eb891221a199bb61203"
+      },
+      {
+        "meter": 3,
+        "kind": "model",
+        "name": "D04",
+        "model_type": "lgbm",
+        "weight": 0.5467985607714698,
+        "final_iterations": 576,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 56.476,
+        "path": "artifacts/models/full/m3/D04.artifact",
+        "size_bytes": 15402698,
+        "size_mib": 14.6892,
+        "sha256": "52bd933b7ad8b31306e2e3d565c5dfaf82f752082059481b276644727f9a69f7"
+      },
+      {
+        "meter": 3,
+        "kind": "model",
+        "name": "D05",
+        "model_type": "catboost",
+        "weight": 0.22358717802148298,
+        "final_iterations": 752,
+        "parity_max_abs_diff": 0.0,
+        "fit_time_sec": 139.94,
+        "path": "artifacts/models/full/m3/D05.artifact",
+        "size_bytes": 7028550,
+        "size_mib": 6.7029,
+        "sha256": "9e434a4bfeaa54515aa468ca453de50f61478c8ccc27fdad2f2fc30faa3ec3d8"
+      }
+    ]
+  },
+  "updated_at_utc": "2026-12-09T04:26:54Z"
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "model_type": "lgbm",
+  "meter": 1,
+  "profile": "standard",
+  "study_name": "ashrae_standard_lgbm_m1",
+  "storage_db": "<REPO_ROOT>/data/cache/standard/optuna/lgbm_m1.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 3,
+    "complete": 3,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 1,
+  "best_value": 1.0063265870540195,
+  "best_params": {
+    "learning_rate": 0.033583882556673675,
+    "num_leaves": 175,
+    "max_depth": 16,
+    "min_child_samples": 130,
+    "subsample": 0.85,
+    "colsample_bytree": 0.55,
+    "reg_alpha": 3.6687414814014145,
+    "reg_lambda": 0.7235145726456671
+  },
+  "best_fold_iterations": [
+    997,
+    985,
+    1000,
+    999
+  ],
+  "runtime_sec": 636.351,
+  "peak_ram_gib": 2.917,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 1.0194926722128732,
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "max_depth": -1,
+        "min_child_samples": 50,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 1.0
+      },
+      "duration_sec": 154.316,
+      "user_attrs": {
+        "fold_best_iterations": [
+          688,
+          1000,
+          999,
+          1000
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.0063265870540195,
+      "params": {
+        "learning_rate": 0.033583882556673675,
+        "num_leaves": 175,
+        "max_depth": 16,
+        "min_child_samples": 130,
+        "subsample": 0.85,
+        "colsample_bytree": 0.55,
+        "reg_alpha": 3.6687414814014145,
+        "reg_lambda": 0.7235145726456671
+      },
+      "duration_sec": 269.967,
+      "user_attrs": {
+        "fold_best_iterations": [
+          997,
+          985,
+          1000,
+          999
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 1.0109371411268835,
+      "params": {
+        "learning_rate": 0.06588222365864876,
+        "num_leaves": 111,
+        "max_depth": 10,
+        "min_child_samples": 80,
+        "subsample": 0.7,
+        "colsample_bytree": 0.9000000000000001,
+        "reg_alpha": 4.244695738724308,
+        "reg_lambda": 13.001596805810015
+      },
+      "duration_sec": 210.306,
+      "user_attrs": {
+        "fold_best_iterations": [
+          681,
+          1000,
+          998,
+          774
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T21:08:22Z"
+}

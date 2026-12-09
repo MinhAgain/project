@@ -1,0 +1,1113 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W0-DATA",
+  "role": "data-eng",
+  "gate": "G0",
+  "workspace": "<REPO_ROOT>",
+  "generated_at_utc": "2026-12-08T16:48:25Z",
+  "read_only_compliance": true,
+  "hardware_os": {
+    "uname_a": "Darwin <LOCAL_HOST> 25.0.0 Darwin Kernel Version 25.0.0: Wed Sep 17 21:41:45 PDT 2025; root:xnu-12377.1.9~141/RELEASE_ARM64_T6000 arm64",
+    "arch": "arm64",
+    "os_product_name": "macOS",
+    "os_product_version": "26.0.1",
+    "os_build_version": "25A362",
+    "cpu": {
+      "brand_string": "Apple M1 Pro",
+      "physical_cores": 10,
+      "logical_cores": 10,
+      "performance_cores": 8,
+      "efficiency_cores": 2,
+      "smt": false
+    },
+    "gpu": {
+      "chipset_model": "Apple M1 Pro",
+      "cores": 16,
+      "metal_support": "Metal 4",
+      "unified_memory": true
+    },
+    "memory": {
+      "total_bytes": 17179869184,
+      "total_gib": 16.0,
+      "page_size_bytes": 16384,
+      "total_pages": 1048576,
+      "memory_pressure_free_pct": 58,
+      "vm_stat_pages": {
+        "free": 7499,
+        "active": 289306,
+        "inactive": 284099,
+        "speculative": 4451,
+        "throttled": 0,
+        "wired_down": 154745,
+        "purgeable": 6731,
+        "file_backed": 162563,
+        "anonymous": 415293,
+        "stored_in_compressor": 1018520,
+        "occupied_by_compressor": 255954
+      },
+      "vm_stat_gib": {
+        "free": 0.1144,
+        "active": 4.4145,
+        "inactive": 4.335,
+        "speculative": 0.0679,
+        "throttled": 0.0,
+        "wired_down": 2.3612,
+        "purgeable": 0.1027,
+        "file_backed": 2.4805,
+        "anonymous": 6.3369,
+        "stored_in_compressor": 15.5414,
+        "occupied_by_compressor": 3.9055
+      },
+      "vm_stat_counters": {
+        "pageins": 165744085,
+        "pageouts": 3550984,
+        "swapins": 13551050,
+        "swapouts": 18434123,
+        "compressions": 1757453392,
+        "decompressions": 1534369348
+      },
+      "swap_usage_mib": {
+        "total": 4096.0,
+        "used": 3144.38,
+        "free": 951.62,
+        "encrypted": true
+      }
+    },
+    "disk": {
+      "filesystem": "/dev/disk3s5",
+      "mount_point": "/System/Volumes/Data",
+      "size_1k_blocks": 971350180,
+      "used_1k_blocks": 519021172,
+      "avail_1k_blocks": 412975696,
+      "size_gib_df_h": "926Gi",
+      "used_gib_df_h": "495Gi",
+      "avail_gib_df_h": "394Gi",
+      "avail_gib_exact": 393.84,
+      "capacity_pct": 56
+    }
+  },
+  "toolchain": {
+    "git": {
+      "version": "git version 2.50.1 (Apple Git-155)",
+      "workspace_is_git_repo": false
+    },
+    "xcode_clt": {
+      "path": "/Library/Developer/CommandLineTools",
+      "clang_version": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+      "target": "arm64-apple-darwin25.0.0"
+    },
+    "homebrew": {
+      "arm64_brew_path": "/opt/homebrew/bin/brew",
+      "arm64_brew_version": "Homebrew 7.0.19",
+      "legacy_usr_local_brew_path": "/usr/local/bin/brew",
+      "legacy_usr_local_brew_status": "broken_on_macos_26_0_1 (MacOSVersion::Error)",
+      "note_duplicate_path_entries": "/opt/homebrew/bin appears multiple times in PATH"
+    },
+    "libomp": {
+      "homebrew_installed": false,
+      "homebrew_expected_prefix": "/opt/homebrew/opt/libomp",
+      "homebrew_prefix_exists": false,
+      "homebrew_cache_present": false,
+      "conda_libomp_found": true,
+      "conda_libomp_paths": [
+        "/opt/anaconda3/lib/libomp.dylib",
+        "/opt/anaconda3/pkgs/llvm-openmp-14.0.6-hc6e5704_0/lib/libomp.dylib"
+      ],
+      "conda_libomp_arch": "arm64 (Mach-O 64-bit dynamically linked shared library arm64)",
+      "lightgbm_readiness": "ACTION_REQUIRED: Install via `/opt/homebrew/bin/brew install libomp` for pip/uv LightGBM wheels on macOS ARM64 (or use conda llvm-openmp)."
+    },
+    "package_managers": {
+      "uv": {
+        "path": "/opt/homebrew/bin/uv",
+        "version": "0.13.10"
+      },
+      "conda": {
+        "path": "/opt/miniconda3/bin/conda",
+        "version": "26.7.1",
+        "active_env": "/opt/miniconda3",
+        "discovered_envs": [
+          "/opt/miniconda3",
+          "/opt/anaconda3",
+          "/opt/anaconda3/envs/course"
+        ]
+      },
+      "mamba": null,
+      "micromamba": null,
+      "poetry": null,
+      "pipenv": null
+    },
+    "workspace_venvs": [],
+    "python_binaries": [
+      {
+        "path": "/opt/miniconda3/bin/python3",
+        "version": "3.14.7",
+        "eligible_3_10_plus": true,
+        "is_default_in_path": true,
+        "arch": "arm64",
+        "distribution": "Miniconda base (Anaconda, Inc.)",
+        "total_installed_dists": 84,
+        "installed_ml_packages": {
+          "tqdm": "4.70.0"
+        },
+        "recommendation": "NOT recommended for GBDT project venv due to Python 3.14 wheel risk."
+      },
+      {
+        "path": "<HOME>/.local/share/uv/python/cpython-3.13-macos-aarch64-none/bin/python3",
+        "version": "3.13.18",
+        "eligible_3_10_plus": true,
+        "is_default_in_path": false,
+        "arch": "arm64",
+        "distribution": "uv-managed CPython",
+        "total_installed_dists": 1,
+        "installed_ml_packages": {},
+        "recommendation": "Usable fallback if 3.13 wheels confirmed for all GBDT/DL deps."
+      },
+      {
+        "path": "/opt/anaconda3/bin/python3",
+        "version": "3.12.4",
+        "eligible_3_10_plus": true,
+        "is_default_in_path": false,
+        "arch": "arm64",
+        "distribution": "Anaconda base (Anaconda, Inc.)",
+        "total_installed_dists": 387,
+        "installed_ml_packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.2",
+          "pyarrow": "14.0.2",
+          "scipy": "1.13.1",
+          "scikit-learn": "1.4.2",
+          "matplotlib": "3.8.4",
+          "seaborn": "0.13.2",
+          "plotly": "5.22.0",
+          "joblib": "1.4.2",
+          "tqdm": "4.66.4",
+          "pytest": "8.4.2",
+          "psutil": "5.9.0",
+          "statsmodels": "0.14.2",
+          "numba": "0.59.1"
+        },
+        "recommendation": "RECOMMENDED base Python version (3.12) for creating isolated project venv (.venv) or dedicated conda env."
+      },
+      {
+        "path": "/usr/bin/python3",
+        "version": "3.9.6",
+        "eligible_3_10_plus": false,
+        "is_default_in_path": false,
+        "arch": "arm64",
+        "distribution": "Apple CommandLineTools",
+        "total_installed_dists": null,
+        "installed_ml_packages": {},
+        "recommendation": "Ineligible (<3.10)."
+      },
+      {
+        "path": "/opt/anaconda3/envs/course/bin/python3",
+        "version": "3.8.20",
+        "eligible_3_10_plus": false,
+        "is_default_in_path": false,
+        "arch": "arm64",
+        "distribution": "Anaconda env 'course'",
+        "total_installed_dists": 128,
+        "installed_ml_packages": {
+          "numpy": "1.24.4",
+          "pandas": "2.0.3",
+          "scipy": "1.10.1",
+          "scikit-learn": "1.3.2",
+          "matplotlib": "3.7.5",
+          "seaborn": "0.13.2",
+          "joblib": "1.4.2",
+          "tqdm": "4.70.1",
+          "psutil": "7.2.2"
+        },
+        "recommendation": "Ineligible (<3.10)."
+      }
+    ],
+    "missing_ml_packages_across_all_envs": [
+      "lightgbm",
+      "xgboost",
+      "catboost",
+      "torch",
+      "optuna",
+      "polars",
+      "duckdb",
+      "holidays",
+      "shap"
+    ]
+  },
+  "dataset": {
+    "directory": "ashrae-energy-prediction (2)",
+    "file_count": 6,
+    "extra_files_present": [],
+    "total_bytes": 2610923746,
+    "total_gib": 2.4316,
+    "files": {
+      "building_metadata.csv": {
+        "filename": "building_metadata.csv",
+        "relative_path": "ashrae-energy-prediction (2)/building_metadata.csv",
+        "size_bytes": 45527,
+        "size_mib": 0.043,
+        "mtime_epoch": 1570702804,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "site_id",
+          "building_id",
+          "primary_use",
+          "square_feet",
+          "year_built",
+          "floor_count"
+        ],
+        "data_rows": 1449,
+        "missing_counts": {
+          "site_id": 0,
+          "building_id": 0,
+          "primary_use": 0,
+          "square_feet": 0,
+          "year_built": 774,
+          "floor_count": 1094
+        },
+        "missing_pct": {
+          "site_id": 0.0,
+          "building_id": 0.0,
+          "primary_use": 0.0,
+          "square_feet": 0.0,
+          "year_built": 53.4161,
+          "floor_count": 75.5003
+        },
+        "building_id": {
+          "unique_count": 1449,
+          "is_unique": true,
+          "duplicate_count": 0,
+          "min": 0,
+          "max": 1448,
+          "is_contiguous_0_to_n_minus_1": true
+        },
+        "site_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "site_id_counts": {
+          "0": 105,
+          "1": 51,
+          "2": 135,
+          "3": 274,
+          "4": 91,
+          "5": 89,
+          "6": 44,
+          "7": 15,
+          "8": 70,
+          "9": 124,
+          "10": 30,
+          "11": 5,
+          "12": 36,
+          "13": 154,
+          "14": 102,
+          "15": 124
+        },
+        "primary_use_unique_count": 16,
+        "primary_use_counts": {
+          "Education": 549,
+          "Office": 279,
+          "Entertainment/public assembly": 184,
+          "Public services": 156,
+          "Lodging/residential": 147,
+          "Other": 25,
+          "Healthcare": 23,
+          "Parking": 22,
+          "Warehouse/storage": 13,
+          "Manufacturing/industrial": 12,
+          "Retail": 11,
+          "Services": 10,
+          "Technology/science": 6,
+          "Food sales and service": 5,
+          "Utility": 4,
+          "Religious worship": 3
+        },
+        "numeric_summary": {
+          "square_feet": {
+            "min": 283.0,
+            "max": 875000.0,
+            "median": 57673.0,
+            "zero_count": 0,
+            "negative_count": 0
+          },
+          "year_built": {
+            "min": 1900.0,
+            "max": 2017.0,
+            "median": 1970.0,
+            "zero_count": 0,
+            "negative_count": 0
+          },
+          "floor_count": {
+            "min": 1.0,
+            "max": 26.0,
+            "median": 3.0,
+            "zero_count": 0,
+            "negative_count": 0
+          }
+        }
+      },
+      "weather_train.csv": {
+        "filename": "weather_train.csv",
+        "relative_path": "ashrae-energy-prediction (2)/weather_train.csv",
+        "size_bytes": 7450075,
+        "size_mib": 7.105,
+        "mtime_epoch": 1570703022,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "site_id",
+          "timestamp",
+          "air_temperature",
+          "cloud_coverage",
+          "dew_temperature",
+          "precip_depth_1_hr",
+          "sea_level_pressure",
+          "wind_direction",
+          "wind_speed"
+        ],
+        "data_rows": 139773,
+        "expected_full_grid_rows": 140544,
+        "missing_grid_rows_total": 771,
+        "missing_counts": {
+          "site_id": 0,
+          "timestamp": 0,
+          "air_temperature": 55,
+          "cloud_coverage": 69173,
+          "dew_temperature": 113,
+          "precip_depth_1_hr": 50289,
+          "sea_level_pressure": 10618,
+          "wind_direction": 6268,
+          "wind_speed": 304
+        },
+        "missing_pct": {
+          "site_id": 0.0,
+          "timestamp": 0.0,
+          "air_temperature": 0.0393,
+          "cloud_coverage": 49.4895,
+          "dew_temperature": 0.0808,
+          "precip_depth_1_hr": 35.9791,
+          "sea_level_pressure": 7.5966,
+          "wind_direction": 4.4844,
+          "wind_speed": 0.2175
+        },
+        "timestamp_min": "2016-01-01 00:00:00",
+        "timestamp_max": "2016-12-31 23:00:00",
+        "unique_timestamps": 8784,
+        "non_hourly_or_bad_timestamp_format_count": 0,
+        "duplicate_site_timestamp_extra_rows": 0,
+        "duplicate_site_timestamp_involved_rows": 0,
+        "site_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "site_id_counts": {
+          "0": 8784,
+          "1": 8763,
+          "2": 8783,
+          "3": 8780,
+          "4": 8783,
+          "5": 8755,
+          "6": 8782,
+          "7": 8614,
+          "8": 8784,
+          "9": 8780,
+          "10": 8782,
+          "11": 8614,
+          "12": 8755,
+          "13": 8783,
+          "14": 8777,
+          "15": 8454
+        },
+        "missing_hours_vs_full_grid_by_site": {
+          "0": 0,
+          "1": 21,
+          "2": 1,
+          "3": 4,
+          "4": 1,
+          "5": 29,
+          "6": 2,
+          "7": 170,
+          "8": 0,
+          "9": 4,
+          "10": 2,
+          "11": 170,
+          "12": 29,
+          "13": 1,
+          "14": 7,
+          "15": 330
+        },
+        "all_missing_columns_by_site": {
+          "1": [
+            "precip_depth_1_hr"
+          ],
+          "5": [
+            "precip_depth_1_hr",
+            "sea_level_pressure"
+          ],
+          "7": [
+            "cloud_coverage"
+          ],
+          "11": [
+            "cloud_coverage"
+          ],
+          "12": [
+            "precip_depth_1_hr"
+          ]
+        },
+        "numeric_summary": {
+          "air_temperature": {
+            "min": -28.9,
+            "max": 47.2,
+            "mean": 14.4181,
+            "median": 15.0
+          },
+          "cloud_coverage": {
+            "min": 0.0,
+            "max": 9.0,
+            "mean": 2.1493,
+            "median": 2.0
+          },
+          "dew_temperature": {
+            "min": -35.0,
+            "max": 26.1,
+            "mean": 7.3502,
+            "median": 8.3
+          },
+          "precip_depth_1_hr": {
+            "min": -1.0,
+            "max": 343.0,
+            "mean": 0.983,
+            "median": 0.0,
+            "eq_neg1_trace_count": 5780,
+            "lt_neg1_count": 0
+          },
+          "sea_level_pressure": {
+            "min": 968.2,
+            "max": 1045.5,
+            "mean": 1016.158,
+            "median": 1016.4
+          },
+          "wind_direction": {
+            "min": 0.0,
+            "max": 360.0,
+            "mean": 180.5266,
+            "median": 190.0,
+            "eq_360_count": 3301,
+            "eq_0_count": 13154,
+            "outside_0_360_count": 0
+          },
+          "wind_speed": {
+            "min": 0.0,
+            "max": 19.0,
+            "mean": 3.5605,
+            "median": 3.1,
+            "negative_count": 0
+          }
+        }
+      },
+      "weather_test.csv": {
+        "filename": "weather_test.csv",
+        "relative_path": "ashrae-energy-prediction (2)/weather_test.csv",
+        "size_bytes": 14787908,
+        "size_mib": 14.103,
+        "mtime_epoch": 1570703020,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "site_id",
+          "timestamp",
+          "air_temperature",
+          "cloud_coverage",
+          "dew_temperature",
+          "precip_depth_1_hr",
+          "sea_level_pressure",
+          "wind_direction",
+          "wind_speed"
+        ],
+        "data_rows": 277243,
+        "expected_full_grid_rows": 280320,
+        "missing_grid_rows_total": 3077,
+        "missing_counts": {
+          "site_id": 0,
+          "timestamp": 0,
+          "air_temperature": 104,
+          "cloud_coverage": 140448,
+          "dew_temperature": 327,
+          "precip_depth_1_hr": 95588,
+          "sea_level_pressure": 21265,
+          "wind_direction": 12370,
+          "wind_speed": 460
+        },
+        "missing_pct": {
+          "site_id": 0.0,
+          "timestamp": 0.0,
+          "air_temperature": 0.0375,
+          "cloud_coverage": 50.6588,
+          "dew_temperature": 0.1179,
+          "precip_depth_1_hr": 34.4781,
+          "sea_level_pressure": 7.6702,
+          "wind_direction": 4.4618,
+          "wind_speed": 0.1659
+        },
+        "timestamp_min": "2017-01-01 00:00:00",
+        "timestamp_max": "2018-12-31 23:00:00",
+        "unique_timestamps": 17520,
+        "non_hourly_or_bad_timestamp_format_count": 0,
+        "duplicate_site_timestamp_extra_rows": 0,
+        "duplicate_site_timestamp_involved_rows": 0,
+        "site_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "site_id_counts": {
+          "0": 17520,
+          "1": 17287,
+          "2": 17520,
+          "3": 17517,
+          "4": 17516,
+          "5": 17241,
+          "6": 17504,
+          "7": 16573,
+          "8": 17520,
+          "9": 17481,
+          "10": 17476,
+          "11": 16573,
+          "12": 17279,
+          "13": 17519,
+          "14": 17516,
+          "15": 17201
+        },
+        "missing_hours_vs_full_grid_by_site": {
+          "0": 0,
+          "1": 233,
+          "2": 0,
+          "3": 3,
+          "4": 4,
+          "5": 279,
+          "6": 16,
+          "7": 947,
+          "8": 0,
+          "9": 39,
+          "10": 44,
+          "11": 947,
+          "12": 241,
+          "13": 1,
+          "14": 4,
+          "15": 319
+        },
+        "all_missing_columns_by_site": {
+          "1": [
+            "precip_depth_1_hr"
+          ],
+          "5": [
+            "precip_depth_1_hr",
+            "sea_level_pressure"
+          ],
+          "7": [
+            "cloud_coverage"
+          ],
+          "11": [
+            "cloud_coverage"
+          ],
+          "12": [
+            "precip_depth_1_hr"
+          ]
+        },
+        "numeric_summary": {
+          "air_temperature": {
+            "min": -28.1,
+            "max": 48.3,
+            "mean": 14.2769,
+            "median": 15.0
+          },
+          "cloud_coverage": {
+            "min": 0.0,
+            "max": 9.0,
+            "mean": 2.1873,
+            "median": 2.0
+          },
+          "dew_temperature": {
+            "min": -31.6,
+            "max": 26.7,
+            "mean": 7.4877,
+            "median": 8.4
+          },
+          "precip_depth_1_hr": {
+            "min": -1.0,
+            "max": 597.0,
+            "mean": 1.0954,
+            "median": 0.0,
+            "eq_neg1_trace_count": 12271,
+            "lt_neg1_count": 0
+          },
+          "sea_level_pressure": {
+            "min": 972.0,
+            "max": 1050.1,
+            "mean": 1016.1958,
+            "median": 1016.3
+          },
+          "wind_direction": {
+            "min": 0.0,
+            "max": 360.0,
+            "mean": 180.426,
+            "median": 190.0,
+            "eq_360_count": 6153,
+            "eq_0_count": 26052,
+            "outside_0_360_count": 0
+          },
+          "wind_speed": {
+            "min": 0.0,
+            "max": 24.2,
+            "mean": 3.5489,
+            "median": 3.1,
+            "negative_count": 0
+          }
+        }
+      },
+      "train.csv": {
+        "filename": "train.csv",
+        "relative_path": "ashrae-energy-prediction (2)/train.csv",
+        "size_bytes": 678616640,
+        "size_mib": 647.179,
+        "mtime_epoch": 1570702962,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "building_id",
+          "meter",
+          "timestamp",
+          "meter_reading"
+        ],
+        "data_rows": 20216100,
+        "missing_counts": {
+          "building_id": 0,
+          "meter": 0,
+          "timestamp": 0,
+          "meter_reading": 0
+        },
+        "missing_pct": {
+          "building_id": 0.0,
+          "meter": 0.0,
+          "timestamp": 0.0,
+          "meter_reading": 0.0
+        },
+        "timestamp_min": "2016-01-01 00:00:00",
+        "timestamp_max": "2016-12-31 23:00:00",
+        "non_hourly_or_bad_timestamp_format_count": 0,
+        "timestamp_globally_non_decreasing": true,
+        "duplicate_building_meter_timestamp_exact_checked": true,
+        "duplicate_building_meter_timestamp_count": 0,
+        "unique_building_id_count": 1449,
+        "building_id_min": 0,
+        "building_id_max": 1448,
+        "unknown_building_id_rows": 0,
+        "unique_building_meter_pairs": 2380,
+        "meter_counts": {
+          "0": 12060910,
+          "1": 4182440,
+          "2": 2708713,
+          "3": 1264037
+        },
+        "site_ids_via_metadata": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "site_id_counts_via_metadata": {
+          "0": 1076662,
+          "1": 553357,
+          "2": 2530312,
+          "3": 2370097,
+          "4": 746746,
+          "5": 781776,
+          "6": 668133,
+          "7": 366681,
+          "8": 567915,
+          "9": 2679323,
+          "10": 411407,
+          "11": 119459,
+          "12": 315909,
+          "13": 2711763,
+          "14": 2501506,
+          "15": 1815054
+        },
+        "meter_reading_stats": {
+          "nan_count": 0,
+          "pos_inf_count": 0,
+          "neg_inf_count": 0,
+          "negative_count": 0,
+          "zero_count": 1873976,
+          "zero_pct": 9.2697,
+          "positive_count": 18342124,
+          "min": 0.0,
+          "max": 21904700.0,
+          "by_meter": {
+            "0": {
+              "count": 12060910,
+              "zero": 530169,
+              "neg": 0,
+              "nan": 0,
+              "min": 0.0,
+              "max": 79769.0,
+              "zero_pct": 4.3958
+            },
+            "1": {
+              "count": 4182440,
+              "zero": 656504,
+              "neg": 0,
+              "nan": 0,
+              "min": 0.0,
+              "max": 880374.0,
+              "zero_pct": 15.6967
+            },
+            "2": {
+              "count": 2708713,
+              "zero": 346960,
+              "neg": 0,
+              "nan": 0,
+              "min": 0.0,
+              "max": 21904700.0,
+              "zero_pct": 12.809
+            },
+            "3": {
+              "count": 1264037,
+              "zero": 340343,
+              "neg": 0,
+              "nan": 0,
+              "min": 0.0,
+              "max": 160187.0,
+              "zero_pct": 26.9251
+            }
+          },
+          "spot_checks": {
+            "site0_meter0_before_2016_05_21_rows": 348560,
+            "site0_meter0_before_2016_05_21_zeros": 344577,
+            "building_1099_meter2_max": 21904700.0
+          }
+        },
+        "expected_full_grid_rows_for_2380_pairs": 20905920,
+        "absent_grid_rows_vs_2380x8784": 689820,
+        "absent_grid_pct": 3.2996
+      },
+      "test.csv": {
+        "filename": "test.csv",
+        "relative_path": "ashrae-energy-prediction (2)/test.csv",
+        "size_bytes": 1462461085,
+        "size_mib": 1394.712,
+        "mtime_epoch": 1570702846,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "row_id",
+          "building_id",
+          "meter",
+          "timestamp"
+        ],
+        "data_rows": 41697600,
+        "missing_counts": {
+          "row_id": 0,
+          "building_id": 0,
+          "meter": 0,
+          "timestamp": 0
+        },
+        "missing_pct": {
+          "row_id": 0.0,
+          "building_id": 0.0,
+          "meter": 0.0,
+          "timestamp": 0.0
+        },
+        "row_id": {
+          "min": 0,
+          "max": 41697599,
+          "strictly_equals_0_to_n_minus_1": true,
+          "is_unique_and_monotonic": true,
+          "mismatch_vs_0_to_n_minus_1_count": 0
+        },
+        "timestamp_min": "2017-01-01 00:00:00",
+        "timestamp_max": "2018-12-31 23:00:00",
+        "non_hourly_or_bad_timestamp_format_count": 0,
+        "sorted_by_building_meter_non_decreasing": false,
+        "timestamp_strictly_increasing_within_pair": false,
+        "timestamp_globally_non_decreasing": false,
+        "duplicate_building_meter_timestamp_exact_checked": false,
+        "duplicate_building_meter_timestamp_count": null,
+        "unique_building_id_count": 1449,
+        "building_id_min": 0,
+        "building_id_max": 1448,
+        "unknown_building_id_rows": 0,
+        "unique_building_meter_pairs": 2380,
+        "rows_per_pair_unique_values": [
+          17520
+        ],
+        "meter_counts": {
+          "0": 24755760,
+          "1": 8724960,
+          "2": 5676480,
+          "3": 2540400
+        },
+        "site_ids_via_metadata": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "site_id_counts_via_metadata": {
+          "0": 2260080,
+          "1": 1103760,
+          "2": 5063280,
+          "3": 4800480,
+          "4": 1594320,
+          "5": 1559280,
+          "6": 1401600,
+          "7": 735840,
+          "8": 1226400,
+          "9": 5361120,
+          "10": 876000,
+          "11": 245280,
+          "12": 630720,
+          "13": 5413680,
+          "14": 5045760,
+          "15": 4380000
+        },
+        "ordering_probe": {
+          "first_pair_inversion": {
+            "row_index": 129,
+            "prev": {
+              "row_id": 128,
+              "building_id": 104,
+              "meter": 0,
+              "timestamp": "2017-01-01 00:00:00"
+            },
+            "curr": {
+              "row_id": 129,
+              "building_id": 0,
+              "meter": 0,
+              "timestamp": "2017-01-01 01:00:00"
+            }
+          },
+          "first_timestamp_inversion": {
+            "row_index": 2260080,
+            "prev": {
+              "row_id": 2260079,
+              "building_id": 102,
+              "meter": 0,
+              "timestamp": "2018-12-31 23:00:00"
+            },
+            "curr": {
+              "row_id": 2260080,
+              "building_id": 105,
+              "meter": 0,
+              "timestamp": "2017-01-01 00:00:00"
+            }
+          },
+          "note": "test.csv is ordered in site/building blocks sorted by (timestamp, building_id, meter) inside blocks rather than globally monotonic by timestamp or (building_id, meter); preserve row_id during chunked inference."
+        },
+        "unique_buildings_per_meter": {
+          "0": 1413,
+          "1": 498,
+          "2": 324,
+          "3": 145
+        }
+      },
+      "sample_submission.csv": {
+        "filename": "sample_submission.csv",
+        "relative_path": "ashrae-energy-prediction (2)/sample_submission.csv",
+        "size_bytes": 447562511,
+        "size_mib": 426.829,
+        "mtime_epoch": 1570702812,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "line_ending": "LF",
+        "trailing_newline": true,
+        "columns": [
+          "row_id",
+          "meter_reading"
+        ],
+        "data_rows": 41697600,
+        "missing_counts": {
+          "row_id": 0,
+          "meter_reading": 0
+        },
+        "missing_pct": {
+          "row_id": 0.0,
+          "meter_reading": 0.0
+        },
+        "row_id": {
+          "min": 0,
+          "max": 41697599,
+          "strictly_equals_0_to_n_minus_1": true,
+          "is_unique_and_monotonic": true,
+          "mismatch_vs_0_to_n_minus_1_count": 0
+        },
+        "meter_reading_stats": {
+          "nan_count": 0,
+          "inf_count": 0,
+          "negative_count": 0,
+          "zero_count": 41697600,
+          "nonzero_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unique_values_sample": [
+            0.0
+          ]
+        }
+      }
+    },
+    "cross_file_checks": {
+      "test_vs_sample_submission_row_count_match": true,
+      "test_rows": 41697600,
+      "sample_submission_rows": 41697600,
+      "lockstep_row_id_mismatch_count": 0,
+      "metadata_buildings_not_in_train": [],
+      "metadata_buildings_not_in_test": [],
+      "train_buildings_not_in_metadata": [],
+      "test_buildings_not_in_metadata": [],
+      "train_pairs_not_in_test_count": 0,
+      "test_pairs_not_in_train_count": 0,
+      "train_pairs_equal_test_pairs": true,
+      "expected_test_rows_if_full_17520h_per_pair": 41697600,
+      "total_dataset_bytes": 2610923746,
+      "total_dataset_gib": 2.4316
+    },
+    "audit_runtime": {
+      "elapsed_seconds": 62.51,
+      "chunk_size_rows": 1000000,
+      "peak_rss_bytes": 973242368,
+      "peak_rss_mib": 928.16
+    }
+  },
+  "group_note_docx": {
+    "status": "REDACTED_PUBLIC_COPY",
+    "reason": "Private informal team chat note excluded per DEC-P09-02; original preserved in private local workspace.",
+    "size_bytes": 9783,
+    "sha256": "3ef7488d0abfd2952d5e2a092ee271f553e1f9f949e2ae794ab1398907809759",
+    "paragraph_count": 17,
+    "tables_count": 0,
+    "hyperlinks": [],
+    "technical_summary_only": [
+      "Combine Task A (src/data.py) + Task B (src/cleaning.py) + BasicFeatures + BasicModel as Task C C00 baseline.",
+      "Evaluate each Task C feature group step-by-step via 4-fold run_cv ablation on an untouched validation set and record ACCEPT/REJECT in results/ablation_C.csv.",
+      "Compute any building/hour/day-of-week target consumption statistics strictly out-of-fold inside training folds.",
+      "Keep src/config.py and src/common.py immutable across task handoffs."
+    ]
+  },
+  "recommended_resource_policy": {
+    "python_env": {
+      "target_python": "3.12",
+      "create_with": "Isolated project `.venv` using Python 3.12 (via `uv venv` or conda env `ashrae-py312`), preserving `/opt/anaconda3` untouched.",
+      "libomp_install_cmd": "/opt/homebrew/bin/brew install libomp",
+      "pandas_major_pin": "2.2.x (avoids pandas 3.x copy-on-write / `freq='H'` breakage in historical Task A/B code)."
+    },
+    "cpu_threads": {
+      "heavy_single_job_default": 6,
+      "heavy_single_job_exclusive_max": 8,
+      "rationale": "Apple M1 Pro has 8 P-cores + 2 E-cores. Capping to 6 threads (max 8 exclusive) avoids E-core OpenMP stragglers and leaves headroom for macOS/swarm.",
+      "light_concurrent_worker_threads": 2,
+      "max_concurrent_heavy_jobs": 1,
+      "env_vars_heavy": {
+        "OMP_NUM_THREADS": "6",
+        "OPENBLAS_NUM_THREADS": "6",
+        "MKL_NUM_THREADS": "6",
+        "VECLIB_MAXIMUM_THREADS": "6",
+        "NUMEXPR_NUM_THREADS": "6"
+      },
+      "env_vars_light": {
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2"
+      }
+    },
+    "ram_policy": {
+      "total_ram_gib": 16.0,
+      "observed_swap_used_gib": 3.07,
+      "soft_peak_rss_limit_gib": 6.5,
+      "hard_abort_rss_gib": 9.5,
+      "test_inference_chunk_rows": 1000000,
+      "rules": [
+        "Never load full 41,697,600-row `test.csv` feature matrix into RAM at once; infer in 1M-2M row chunks (or per-meter partitions) preserving exact `row_id`.",
+        "Downcast immediately: `building_id` int16/uint16, `site_id` int8/uint8, `meter` int8/uint8, `row_id` int32/uint32, `primary_use` category, continuous features float32.",
+        "Compute weather rolling/lag features on the tiny hourly weather grid (<=280,320 rows) before merging onto train/test.",
+        "Cache processed intermediates as compressed Parquet (394 GiB disk available).",
+        "Explicitly `del` fold arrays/datasets and run `gc.collect()` between folds/models; pass `free_raw_data=True` in LightGBM.",
+        "Avoid `fork`-based multiprocessing (`joblib` / `ProcessPoolExecutor`) over large DataFrames."
+      ]
+    },
+    "disk_policy": {
+      "available_gib": 393.84,
+      "recommended_cache_budget_gib": 25.0,
+      "note": "Plenty of free disk (394 GiB); prefer Parquet intermediates over recomputing full CSV parses."
+    }
+  },
+  "public_copy_notice": "Sanitized public copy (DEC-P09-01, DEC-P09-02): local absolute paths replaced with placeholders and informal private team chat `.docx` text redacted. Original immutable audit JSON is preserved offline in the private local workspace."
+}

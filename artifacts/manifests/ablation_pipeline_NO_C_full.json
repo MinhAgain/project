@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "ablation_pipeline_NO_C",
+  "phase": "phase_05_pipeline_ablation",
+  "description": "Leave-one-out NO_C: A09 + B05 + BasicFeatures (7 cols) + selected pruned D06",
+  "reference_id": "ablation_pipeline_FINAL",
+  "dataset_fingerprint": {
+    "combined_sha256": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+    "source": "wave0_audit_cache_size_matched",
+    "data_dir": "<REPO_ROOT>/data/raw",
+    "files": {
+      "building_metadata.csv": {
+        "size_bytes": 45527,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "sample_submission.csv": {
+        "size_bytes": 447562511,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "test.csv": {
+        "size_bytes": 1462461085,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "train.csv": {
+        "size_bytes": 678616640,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_test.csv": {
+        "size_bytes": 14787908,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_train.csv": {
+        "size_bytes": 7450075,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "verified_via": "wave0_audit_cache_size_matched"
+      }
+    }
+  },
+  "code_version": {
+    "combined_sha256": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "models.py": "150c03d48fbf237eada31b524c188dd692de50588c49aeba31c1f45d4b320dea",
+      "pipeline.py": "291c2ca48c6daf88b756d5c7ea712edd2b603b64924beea264eabad86ae1c879",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621"
+    }
+  },
+  "config_hash": "a81881057511378382061ec9fa3c688550cf129a77e7dbf620d69f4c3c4e9cdf",
+  "feature_schema": {
+    "n_features": 7
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total": 20216100,
+    "masked_kept": 19867540,
+    "masked_excluded": 348560,
+    "by_meter": {
+      "0": {
+        "total": 12060910,
+        "masked_kept": 11712350,
+        "masked_excluded": 348560
+      },
+      "1": {
+        "total": 4182440,
+        "masked_kept": 4182440,
+        "masked_excluded": 0
+      },
+      "2": {
+        "total": 2708713,
+        "masked_kept": 2708713,
+        "masked_excluded": 0
+      },
+      "3": {
+        "total": 1264037,
+        "masked_kept": 1264037,
+        "masked_excluded": 0
+      }
+    },
+    "by_fold": {
+      "0": {
+        "total": 5146745,
+        "masked_kept": 5020870,
+        "masked_excluded": 125875
+      },
+      "1": {
+        "total": 4931501,
+        "masked_kept": 4859934,
+        "masked_excluded": 71567
+      },
+      "2": {
+        "total": 5003514,
+        "masked_kept": 4926769,
+        "masked_excluded": 76745
+      },
+      "3": {
+        "total": 5134340,
+        "masked_kept": 5059967,
+        "masked_excluded": 74373
+      }
+    }
+  },
+  "profile": "full",
+  "status": "PASS",
+  "rmsle_masked": 0.9542489709917908,
+  "rmsle_all_rows": 1.1600358394409371,
+  "rmsle_by_meter": {
+    "0": 0.6046830555751076,
+    "1": 1.2139181675788826,
+    "2": 1.3586979173248512,
+    "3": 1.446549287138388
+  },
+  "rmsle_by_fold": {
+    "0": 0.944310118958784,
+    "1": 1.013605771619414,
+    "2": 0.9369421373976795,
+    "3": 0.9214096715972632
+  },
+  "pooled_oof_rmsle": 0.9542489709917908,
+  "delta_vs_ref": 0.15144558072357295,
+  "runtime_sec": 1137.5,
+  "peak_ram_gib": 5.3209,
+  "params": {
+    "component_removed": "Task C (features)",
+    "confounders": "Reverts to 7-col BasicFeatures; Task D hyperparams/weights were tuned on 52-col C07 features."
+  },
+  "decision": "component_helpful",
+  "artifact_paths": {
+    "ablation_pipeline_csv": "<REPO_ROOT>/results/ablation_pipeline.csv",
+    "details_csv": "<REPO_ROOT>/results/ablation_pipeline_details.csv"
+  },
+  "protocol_tag": "selection_cv_ablation",
+  "notes": "Reverts to 7-col BasicFeatures; Task D hyperparams/weights were tuned on 52-col C07 features.",
+  "created_at_utc": "2026-12-09T00:43:26Z",
+  "updated_at_utc": "2026-12-09T00:43:26Z"
+}

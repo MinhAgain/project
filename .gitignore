@@ -1,22 +1,80 @@
-# Dữ liệu Kaggle (không commit theo mục 2 hợp đồng)
+# ==============================================================================
+# ASHRAE GEPIII — .gitignore
+# Tracked explicitly: src/, scripts/, tests/, configs/*.yaml, results/*.csv,
+#   results/*.json, results/historical/, artifacts/manifests/*.json,
+#   reports/, notebooks/*.ipynb, logs/workers/, root docs, requirements*.txt
+# ==============================================================================
+
+# --- Raw datasets & symlinks (never commit ~2.43 GiB Kaggle CSVs) ---
+ashrae-energy-prediction (2)/
 data/raw/
-*.csv
-!results/ablation_*.csv
+data/raw/*.csv
 
-# File nén bàn giao & file lớn cục bộ (tránh đẩy lên GitHub)
-*.zip
-submission.csv
-logs/
-results/oof/
+# --- Processed & cached intermediate data ---
+data/processed/
+data/cache/
 
-# Python cache & môi trường
-__pycache__/
-*.py[cod]
+# --- Virtual environments & packaging ---
 .venv/
 venv/
-.ipynb_checkpoints/
+env/
+*.egg-info/
+dist/
+build/
 
-# File tạm hệ điều hành / IDE
+# --- Heavy model / preprocessor binaries & array/DB artifacts ---
+artifacts/models/
+artifacts/preprocessors/
+*.pkl
+*.pickle
+*.joblib
+*.cbm
+*.lgb
+*.parquet
+*.feather
+*.npy
+*.npz
+*.db
+*.sqlite*
+*.h5
+*.hdf5
+
+# --- Submission outputs (41.7M-row CSVs stay local) ---
+outputs/*.csv
+outputs/*.csv.gz
+outputs/*.parquet
+submission.csv
+
+# --- Archives & review bundles ---
+*.zip
+*.tar.gz
+*.tgz
+
+# --- Python / Jupyter / pytest / macOS temporary files ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 .DS_Store
-Thumbs.db
-.vscode/
+**/.DS_Store
+*.tmp.*
+*.swp
+*~
+
+# --- Secrets & credentials ---
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+
+# --- Runtime locks & raw streaming logs (keep logs/workers/ reports) ---
+logs/.heavy_job.lock
+logs/*.log
+logs/**/*.log
+
+# CatBoost runtime scratch directory
+catboost_info/

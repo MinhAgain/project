@@ -1,0 +1,3859 @@
+{
+  "meta": {
+    "task_id": "W0-SITE-EDA",
+    "sources": [
+      "building_metadata.csv",
+      "weather_train.csv",
+      "weather_test.csv"
+    ],
+    "n_sites": 16,
+    "n_buildings": 1449,
+    "weather_train_rows": 139773,
+    "weather_test_rows": 277243,
+    "weather_total_rows": 417016,
+    "full_grid_rows": 420864,
+    "hours_per_site": 26304,
+    "missing_hours_train": 771,
+    "missing_hours_test": 3077,
+    "missing_hours_total": 3848
+  },
+  "global_building_summary": {
+    "year_built_missing": 774,
+    "year_built_missing_pct": 53.42,
+    "year_built_100pct_missing_sites": [
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "floor_count_missing": 1094,
+    "floor_count_missing_pct": 75.5,
+    "floor_count_100pct_missing_sites": [
+      0,
+      2,
+      3,
+      6,
+      9,
+      11,
+      13,
+      14,
+      15
+    ],
+    "floor_count_100pct_present_sites": [
+      1,
+      4,
+      5,
+      7,
+      8,
+      10
+    ],
+    "pearson_log1p_sqft_vs_floor_count": 0.5665,
+    "pearson_log1p_sqft_vs_year_built": 0.0766,
+    "pearson_year_built_vs_floor_count": 0.0994
+  },
+  "global_weather_checks": {
+    "identical_weather_site_pairs": [
+      [
+        0,
+        8
+      ],
+      [
+        7,
+        11
+      ]
+    ],
+    "all_missing_site_col_pairs": [
+      [
+        1,
+        "precip_depth_1_hr"
+      ],
+      [
+        5,
+        "precip_depth_1_hr"
+      ],
+      [
+        5,
+        "sea_level_pressure"
+      ],
+      [
+        7,
+        "cloud_coverage"
+      ],
+      [
+        11,
+        "cloud_coverage"
+      ],
+      [
+        12,
+        "precip_depth_1_hr"
+      ]
+    ],
+    "precip_trace_neg1_count": 18051,
+    "precip_other_negative_count": 0,
+    "cloud_coverage_unique_values": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0
+    ],
+    "wind_direction_zero_pct_of_non_na": 9.8414,
+    "wind_direction_360_count": 9454,
+    "global_missing_rates": {
+      "air_temperature": {
+        "raw_pct": 0.0381,
+        "unshifted_grid_pct": 0.9521,
+        "shifted_grid_pct": 0.9704,
+        "flag_ge_5pct_raw": false,
+        "flag_ge_5pct_unshifted_grid": false,
+        "flag_ge_5pct_shifted_grid": false
+      },
+      "cloud_coverage": {
+        "raw_pct": 50.2669,
+        "unshifted_grid_pct": 50.7216,
+        "shifted_grid_pct": 50.7309,
+        "flag_ge_5pct_raw": true,
+        "flag_ge_5pct_unshifted_grid": true,
+        "flag_ge_5pct_shifted_grid": true
+      },
+      "dew_temperature": {
+        "raw_pct": 0.1055,
+        "unshifted_grid_pct": 1.0189,
+        "shifted_grid_pct": 1.0372,
+        "flag_ge_5pct_raw": false,
+        "flag_ge_5pct_unshifted_grid": false,
+        "flag_ge_5pct_shifted_grid": false
+      },
+      "precip_depth_1_hr": {
+        "raw_pct": 34.9812,
+        "unshifted_grid_pct": 35.5756,
+        "shifted_grid_pct": 35.5892,
+        "flag_ge_5pct_raw": true,
+        "flag_ge_5pct_unshifted_grid": true,
+        "flag_ge_5pct_shifted_grid": true
+      },
+      "sea_level_pressure": {
+        "raw_pct": 7.6455,
+        "unshifted_grid_pct": 8.4899,
+        "shifted_grid_pct": 8.5073,
+        "flag_ge_5pct_raw": true,
+        "flag_ge_5pct_unshifted_grid": true,
+        "flag_ge_5pct_shifted_grid": true
+      },
+      "wind_direction": {
+        "raw_pct": 4.4694,
+        "unshifted_grid_pct": 5.3428,
+        "shifted_grid_pct": 5.3604,
+        "flag_ge_5pct_raw": false,
+        "flag_ge_5pct_unshifted_grid": true,
+        "flag_ge_5pct_shifted_grid": true
+      },
+      "wind_speed": {
+        "raw_pct": 0.1832,
+        "unshifted_grid_pct": 1.0958,
+        "shifted_grid_pct": 1.1141,
+        "flag_ge_5pct_raw": false,
+        "flag_ge_5pct_unshifted_grid": false,
+        "flag_ge_5pct_shifted_grid": false
+      }
+    },
+    "air_temp_tenths_discretization": {
+      "0": {
+        "n": 26301,
+        "absent_tenths": [],
+        "cnt_0": 3398,
+        "cnt_5": 1
+      },
+      "1": {
+        "n": 26027,
+        "absent_tenths": [],
+        "cnt_0": 2808,
+        "cnt_5": 2696
+      },
+      "2": {
+        "n": 26302,
+        "absent_tenths": [],
+        "cnt_0": 2890,
+        "cnt_5": 1
+      },
+      "3": {
+        "n": 26291,
+        "absent_tenths": [],
+        "cnt_0": 3005,
+        "cnt_5": 1
+      },
+      "4": {
+        "n": 26299,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3188,
+        "cnt_5": 0
+      },
+      "5": {
+        "n": 25994,
+        "absent_tenths": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "cnt_0": 25994,
+        "cnt_5": 0
+      },
+      "6": {
+        "n": 26272,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3028,
+        "cnt_5": 0
+      },
+      "7": {
+        "n": 25187,
+        "absent_tenths": [],
+        "cnt_0": 2490,
+        "cnt_5": 2501
+      },
+      "8": {
+        "n": 26301,
+        "absent_tenths": [],
+        "cnt_0": 3398,
+        "cnt_5": 1
+      },
+      "9": {
+        "n": 26202,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3103,
+        "cnt_5": 0
+      },
+      "10": {
+        "n": 26226,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3070,
+        "cnt_5": 0
+      },
+      "11": {
+        "n": 25187,
+        "absent_tenths": [],
+        "cnt_0": 2490,
+        "cnt_5": 2501
+      },
+      "12": {
+        "n": 26034,
+        "absent_tenths": [],
+        "cnt_0": 2673,
+        "cnt_5": 2626
+      },
+      "13": {
+        "n": 26299,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3023,
+        "cnt_5": 0
+      },
+      "14": {
+        "n": 26290,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 2967,
+        "cnt_5": 0
+      },
+      "15": {
+        "n": 25645,
+        "absent_tenths": [
+          5
+        ],
+        "cnt_0": 3575,
+        "cnt_5": 0
+      }
+    },
+    "precip_value_breakdown_by_site": {
+      "0": {
+        "n_non_na": 26273,
+        "cnt_neg1": 1472,
+        "cnt_0": 23659,
+        "cnt_pos": 1142
+      },
+      "1": {
+        "n_non_na": 0,
+        "cnt_neg1": 0,
+        "cnt_0": 0,
+        "cnt_pos": 0
+      },
+      "2": {
+        "n_non_na": 26216,
+        "cnt_neg1": 305,
+        "cnt_0": 25644,
+        "cnt_pos": 267
+      },
+      "3": {
+        "n_non_na": 26216,
+        "cnt_neg1": 2002,
+        "cnt_0": 22595,
+        "cnt_pos": 1619
+      },
+      "4": {
+        "n_non_na": 24700,
+        "cnt_neg1": 1047,
+        "cnt_0": 22762,
+        "cnt_pos": 891
+      },
+      "5": {
+        "n_non_na": 0,
+        "cnt_neg1": 0,
+        "cnt_0": 0,
+        "cnt_pos": 0
+      },
+      "6": {
+        "n_non_na": 26242,
+        "cnt_neg1": 1555,
+        "cnt_0": 22964,
+        "cnt_pos": 1723
+      },
+      "7": {
+        "n_non_na": 2528,
+        "cnt_neg1": 0,
+        "cnt_0": 0,
+        "cnt_pos": 2528
+      },
+      "8": {
+        "n_non_na": 26273,
+        "cnt_neg1": 1472,
+        "cnt_0": 23659,
+        "cnt_pos": 1142
+      },
+      "9": {
+        "n_non_na": 26191,
+        "cnt_neg1": 1144,
+        "cnt_0": 23990,
+        "cnt_pos": 1057
+      },
+      "10": {
+        "n_non_na": 26193,
+        "cnt_neg1": 1436,
+        "cnt_0": 23686,
+        "cnt_pos": 1071
+      },
+      "11": {
+        "n_non_na": 2528,
+        "cnt_neg1": 0,
+        "cnt_0": 0,
+        "cnt_pos": 2528
+      },
+      "12": {
+        "n_non_na": 0,
+        "cnt_neg1": 0,
+        "cnt_0": 0,
+        "cnt_pos": 0
+      },
+      "13": {
+        "n_non_na": 25747,
+        "cnt_neg1": 2086,
+        "cnt_0": 22099,
+        "cnt_pos": 1562
+      },
+      "14": {
+        "n_non_na": 26163,
+        "cnt_neg1": 1545,
+        "cnt_0": 22807,
+        "cnt_pos": 1811
+      },
+      "15": {
+        "n_non_na": 5869,
+        "cnt_neg1": 3987,
+        "cnt_0": 0,
+        "cnt_pos": 1882
+      }
+    }
+  },
+  "boundary_summary_offset_14": {
+    "total_expected_pre2016_slots": 85,
+    "total_raw_rows_dropped_to_2015_12_31": 77,
+    "total_expected_2017_slots_pulled_into_2016": 85,
+    "total_raw_2017_rows_pulled_into_2016": 79,
+    "total_missing_raw_in_pulled_2017_slots": 6,
+    "total_forced_tail_gap_hours_2018_12_31": 85,
+    "per_site": [
+      {
+        "site_id": 0,
+        "offset_14": -5,
+        "expected_pre2016_slots": 5,
+        "raw_rows_shifted_to_2015_12_31": 5,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 5,
+        "raw_te_rows_shifted_into_2016_12_31": 5,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 5,
+        "tail_2018_forced_range": [
+          "2018-12-31 19:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 5,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 5,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 1,
+        "offset_14": 0,
+        "expected_pre2016_slots": 0,
+        "raw_rows_shifted_to_2015_12_31": 0,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 0,
+        "raw_te_rows_shifted_into_2016_12_31": 0,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 0,
+        "tail_2018_forced_range": [],
+        "tail_2018_all_missing_on_dec31": 0,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 25,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 25,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 2,
+        "offset_14": -9,
+        "expected_pre2016_slots": 9,
+        "raw_rows_shifted_to_2015_12_31": 9,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 9,
+        "raw_te_rows_shifted_into_2016_12_31": 9,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 9,
+        "tail_2018_forced_range": [
+          "2018-12-31 15:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 9,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 18,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 20,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 3,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 6,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 6,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 12,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 4,
+        "offset_14": -8,
+        "expected_pre2016_slots": 8,
+        "raw_rows_shifted_to_2015_12_31": 7,
+        "pre2016_missing_in_raw": 1,
+        "expected_te_into_2016_slots": 8,
+        "raw_te_rows_shifted_into_2016_12_31": 7,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 8,
+        "tail_2018_forced_range": [
+          "2018-12-31 16:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 8,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 16:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 15,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 14,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 5,
+        "offset_14": 0,
+        "expected_pre2016_slots": 0,
+        "raw_rows_shifted_to_2015_12_31": 0,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 0,
+        "raw_te_rows_shifted_into_2016_12_31": 0,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 0,
+        "tail_2018_forced_range": [],
+        "tail_2018_all_missing_on_dec31": 0,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2017-01-01 00:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 25,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 2,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_local_12_31_23": false,
+            "na_local_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 25,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_local_12_31_23": false,
+            "na_local_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 2,
+            "na_local_12_31_23": false,
+            "na_local_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_local_12_31_23": false,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 6,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 5,
+        "pre2016_missing_in_raw": 1,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 5,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 18:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 9,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 7,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 6,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 6,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2016-12-31 17:00:00",
+          "2017-01-01 10:00:00",
+          "2017-01-01 11:00:00",
+          "2017-01-01 13:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2017-01-01 04:00:00",
+          "2017-01-01 05:00:00",
+          "2017-01-01 07:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "dew_temperature": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 13,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "wind_direction": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "wind_speed": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "precip_depth_1_hr": {
+            "miss_25h_window": 14,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 8,
+        "offset_14": -5,
+        "expected_pre2016_slots": 5,
+        "raw_rows_shifted_to_2015_12_31": 5,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 5,
+        "raw_te_rows_shifted_into_2016_12_31": 5,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 5,
+        "tail_2018_forced_range": [
+          "2018-12-31 19:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 5,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 5,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 9,
+        "offset_14": -7,
+        "expected_pre2016_slots": 7,
+        "raw_rows_shifted_to_2015_12_31": 6,
+        "pre2016_missing_in_raw": 1,
+        "expected_te_into_2016_slots": 7,
+        "raw_te_rows_shifted_into_2016_12_31": 6,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 7,
+        "tail_2018_forced_range": [
+          "2018-12-31 17:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 7,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 17:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 13,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 2,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 5,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 10,
+        "offset_14": -8,
+        "expected_pre2016_slots": 8,
+        "raw_rows_shifted_to_2015_12_31": 7,
+        "pre2016_missing_in_raw": 1,
+        "expected_te_into_2016_slots": 8,
+        "raw_te_rows_shifted_into_2016_12_31": 7,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 8,
+        "tail_2018_forced_range": [
+          "2018-12-31 16:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 9,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 16:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 23,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 24,
+            "na_local_12_31_23": false,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 11,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 6,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 6,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2016-12-31 17:00:00",
+          "2017-01-01 10:00:00",
+          "2017-01-01 11:00:00",
+          "2017-01-01 13:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2017-01-01 04:00:00",
+          "2017-01-01 05:00:00",
+          "2017-01-01 07:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "dew_temperature": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 13,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "wind_direction": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "wind_speed": {
+            "miss_25h_window": 3,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "precip_depth_1_hr": {
+            "miss_25h_window": 14,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 12,
+        "offset_14": 0,
+        "expected_pre2016_slots": 0,
+        "raw_rows_shifted_to_2015_12_31": 0,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 0,
+        "raw_te_rows_shifted_into_2016_12_31": 0,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 0,
+        "tail_2018_forced_range": [],
+        "tail_2018_all_missing_on_dec31": 0,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {},
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 13,
+        "offset_14": -7,
+        "expected_pre2016_slots": 7,
+        "raw_rows_shifted_to_2015_12_31": 7,
+        "pre2016_missing_in_raw": 0,
+        "expected_te_into_2016_slots": 7,
+        "raw_te_rows_shifted_into_2016_12_31": 7,
+        "raw_te_into_2016_missing": 0,
+        "tail_2018_forced_gap_hours": 7,
+        "tail_2018_forced_range": [
+          "2018-12-31 17:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 7,
+        "raw_missing_ts_dec30_to_jan02": [],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 9,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": false
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {}
+      },
+      {
+        "site_id": 14,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 5,
+        "pre2016_missing_in_raw": 1,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 5,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 18:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 13,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 13,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      },
+      {
+        "site_id": 15,
+        "offset_14": -6,
+        "expected_pre2016_slots": 6,
+        "raw_rows_shifted_to_2015_12_31": 3,
+        "pre2016_missing_in_raw": 3,
+        "expected_te_into_2016_slots": 6,
+        "raw_te_rows_shifted_into_2016_12_31": 5,
+        "raw_te_into_2016_missing": 1,
+        "tail_2018_forced_gap_hours": 6,
+        "tail_2018_forced_range": [
+          "2018-12-31 18:00:00",
+          "2018-12-31 23:00:00"
+        ],
+        "tail_2018_all_missing_on_dec31": 6,
+        "raw_missing_ts_dec30_to_jan02": [
+          "2017-01-01 00:00:00",
+          "2017-01-02 09:00:00"
+        ],
+        "shifted_missing_ts_dec31_12_to_jan01_12": [
+          "2016-12-31 18:00:00"
+        ],
+        "raw_cols_na_at_2016_2017_boundary": {
+          "air_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "cloud_coverage": {
+            "miss_25h_window": 21,
+            "na_2016_12_31_23": true,
+            "na_2017_01_01_00": true
+          },
+          "dew_temperature": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 19,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "sea_level_pressure": {
+            "miss_25h_window": 2,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_direction": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          },
+          "wind_speed": {
+            "miss_25h_window": 1,
+            "na_2016_12_31_23": false,
+            "na_2017_01_01_00": true
+          }
+        },
+        "shifted_cols_na_at_local_2016_2017_boundary": {
+          "cloud_coverage": {
+            "miss_25h_window": 19,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          },
+          "precip_depth_1_hr": {
+            "miss_25h_window": 19,
+            "na_local_12_31_23": true,
+            "na_local_01_01_00": true
+          }
+        }
+      }
+    ]
+  },
+  "site_profiles": [
+    {
+      "site_id": 0,
+      "n_buildings": 105,
+      "primary_use_counts": {
+        "Education": 30,
+        "Lodging/residential": 27,
+        "Office": 24,
+        "Parking": 8,
+        "Retail": 6,
+        "Entertainment/public assembly": 5,
+        "Other": 5
+      },
+      "top_primary_use": "Education (30)",
+      "square_feet": {
+        "min": 283,
+        "p25": 21657,
+        "median": 52957,
+        "mean": 86394.6,
+        "p75": 99380,
+        "max": 487433
+      },
+      "year_built": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1968,
+        "median": 2001.0,
+        "max": 2016
+      },
+      "floor_count": {
+        "missing_count": 105,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.5186,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.324,
+          "peak_margin_c": 0.1945,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.1131,
+          "diurnal_amp_c": 8.4055,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.3286,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.1899,
+          "peak_margin_c": 0.1388,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.0249,
+          "diurnal_amp_c": 8.3037,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.3921,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.2347,
+          "peak_margin_c": 0.1574,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.0544,
+          "diurnal_amp_c": 8.3377,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "task_a_historical_offset": -5,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 18,
+        "summer_minus_winter_peak_h": -2
+      },
+      "weather_hours": {
+        "raw_train": 8784,
+        "raw_test": 17520,
+        "raw_total": 26304,
+        "missing_hours_train": 0,
+        "missing_hours_test": 0,
+        "missing_hours_total": 0,
+        "missing_hours_pct": 0.0,
+        "max_missing_ts_gap_h": 0
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -2.8,
+          "median": 23.9,
+          "mean": 22.74,
+          "max": 36.1,
+          "jan_mean": 15.55,
+          "jul_mean": 27.44,
+          "jul_minus_jan": 11.89,
+          "pct_below_0c": 0.02,
+          "pct_above_30c": 8.61,
+          "pct_exact_integer_c": 12.9
+        },
+        "dew_temperature_c": {
+          "min": -10.6,
+          "median": 18.9,
+          "max": 26.7
+        },
+        "sea_level_pressure_hpa": {
+          "min": 981.0,
+          "median": 1018.0,
+          "max": 1036.3
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 33.0,
+          "max": 597.0,
+          "trace_neg1_count": 1472,
+          "nonzero_pos_pct": 4.35
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 43.24,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.12,
+          "sea_level_pressure": 1.5,
+          "wind_direction": 2.76,
+          "wind_speed": 0.01
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 43.24,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.12,
+          "sea_level_pressure": 1.5,
+          "wind_direction": 2.76,
+          "wind_speed": 0.01
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.03,
+          "cloud_coverage": 43.25,
+          "dew_temperature": 0.03,
+          "precip_depth_1_hr": 0.13,
+          "sea_level_pressure": 1.52,
+          "wind_direction": 2.78,
+          "wind_speed": 0.03
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 3,
+          "cloud_coverage": 64,
+          "dew_temperature": 3,
+          "precip_depth_1_hr": 8,
+          "sea_level_pressure": 33,
+          "wind_direction": 4,
+          "wind_speed": 1
+        }
+      }
+    },
+    {
+      "site_id": 1,
+      "n_buildings": 51,
+      "primary_use_counts": {
+        "Education": 22,
+        "Office": 16,
+        "Lodging/residential": 10,
+        "Public services": 2,
+        "Entertainment/public assembly": 1
+      },
+      "top_primary_use": "Education (22)",
+      "square_feet": {
+        "min": 5374,
+        "p25": 35860,
+        "median": 57673,
+        "mean": 65002.4,
+        "p75": 83076,
+        "max": 174601
+      },
+      "year_built": {
+        "missing_count": 11,
+        "missing_pct": 21.57,
+        "min": 1900,
+        "median": 1960.0,
+        "max": 2007
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 2,
+        "median": 7.0,
+        "max": 16
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 14.8721,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 14.8198,
+          "peak_margin_c": 0.0522,
+          "min_hour_utc": 5,
+          "min_mean_temp": 9.0052,
+          "diurnal_amp_c": 5.8669,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 15.2947,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 15.2072,
+          "peak_margin_c": 0.0875,
+          "min_hour_utc": 4,
+          "min_mean_temp": 9.4024,
+          "diurnal_amp_c": 5.8923,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 15.1521,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 15.0772,
+          "peak_margin_c": 0.075,
+          "min_hour_utc": 5,
+          "min_mean_temp": 9.271,
+          "diurnal_amp_c": 5.8811,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "task_a_historical_offset": 0,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 14,
+        "summer_jja_peak_utc": 15,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8763,
+        "raw_test": 17287,
+        "raw_total": 26050,
+        "missing_hours_train": 21,
+        "missing_hours_test": 233,
+        "missing_hours_total": 254,
+        "missing_hours_pct": 0.97,
+        "max_missing_ts_gap_h": 149
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -5.0,
+          "median": 11.6,
+          "mean": 12.02,
+          "max": 34.4,
+          "jan_mean": 5.68,
+          "jul_mean": 19.92,
+          "jul_minus_jan": 14.24,
+          "pct_below_0c": 1.83,
+          "pct_above_30c": 0.29,
+          "pct_exact_integer_c": 10.8
+        },
+        "dew_temperature_c": {
+          "min": -9.6,
+          "median": 8.0,
+          "max": 20.7
+        },
+        "sea_level_pressure_hpa": {
+          "min": 972.0,
+          "median": 1017.0,
+          "max": 1045.5
+        },
+        "precip_depth_1_hr_mm": null,
+        "missing_pct_raw": {
+          "air_temperature": 0.09,
+          "cloud_coverage": 79.6,
+          "dew_temperature": 0.09,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 0.45,
+          "wind_direction": 0.03,
+          "wind_speed": 0.0
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 1.05,
+          "cloud_coverage": 79.79,
+          "dew_temperature": 1.05,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 1.41,
+          "wind_direction": 1.0,
+          "wind_speed": 0.97
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 1.05,
+          "cloud_coverage": 79.79,
+          "dew_temperature": 1.05,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 1.41,
+          "wind_direction": 1.0,
+          "wind_speed": 0.97
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 149,
+          "cloud_coverage": 741,
+          "dew_temperature": 149,
+          "precip_depth_1_hr": 26304,
+          "sea_level_pressure": 149,
+          "wind_direction": 149,
+          "wind_speed": 149
+        }
+      }
+    },
+    {
+      "site_id": 2,
+      "n_buildings": 135,
+      "primary_use_counts": {
+        "Education": 61,
+        "Office": 24,
+        "Entertainment/public assembly": 21,
+        "Lodging/residential": 12,
+        "Public services": 6,
+        "Parking": 3,
+        "Warehouse/storage": 2,
+        "Food sales and service": 2,
+        "Retail": 1,
+        "Religious worship": 1,
+        "Healthcare": 1,
+        "Utility": 1
+      },
+      "top_primary_use": "Education (61)",
+      "square_feet": {
+        "min": 1022,
+        "p25": 28806,
+        "median": 71421,
+        "mean": 99542.2,
+        "p75": 132158,
+        "max": 809530
+      },
+      "year_built": {
+        "missing_count": 41,
+        "missing_pct": 30.37,
+        "min": 1907,
+        "median": 1973.5,
+        "max": 2014
+      },
+      "floor_count": {
+        "missing_count": 135,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 23,
+          "peak_mean_temp": 30.4574,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 30.2464,
+          "peak_margin_c": 0.2109,
+          "min_hour_utc": 13,
+          "min_mean_temp": 19.415,
+          "diurnal_amp_c": 11.0423,
+          "offset_14": -9,
+          "offset_15": -8
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 23,
+          "peak_mean_temp": 30.6152,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 30.4385,
+          "peak_margin_c": 0.1767,
+          "min_hour_utc": 13,
+          "min_mean_temp": 19.3121,
+          "diurnal_amp_c": 11.3032,
+          "offset_14": -9,
+          "offset_15": -8
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 23,
+          "peak_mean_temp": 30.5625,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 30.3744,
+          "peak_margin_c": 0.1881,
+          "min_hour_utc": 13,
+          "min_mean_temp": 19.3464,
+          "diurnal_amp_c": 11.2161,
+          "offset_14": -9,
+          "offset_15": -8
+        },
+        "task_a_historical_offset": -9,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 23,
+        "summer_jja_peak_utc": 23,
+        "summer_minus_winter_peak_h": 0
+      },
+      "weather_hours": {
+        "raw_train": 8783,
+        "raw_test": 17520,
+        "raw_total": 26303,
+        "missing_hours_train": 1,
+        "missing_hours_test": 0,
+        "missing_hours_total": 1,
+        "missing_hours_pct": 0.0,
+        "max_missing_ts_gap_h": 1
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": 2.2,
+          "median": 25.0,
+          "mean": 24.96,
+          "max": 48.3,
+          "jan_mean": 13.86,
+          "jul_mean": 35.65,
+          "jul_minus_jan": 21.79,
+          "pct_below_0c": 0.0,
+          "pct_above_30c": 32.03,
+          "pct_exact_integer_c": 11.0
+        },
+        "dew_temperature_c": {
+          "min": -22.2,
+          "median": 3.3,
+          "max": 24.4
+        },
+        "sea_level_pressure_hpa": {
+          "min": 996.1,
+          "median": 1010.7,
+          "max": 1032.2
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 3.0,
+          "max": 234.0,
+          "trace_neg1_count": 305,
+          "nonzero_pos_pct": 1.02
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.0,
+          "cloud_coverage": 29.65,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.33,
+          "sea_level_pressure": 0.29,
+          "wind_direction": 6.78,
+          "wind_speed": 0.05
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 29.65,
+          "dew_temperature": 0.02,
+          "precip_depth_1_hr": 0.33,
+          "sea_level_pressure": 0.3,
+          "wind_direction": 6.79,
+          "wind_speed": 0.06
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.04,
+          "cloud_coverage": 29.68,
+          "dew_temperature": 0.05,
+          "precip_depth_1_hr": 0.36,
+          "sea_level_pressure": 0.33,
+          "wind_direction": 6.82,
+          "wind_speed": 0.09
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 1,
+          "cloud_coverage": 67,
+          "dew_temperature": 1,
+          "precip_depth_1_hr": 39,
+          "sea_level_pressure": 17,
+          "wind_direction": 5,
+          "wind_speed": 1
+        }
+      }
+    },
+    {
+      "site_id": 3,
+      "n_buildings": 274,
+      "primary_use_counts": {
+        "Education": 92,
+        "Public services": 86,
+        "Entertainment/public assembly": 44,
+        "Office": 23,
+        "Lodging/residential": 11,
+        "Healthcare": 6,
+        "Warehouse/storage": 5,
+        "Other": 4,
+        "Retail": 1,
+        "Parking": 1,
+        "Religious worship": 1
+      },
+      "top_primary_use": "Education (92)",
+      "square_feet": {
+        "min": 801,
+        "p25": 12802,
+        "median": 35137,
+        "mean": 75290.4,
+        "p75": 80973,
+        "max": 850354
+      },
+      "year_built": {
+        "missing_count": 142,
+        "missing_pct": 51.82,
+        "min": 1900,
+        "median": 1961.5,
+        "max": 2017
+      },
+      "floor_count": {
+        "missing_count": 274,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 19.1611,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 19.1044,
+          "peak_margin_c": 0.0567,
+          "min_hour_utc": 10,
+          "min_mean_temp": 12.3937,
+          "diurnal_amp_c": 6.7674,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 18.8729,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 18.7727,
+          "peak_margin_c": 0.1001,
+          "min_hour_utc": 10,
+          "min_mean_temp": 12.5958,
+          "diurnal_amp_c": 6.2771,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 18.9689,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 18.8835,
+          "peak_margin_c": 0.0855,
+          "min_hour_utc": 10,
+          "min_mean_temp": 12.5283,
+          "diurnal_amp_c": 6.4407,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 19,
+        "summer_minus_winter_peak_h": -1
+      },
+      "weather_hours": {
+        "raw_train": 8780,
+        "raw_test": 17517,
+        "raw_total": 26297,
+        "missing_hours_train": 4,
+        "missing_hours_test": 3,
+        "missing_hours_total": 7,
+        "missing_hours_pct": 0.03,
+        "max_missing_ts_gap_h": 1
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -12.8,
+          "median": 16.1,
+          "mean": 15.5,
+          "max": 37.8,
+          "jan_mean": 2.9,
+          "jul_mean": 27.29,
+          "jul_minus_jan": 24.39,
+          "pct_below_0c": 5.22,
+          "pct_above_30c": 4.78,
+          "pct_exact_integer_c": 11.4
+        },
+        "dew_temperature_c": {
+          "min": -22.8,
+          "median": 10.0,
+          "max": 26.7
+        },
+        "sea_level_pressure_hpa": {
+          "min": 988.2,
+          "median": 1017.9,
+          "max": 1043.7
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 25.0,
+          "max": 345.0,
+          "trace_neg1_count": 2002,
+          "nonzero_pos_pct": 6.18
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.02,
+          "cloud_coverage": 43.7,
+          "dew_temperature": 0.03,
+          "precip_depth_1_hr": 0.31,
+          "sea_level_pressure": 2.03,
+          "wind_direction": 1.54,
+          "wind_speed": 0.05
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.05,
+          "cloud_coverage": 43.72,
+          "dew_temperature": 0.06,
+          "precip_depth_1_hr": 0.33,
+          "sea_level_pressure": 2.06,
+          "wind_direction": 1.57,
+          "wind_speed": 0.07
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.07,
+          "cloud_coverage": 43.73,
+          "dew_temperature": 0.08,
+          "precip_depth_1_hr": 0.35,
+          "sea_level_pressure": 2.08,
+          "wind_direction": 1.59,
+          "wind_speed": 0.1
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 2,
+          "cloud_coverage": 64,
+          "dew_temperature": 2,
+          "precip_depth_1_hr": 24,
+          "sea_level_pressure": 12,
+          "wind_direction": 3,
+          "wind_speed": 2
+        }
+      }
+    },
+    {
+      "site_id": 4,
+      "n_buildings": 91,
+      "primary_use_counts": {
+        "Education": 66,
+        "Entertainment/public assembly": 9,
+        "Public services": 6,
+        "Lodging/residential": 4,
+        "Parking": 3,
+        "Technology/science": 2,
+        "Utility": 1
+      },
+      "top_primary_use": "Education (66)",
+      "square_feet": {
+        "min": 387,
+        "p25": 27530,
+        "median": 68146,
+        "mean": 92876.2,
+        "p75": 131488,
+        "max": 420885
+      },
+      "year_built": {
+        "missing_count": 2,
+        "missing_pct": 2.2,
+        "min": 1903,
+        "median": 1955.0,
+        "max": 2016
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1,
+        "median": 5.0,
+        "max": 14
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 19.1071,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 19.0167,
+          "peak_margin_c": 0.0904,
+          "min_hour_utc": 13,
+          "min_mean_temp": 12.3765,
+          "diurnal_amp_c": 6.7306,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 18.5168,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 18.4256,
+          "peak_margin_c": 0.0912,
+          "min_hour_utc": 13,
+          "min_mean_temp": 11.5051,
+          "diurnal_amp_c": 7.0118,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 18.714,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 18.623,
+          "peak_margin_c": 0.091,
+          "min_hour_utc": 13,
+          "min_mean_temp": 11.7961,
+          "diurnal_amp_c": 6.9179,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "task_a_historical_offset": -8,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 23,
+        "summer_jja_peak_utc": 22,
+        "summer_minus_winter_peak_h": -1
+      },
+      "weather_hours": {
+        "raw_train": 8783,
+        "raw_test": 17516,
+        "raw_total": 26299,
+        "missing_hours_train": 1,
+        "missing_hours_test": 4,
+        "missing_hours_total": 5,
+        "missing_hours_pct": 0.02,
+        "max_missing_ts_gap_h": 1
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": 0.0,
+          "median": 14.4,
+          "mean": 14.73,
+          "max": 38.3,
+          "jan_mean": 10.89,
+          "jul_mean": 17.16,
+          "jul_minus_jan": 6.27,
+          "pct_below_0c": 0.0,
+          "pct_above_30c": 0.19,
+          "pct_exact_integer_c": 12.1
+        },
+        "dew_temperature_c": {
+          "min": -12.2,
+          "median": 10.6,
+          "max": 19.4
+        },
+        "sea_level_pressure_hpa": {
+          "min": 987.3,
+          "median": 1016.4,
+          "max": 1035.9
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 15.0,
+          "max": 130.0,
+          "trace_neg1_count": 1047,
+          "nonzero_pos_pct": 3.61
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.0,
+          "cloud_coverage": 46.62,
+          "dew_temperature": 0.02,
+          "precip_depth_1_hr": 6.08,
+          "sea_level_pressure": 0.73,
+          "wind_direction": 1.17,
+          "wind_speed": 0.0
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.02,
+          "cloud_coverage": 46.63,
+          "dew_temperature": 0.04,
+          "precip_depth_1_hr": 6.1,
+          "sea_level_pressure": 0.75,
+          "wind_direction": 1.19,
+          "wind_speed": 0.02
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.05,
+          "cloud_coverage": 46.65,
+          "dew_temperature": 0.06,
+          "precip_depth_1_hr": 6.12,
+          "sea_level_pressure": 0.78,
+          "wind_direction": 1.22,
+          "wind_speed": 0.05
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 1,
+          "cloud_coverage": 213,
+          "dew_temperature": 2,
+          "precip_depth_1_hr": 466,
+          "sea_level_pressure": 3,
+          "wind_direction": 3,
+          "wind_speed": 1
+        }
+      }
+    },
+    {
+      "site_id": 5,
+      "n_buildings": 89,
+      "primary_use_counts": {
+        "Education": 49,
+        "Entertainment/public assembly": 18,
+        "Office": 11,
+        "Public services": 5,
+        "Manufacturing/industrial": 3,
+        "Other": 1,
+        "Healthcare": 1,
+        "Lodging/residential": 1
+      },
+      "top_primary_use": "Education (49)",
+      "square_feet": {
+        "min": 3853,
+        "p25": 13939,
+        "median": 28363,
+        "mean": 47612.4,
+        "p75": 60977,
+        "max": 270034
+      },
+      "year_built": {
+        "missing_count": 1,
+        "missing_pct": 1.12,
+        "min": 1919,
+        "median": 1976.0,
+        "max": 2013
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1,
+        "median": 2.0,
+        "max": 8
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 13.082,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 13.0634,
+          "peak_margin_c": 0.0186,
+          "min_hour_utc": 5,
+          "min_mean_temp": 9.0904,
+          "diurnal_amp_c": 3.9916,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 13.3883,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 13.3199,
+          "peak_margin_c": 0.0685,
+          "min_hour_utc": 5,
+          "min_mean_temp": 9.4069,
+          "diurnal_amp_c": 3.9814,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 13.2852,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 13.2338,
+          "peak_margin_c": 0.0514,
+          "min_hour_utc": 5,
+          "min_mean_temp": 9.3005,
+          "diurnal_amp_c": 3.9847,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "task_a_historical_offset": 0,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 14,
+        "summer_jja_peak_utc": 15,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8755,
+        "raw_test": 17241,
+        "raw_total": 25996,
+        "missing_hours_train": 29,
+        "missing_hours_test": 279,
+        "missing_hours_total": 308,
+        "missing_hours_pct": 1.17,
+        "max_missing_ts_gap_h": 149
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -6.0,
+          "median": 11.0,
+          "mean": 11.06,
+          "max": 30.0,
+          "jan_mean": 6.19,
+          "jul_mean": 17.29,
+          "jul_minus_jan": 11.1,
+          "pct_below_0c": 0.85,
+          "pct_above_30c": 0.0,
+          "pct_exact_integer_c": 100.0
+        },
+        "dew_temperature_c": {
+          "min": -13.0,
+          "median": 9.0,
+          "max": 20.0
+        },
+        "sea_level_pressure_hpa": null,
+        "precip_depth_1_hr_mm": null,
+        "missing_pct_raw": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 66.84,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 100.0,
+          "wind_direction": 3.19,
+          "wind_speed": 0.02
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 1.18,
+          "cloud_coverage": 67.23,
+          "dew_temperature": 1.18,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 100.0,
+          "wind_direction": 4.33,
+          "wind_speed": 1.19
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 1.18,
+          "cloud_coverage": 67.23,
+          "dew_temperature": 1.18,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 100.0,
+          "wind_direction": 4.33,
+          "wind_speed": 1.19
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 149,
+          "cloud_coverage": 221,
+          "dew_temperature": 149,
+          "precip_depth_1_hr": 26304,
+          "sea_level_pressure": 26304,
+          "wind_direction": 149,
+          "wind_speed": 149
+        }
+      }
+    },
+    {
+      "site_id": 6,
+      "n_buildings": 44,
+      "primary_use_counts": {
+        "Education": 15,
+        "Lodging/residential": 12,
+        "Office": 11,
+        "Entertainment/public assembly": 4,
+        "Public services": 2
+      },
+      "top_primary_use": "Education (15)",
+      "square_feet": {
+        "min": 13512,
+        "p25": 43796,
+        "median": 67430,
+        "mean": 91857.7,
+        "p75": 106428,
+        "max": 401753
+      },
+      "year_built": {
+        "missing_count": 44,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 44,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 19.8014,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 19.6232,
+          "peak_margin_c": 0.1781,
+          "min_hour_utc": 11,
+          "min_mean_temp": 11.211,
+          "diurnal_amp_c": 8.5904,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 19.667,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 19.5314,
+          "peak_margin_c": 0.1356,
+          "min_hour_utc": 11,
+          "min_mean_temp": 11.5429,
+          "diurnal_amp_c": 8.1241,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 19.7119,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 19.5621,
+          "peak_margin_c": 0.1498,
+          "min_hour_utc": 11,
+          "min_mean_temp": 11.4322,
+          "diurnal_amp_c": 8.2797,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 19,
+        "summer_minus_winter_peak_h": -1
+      },
+      "weather_hours": {
+        "raw_train": 8782,
+        "raw_test": 17504,
+        "raw_total": 26286,
+        "missing_hours_train": 2,
+        "missing_hours_test": 16,
+        "missing_hours_total": 18,
+        "missing_hours_pct": 0.07,
+        "max_missing_ts_gap_h": 4
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -16.1,
+          "median": 16.1,
+          "mean": 15.2,
+          "max": 37.2,
+          "jan_mean": 3.23,
+          "jul_mean": 26.11,
+          "jul_minus_jan": 22.88,
+          "pct_below_0c": 6.13,
+          "pct_above_30c": 4.54,
+          "pct_exact_integer_c": 11.5
+        },
+        "dew_temperature_c": {
+          "min": -23.9,
+          "median": 9.4,
+          "max": 26.1
+        },
+        "sea_level_pressure_hpa": {
+          "min": 986.8,
+          "median": 1017.4,
+          "max": 1042.7
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 28.0,
+          "max": 287.0,
+          "trace_neg1_count": 1555,
+          "nonzero_pos_pct": 6.57
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.05,
+          "cloud_coverage": 35.99,
+          "dew_temperature": 0.05,
+          "precip_depth_1_hr": 0.17,
+          "sea_level_pressure": 2.15,
+          "wind_direction": 8.34,
+          "wind_speed": 0.34
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.12,
+          "cloud_coverage": 36.03,
+          "dew_temperature": 0.12,
+          "precip_depth_1_hr": 0.24,
+          "sea_level_pressure": 2.21,
+          "wind_direction": 8.4,
+          "wind_speed": 0.41
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.14,
+          "cloud_coverage": 36.04,
+          "dew_temperature": 0.14,
+          "precip_depth_1_hr": 0.25,
+          "sea_level_pressure": 2.23,
+          "wind_direction": 8.42,
+          "wind_speed": 0.43
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 5,
+          "cloud_coverage": 123,
+          "dew_temperature": 5,
+          "precip_depth_1_hr": 13,
+          "sea_level_pressure": 5,
+          "wind_direction": 6,
+          "wind_speed": 5
+        }
+      }
+    },
+    {
+      "site_id": 7,
+      "n_buildings": 15,
+      "primary_use_counts": {
+        "Education": 15
+      },
+      "top_primary_use": "Education (15)",
+      "square_feet": {
+        "min": 64583,
+        "p25": 150695,
+        "median": 290625,
+        "mean": 323634.5,
+        "p75": 446702,
+        "max": 764237
+      },
+      "year_built": {
+        "missing_count": 1,
+        "missing_pct": 6.67,
+        "min": 1911,
+        "median": 1963.0,
+        "max": 1995
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1,
+        "median": 6.0,
+        "max": 26
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 11.4574,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 11.3109,
+          "peak_margin_c": 0.1465,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.379,
+          "diurnal_amp_c": 7.0784,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 10.7174,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 10.5835,
+          "peak_margin_c": 0.1339,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.3176,
+          "diurnal_amp_c": 6.3999,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 10.9702,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 10.8325,
+          "peak_margin_c": 0.1377,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.3388,
+          "diurnal_amp_c": 6.6315,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 21,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8614,
+        "raw_test": 16573,
+        "raw_total": 25187,
+        "missing_hours_train": 170,
+        "missing_hours_test": 947,
+        "missing_hours_total": 1117,
+        "missing_hours_pct": 4.25,
+        "max_missing_ts_gap_h": 202
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -28.8,
+          "median": 7.7,
+          "mean": 7.57,
+          "max": 34.7,
+          "jan_mean": -7.17,
+          "jul_mean": 21.69,
+          "jul_minus_jan": 28.86,
+          "pct_below_0c": 28.39,
+          "pct_above_30c": 0.82,
+          "pct_exact_integer_c": 9.9
+        },
+        "dew_temperature_c": {
+          "min": -35.0,
+          "median": 2.5,
+          "max": 24.6
+        },
+        "sea_level_pressure_hpa": {
+          "min": 973.2,
+          "median": 1015.4,
+          "max": 1045.0
+        },
+        "precip_depth_1_hr_mm": {
+          "min": 2.0,
+          "median": 5.0,
+          "p99": 104.46,
+          "max": 278.0,
+          "trace_neg1_count": 0,
+          "nonzero_pos_pct": 100.0
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.0,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 0.29,
+          "precip_depth_1_hr": 89.96,
+          "sea_level_pressure": 0.2,
+          "wind_direction": 0.0,
+          "wind_speed": 0.0
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 4.25,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 4.53,
+          "precip_depth_1_hr": 90.39,
+          "sea_level_pressure": 4.44,
+          "wind_direction": 4.25,
+          "wind_speed": 4.25
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 4.27,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 4.55,
+          "precip_depth_1_hr": 90.39,
+          "sea_level_pressure": 4.46,
+          "wind_direction": 4.27,
+          "wind_speed": 4.27
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 202,
+          "cloud_coverage": 26304,
+          "dew_temperature": 202,
+          "precip_depth_1_hr": 453,
+          "sea_level_pressure": 203,
+          "wind_direction": 202,
+          "wind_speed": 202
+        }
+      }
+    },
+    {
+      "site_id": 8,
+      "n_buildings": 70,
+      "primary_use_counts": {
+        "Public services": 28,
+        "Entertainment/public assembly": 24,
+        "Other": 9,
+        "Office": 7,
+        "Warehouse/storage": 2
+      },
+      "top_primary_use": "Public services (28)",
+      "square_feet": {
+        "min": 356,
+        "p25": 3668,
+        "median": 7556,
+        "mean": 29712.2,
+        "p75": 19188,
+        "max": 875000
+      },
+      "year_built": {
+        "missing_count": 70,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1,
+        "median": 1.0,
+        "max": 2
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.5186,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.324,
+          "peak_margin_c": 0.1945,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.1131,
+          "diurnal_amp_c": 8.4055,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.3286,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.1899,
+          "peak_margin_c": 0.1388,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.0249,
+          "diurnal_amp_c": 8.3037,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 19,
+          "peak_mean_temp": 27.3921,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 27.2347,
+          "peak_margin_c": 0.1574,
+          "min_hour_utc": 11,
+          "min_mean_temp": 19.0544,
+          "diurnal_amp_c": 8.3377,
+          "offset_14": -5,
+          "offset_15": -4
+        },
+        "task_a_historical_offset": -5,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 18,
+        "summer_minus_winter_peak_h": -2
+      },
+      "weather_hours": {
+        "raw_train": 8784,
+        "raw_test": 17520,
+        "raw_total": 26304,
+        "missing_hours_train": 0,
+        "missing_hours_test": 0,
+        "missing_hours_total": 0,
+        "missing_hours_pct": 0.0,
+        "max_missing_ts_gap_h": 0
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -2.8,
+          "median": 23.9,
+          "mean": 22.74,
+          "max": 36.1,
+          "jan_mean": 15.55,
+          "jul_mean": 27.44,
+          "jul_minus_jan": 11.89,
+          "pct_below_0c": 0.02,
+          "pct_above_30c": 8.61,
+          "pct_exact_integer_c": 12.9
+        },
+        "dew_temperature_c": {
+          "min": -10.6,
+          "median": 18.9,
+          "max": 26.7
+        },
+        "sea_level_pressure_hpa": {
+          "min": 981.0,
+          "median": 1018.0,
+          "max": 1036.3
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 33.0,
+          "max": 597.0,
+          "trace_neg1_count": 1472,
+          "nonzero_pos_pct": 4.35
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 43.24,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.12,
+          "sea_level_pressure": 1.5,
+          "wind_direction": 2.76,
+          "wind_speed": 0.01
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 43.24,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.12,
+          "sea_level_pressure": 1.5,
+          "wind_direction": 2.76,
+          "wind_speed": 0.01
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.03,
+          "cloud_coverage": 43.25,
+          "dew_temperature": 0.03,
+          "precip_depth_1_hr": 0.13,
+          "sea_level_pressure": 1.52,
+          "wind_direction": 2.78,
+          "wind_speed": 0.03
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 3,
+          "cloud_coverage": 64,
+          "dew_temperature": 3,
+          "precip_depth_1_hr": 8,
+          "sea_level_pressure": 33,
+          "wind_direction": 4,
+          "wind_speed": 1
+        }
+      }
+    },
+    {
+      "site_id": 9,
+      "n_buildings": 124,
+      "primary_use_counts": {
+        "Education": 63,
+        "Lodging/residential": 19,
+        "Entertainment/public assembly": 18,
+        "Office": 17,
+        "Services": 5,
+        "Public services": 2
+      },
+      "top_primary_use": "Education (63)",
+      "square_feet": {
+        "min": 5682,
+        "p25": 43733,
+        "median": 102740,
+        "mean": 144874.2,
+        "p75": 207419,
+        "max": 745671
+      },
+      "year_built": {
+        "missing_count": 124,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 124,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 26.3959,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 26.2789,
+          "peak_margin_c": 0.117,
+          "min_hour_utc": 12,
+          "min_mean_temp": 17.3544,
+          "diurnal_amp_c": 9.0415,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 26.379,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 26.2495,
+          "peak_margin_c": 0.1295,
+          "min_hour_utc": 12,
+          "min_mean_temp": 17.1587,
+          "diurnal_amp_c": 9.2203,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 26.3847,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 26.2593,
+          "peak_margin_c": 0.1253,
+          "min_hour_utc": 12,
+          "min_mean_temp": 17.2243,
+          "diurnal_amp_c": 9.1604,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "task_a_historical_offset": -7,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 22,
+        "summer_jja_peak_utc": 21,
+        "summer_minus_winter_peak_h": -1
+      },
+      "weather_hours": {
+        "raw_train": 8780,
+        "raw_test": 17481,
+        "raw_total": 26261,
+        "missing_hours_train": 4,
+        "missing_hours_test": 39,
+        "missing_hours_total": 43,
+        "missing_hours_pct": 0.16,
+        "max_missing_ts_gap_h": 9
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -7.8,
+          "median": 22.8,
+          "mean": 21.33,
+          "max": 42.8,
+          "jan_mean": 10.96,
+          "jul_mean": 30.42,
+          "jul_minus_jan": 19.45,
+          "pct_below_0c": 0.7,
+          "pct_above_30c": 13.79,
+          "pct_exact_integer_c": 11.8
+        },
+        "dew_temperature_c": {
+          "min": -16.1,
+          "median": 16.7,
+          "max": 26.1
+        },
+        "sea_level_pressure_hpa": {
+          "min": 995.7,
+          "median": 1015.4,
+          "max": 1043.8
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 20.0,
+          "max": 363.0,
+          "trace_neg1_count": 1144,
+          "nonzero_pos_pct": 4.04
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.22,
+          "cloud_coverage": 42.51,
+          "dew_temperature": 0.66,
+          "precip_depth_1_hr": 0.27,
+          "sea_level_pressure": 3.04,
+          "wind_direction": 30.31,
+          "wind_speed": 1.33
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.39,
+          "cloud_coverage": 42.6,
+          "dew_temperature": 0.82,
+          "precip_depth_1_hr": 0.43,
+          "sea_level_pressure": 3.2,
+          "wind_direction": 30.42,
+          "wind_speed": 1.49
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.41,
+          "cloud_coverage": 42.6,
+          "dew_temperature": 0.85,
+          "precip_depth_1_hr": 0.45,
+          "sea_level_pressure": 3.22,
+          "wind_direction": 30.44,
+          "wind_speed": 1.52
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 21,
+          "cloud_coverage": 199,
+          "dew_temperature": 39,
+          "precip_depth_1_hr": 26,
+          "sea_level_pressure": 34,
+          "wind_direction": 23,
+          "wind_speed": 22
+        }
+      }
+    },
+    {
+      "site_id": 10,
+      "n_buildings": 30,
+      "primary_use_counts": {
+        "Education": 14,
+        "Office": 5,
+        "Entertainment/public assembly": 4,
+        "Other": 3,
+        "Lodging/residential": 3,
+        "Technology/science": 1
+      },
+      "top_primary_use": "Education (14)",
+      "square_feet": {
+        "min": 4482,
+        "p25": 26481,
+        "median": 59500,
+        "mean": 71152.6,
+        "p75": 93183,
+        "max": 213762
+      },
+      "year_built": {
+        "missing_count": 30,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "min": 1,
+        "median": 2.0,
+        "max": 6
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 16.3669,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 16.3052,
+          "peak_margin_c": 0.0617,
+          "min_hour_utc": 13,
+          "min_mean_temp": 7.3033,
+          "diurnal_amp_c": 9.0637,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 16.5459,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 16.4086,
+          "peak_margin_c": 0.1372,
+          "min_hour_utc": 13,
+          "min_mean_temp": 7.426,
+          "diurnal_amp_c": 9.1199,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 22,
+          "peak_mean_temp": 16.486,
+          "runner_up_hour_utc": 23,
+          "runner_up_mean_temp": 16.3742,
+          "peak_margin_c": 0.1119,
+          "min_hour_utc": 13,
+          "min_mean_temp": 7.385,
+          "diurnal_amp_c": 9.101,
+          "offset_14": -8,
+          "offset_15": -7
+        },
+        "task_a_historical_offset": -8,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 22,
+        "summer_jja_peak_utc": 23,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8782,
+        "raw_test": 17476,
+        "raw_total": 26258,
+        "missing_hours_train": 2,
+        "missing_hours_test": 44,
+        "missing_hours_total": 46,
+        "missing_hours_pct": 0.17,
+        "max_missing_ts_gap_h": 6
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -19.4,
+          "median": 10.6,
+          "mean": 11.7,
+          "max": 38.3,
+          "jan_mean": -2.14,
+          "jul_mean": 27.17,
+          "jul_minus_jan": 29.31,
+          "pct_below_0c": 15.95,
+          "pct_above_30c": 6.06,
+          "pct_exact_integer_c": 11.7
+        },
+        "dew_temperature_c": {
+          "min": -23.9,
+          "median": 0.0,
+          "max": 17.2
+        },
+        "sea_level_pressure_hpa": {
+          "min": 988.7,
+          "median": 1014.3,
+          "max": 1050.1
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 13.0,
+          "max": 102.0,
+          "trace_neg1_count": 1436,
+          "nonzero_pos_pct": 4.09
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.12,
+          "cloud_coverage": 28.68,
+          "dew_temperature": 0.13,
+          "precip_depth_1_hr": 0.25,
+          "sea_level_pressure": 1.88,
+          "wind_direction": 6.02,
+          "wind_speed": 0.75
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.3,
+          "cloud_coverage": 28.8,
+          "dew_temperature": 0.31,
+          "precip_depth_1_hr": 0.42,
+          "sea_level_pressure": 2.05,
+          "wind_direction": 6.18,
+          "wind_speed": 0.92
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.32,
+          "cloud_coverage": 28.83,
+          "dew_temperature": 0.33,
+          "precip_depth_1_hr": 0.45,
+          "sea_level_pressure": 2.08,
+          "wind_direction": 6.21,
+          "wind_speed": 0.95
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 11,
+          "cloud_coverage": 136,
+          "dew_temperature": 14,
+          "precip_depth_1_hr": 14,
+          "sea_level_pressure": 22,
+          "wind_direction": 16,
+          "wind_speed": 12
+        }
+      }
+    },
+    {
+      "site_id": 11,
+      "n_buildings": 5,
+      "primary_use_counts": {
+        "Education": 5
+      },
+      "top_primary_use": "Education (5)",
+      "square_feet": {
+        "min": 68030,
+        "p25": 81390,
+        "median": 93206,
+        "mean": 104563.4,
+        "p75": 127632,
+        "max": 152559
+      },
+      "year_built": {
+        "missing_count": 5,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 5,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 11.4574,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 11.3109,
+          "peak_margin_c": 0.1465,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.379,
+          "diurnal_amp_c": 7.0784,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 10.7174,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 10.5835,
+          "peak_margin_c": 0.1339,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.3176,
+          "diurnal_amp_c": 6.3999,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 10.9702,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 10.8325,
+          "peak_margin_c": 0.1377,
+          "min_hour_utc": 10,
+          "min_mean_temp": 4.3388,
+          "diurnal_amp_c": 6.6315,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 21,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8614,
+        "raw_test": 16573,
+        "raw_total": 25187,
+        "missing_hours_train": 170,
+        "missing_hours_test": 947,
+        "missing_hours_total": 1117,
+        "missing_hours_pct": 4.25,
+        "max_missing_ts_gap_h": 202
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -28.8,
+          "median": 7.7,
+          "mean": 7.57,
+          "max": 34.7,
+          "jan_mean": -7.17,
+          "jul_mean": 21.69,
+          "jul_minus_jan": 28.86,
+          "pct_below_0c": 28.39,
+          "pct_above_30c": 0.82,
+          "pct_exact_integer_c": 9.9
+        },
+        "dew_temperature_c": {
+          "min": -35.0,
+          "median": 2.5,
+          "max": 24.6
+        },
+        "sea_level_pressure_hpa": {
+          "min": 973.2,
+          "median": 1015.4,
+          "max": 1045.0
+        },
+        "precip_depth_1_hr_mm": {
+          "min": 2.0,
+          "median": 5.0,
+          "p99": 104.46,
+          "max": 278.0,
+          "trace_neg1_count": 0,
+          "nonzero_pos_pct": 100.0
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.0,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 0.29,
+          "precip_depth_1_hr": 89.96,
+          "sea_level_pressure": 0.2,
+          "wind_direction": 0.0,
+          "wind_speed": 0.0
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 4.25,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 4.53,
+          "precip_depth_1_hr": 90.39,
+          "sea_level_pressure": 4.44,
+          "wind_direction": 4.25,
+          "wind_speed": 4.25
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 4.27,
+          "cloud_coverage": 100.0,
+          "dew_temperature": 4.55,
+          "precip_depth_1_hr": 90.39,
+          "sea_level_pressure": 4.46,
+          "wind_direction": 4.27,
+          "wind_speed": 4.27
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 202,
+          "cloud_coverage": 26304,
+          "dew_temperature": 202,
+          "precip_depth_1_hr": 453,
+          "sea_level_pressure": 203,
+          "wind_direction": 202,
+          "wind_speed": 202
+        }
+      }
+    },
+    {
+      "site_id": 12,
+      "n_buildings": 36,
+      "primary_use_counts": {
+        "Education": 20,
+        "Office": 9,
+        "Retail": 3,
+        "Entertainment/public assembly": 2,
+        "Technology/science": 1,
+        "Public services": 1
+      },
+      "top_primary_use": "Education (20)",
+      "square_feet": {
+        "min": 3907,
+        "p25": 28277,
+        "median": 56978,
+        "mean": 79338.6,
+        "p75": 116762,
+        "max": 275610
+      },
+      "year_built": {
+        "missing_count": 36,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 27,
+        "missing_pct": 75.0,
+        "min": 1,
+        "median": 3.0,
+        "max": 4
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 12.2901,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 12.272,
+          "peak_margin_c": 0.0182,
+          "min_hour_utc": 4,
+          "min_mean_temp": 7.9321,
+          "diurnal_amp_c": 4.3581,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 12.4781,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 12.4373,
+          "peak_margin_c": 0.0408,
+          "min_hour_utc": 4,
+          "min_mean_temp": 7.9738,
+          "diurnal_amp_c": 4.5043,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 14,
+          "peak_mean_temp": 12.415,
+          "runner_up_hour_utc": 15,
+          "runner_up_mean_temp": 12.3818,
+          "peak_margin_c": 0.0332,
+          "min_hour_utc": 4,
+          "min_mean_temp": 7.9598,
+          "diurnal_amp_c": 4.4552,
+          "offset_14": 0,
+          "offset_15": 1
+        },
+        "task_a_historical_offset": 0,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 14,
+        "summer_jja_peak_utc": 15,
+        "summer_minus_winter_peak_h": 1
+      },
+      "weather_hours": {
+        "raw_train": 8755,
+        "raw_test": 17279,
+        "raw_total": 26034,
+        "missing_hours_train": 29,
+        "missing_hours_test": 241,
+        "missing_hours_total": 270,
+        "missing_hours_pct": 1.03,
+        "max_missing_ts_gap_h": 149
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -4.8,
+          "median": 10.0,
+          "mean": 9.96,
+          "max": 26.3,
+          "jan_mean": 5.76,
+          "jul_mean": 15.71,
+          "jul_minus_jan": 9.95,
+          "pct_below_0c": 1.94,
+          "pct_above_30c": 0.0,
+          "pct_exact_integer_c": 10.3
+        },
+        "dew_temperature_c": {
+          "min": -8.6,
+          "median": 7.0,
+          "max": 18.8
+        },
+        "sea_level_pressure_hpa": {
+          "min": 968.2,
+          "median": 1015.4,
+          "max": 1041.9
+        },
+        "precip_depth_1_hr_mm": null,
+        "missing_pct_raw": {
+          "air_temperature": 0.0,
+          "cloud_coverage": 0.44,
+          "dew_temperature": 0.0,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 0.33,
+          "wind_direction": 0.02,
+          "wind_speed": 0.0
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 1.03,
+          "cloud_coverage": 1.46,
+          "dew_temperature": 1.03,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 1.35,
+          "wind_direction": 1.04,
+          "wind_speed": 1.03
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 1.03,
+          "cloud_coverage": 1.46,
+          "dew_temperature": 1.03,
+          "precip_depth_1_hr": 100.0,
+          "sea_level_pressure": 1.35,
+          "wind_direction": 1.04,
+          "wind_speed": 1.03
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 149,
+          "cloud_coverage": 149,
+          "dew_temperature": 149,
+          "precip_depth_1_hr": 26304,
+          "sea_level_pressure": 149,
+          "wind_direction": 149,
+          "wind_speed": 149
+        }
+      }
+    },
+    {
+      "site_id": 13,
+      "n_buildings": 154,
+      "primary_use_counts": {
+        "Office": 75,
+        "Education": 25,
+        "Lodging/residential": 10,
+        "Entertainment/public assembly": 8,
+        "Parking": 7,
+        "Manufacturing/industrial": 6,
+        "Public services": 5,
+        "Services": 5,
+        "Healthcare": 4,
+        "Warehouse/storage": 4,
+        "Other": 3,
+        "Food sales and service": 1,
+        "Technology/science": 1
+      },
+      "top_primary_use": "Office (75)",
+      "square_feet": {
+        "min": 10385,
+        "p25": 53950,
+        "median": 89657,
+        "mean": 128342.1,
+        "p75": 156222,
+        "max": 861524
+      },
+      "year_built": {
+        "missing_count": 154,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 154,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 13.1738,
+          "runner_up_hour_utc": 20,
+          "runner_up_mean_temp": 13.0792,
+          "peak_margin_c": 0.0945,
+          "min_hour_utc": 11,
+          "min_mean_temp": 6.8749,
+          "diurnal_amp_c": 6.2989,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 12.0603,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 11.9784,
+          "peak_margin_c": 0.0819,
+          "min_hour_utc": 11,
+          "min_mean_temp": 5.6485,
+          "diurnal_amp_c": 6.4118,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 21,
+          "peak_mean_temp": 12.4321,
+          "runner_up_hour_utc": 22,
+          "runner_up_mean_temp": 12.3327,
+          "peak_margin_c": 0.0995,
+          "min_hour_utc": 11,
+          "min_mean_temp": 6.058,
+          "diurnal_amp_c": 6.3741,
+          "offset_14": -7,
+          "offset_15": -6
+        },
+        "task_a_historical_offset": -7,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 21,
+        "summer_jja_peak_utc": 21,
+        "summer_minus_winter_peak_h": 0
+      },
+      "weather_hours": {
+        "raw_train": 8783,
+        "raw_test": 17519,
+        "raw_total": 26302,
+        "missing_hours_train": 1,
+        "missing_hours_test": 1,
+        "missing_hours_total": 2,
+        "missing_hours_pct": 0.01,
+        "max_missing_ts_gap_h": 1
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -28.9,
+          "median": 10.0,
+          "mean": 9.12,
+          "max": 37.8,
+          "jan_mean": -7.52,
+          "jul_mean": 23.95,
+          "jul_minus_jan": 31.48,
+          "pct_below_0c": 25.97,
+          "pct_above_30c": 1.48,
+          "pct_exact_integer_c": 11.5
+        },
+        "dew_temperature_c": {
+          "min": -31.7,
+          "median": 2.8,
+          "max": 25.6
+        },
+        "sea_level_pressure_hpa": {
+          "min": 981.6,
+          "median": 1016.1,
+          "max": 1046.5
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 22.0,
+          "max": 434.0,
+          "trace_neg1_count": 2086,
+          "nonzero_pos_pct": 6.07
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 49.78,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 2.11,
+          "sea_level_pressure": 1.23,
+          "wind_direction": 2.56,
+          "wind_speed": 0.01
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.02,
+          "cloud_coverage": 49.78,
+          "dew_temperature": 0.02,
+          "precip_depth_1_hr": 2.12,
+          "sea_level_pressure": 1.24,
+          "wind_direction": 2.57,
+          "wind_speed": 0.02
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.05,
+          "cloud_coverage": 49.79,
+          "dew_temperature": 0.05,
+          "precip_depth_1_hr": 2.14,
+          "sea_level_pressure": 1.27,
+          "wind_direction": 2.59,
+          "wind_speed": 0.05
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 1,
+          "cloud_coverage": 94,
+          "dew_temperature": 1,
+          "precip_depth_1_hr": 186,
+          "sea_level_pressure": 2,
+          "wind_direction": 4,
+          "wind_speed": 1
+        }
+      }
+    },
+    {
+      "site_id": 14,
+      "n_buildings": 102,
+      "primary_use_counts": {
+        "Office": 38,
+        "Education": 26,
+        "Healthcare": 10,
+        "Entertainment/public assembly": 10,
+        "Lodging/residential": 9,
+        "Public services": 7,
+        "Food sales and service": 2
+      },
+      "top_primary_use": "Office (38)",
+      "square_feet": {
+        "min": 8836,
+        "p25": 42802,
+        "median": 69256,
+        "mean": 95111.4,
+        "p75": 121122,
+        "max": 442438
+      },
+      "year_built": {
+        "missing_count": 102,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "floor_count": {
+        "missing_count": 102,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 17.4672,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 17.4377,
+          "peak_margin_c": 0.0295,
+          "min_hour_utc": 10,
+          "min_mean_temp": 9.5167,
+          "diurnal_amp_c": 7.9505,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 16.7049,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 16.5661,
+          "peak_margin_c": 0.1388,
+          "min_hour_utc": 10,
+          "min_mean_temp": 9.8255,
+          "diurnal_amp_c": 6.8795,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 16.9595,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 16.8574,
+          "peak_margin_c": 0.102,
+          "min_hour_utc": 10,
+          "min_mean_temp": 9.7226,
+          "diurnal_amp_c": 7.2369,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 20,
+        "summer_minus_winter_peak_h": 0
+      },
+      "weather_hours": {
+        "raw_train": 8777,
+        "raw_test": 17516,
+        "raw_total": 26293,
+        "missing_hours_train": 7,
+        "missing_hours_test": 4,
+        "missing_hours_total": 11,
+        "missing_hours_pct": 0.04,
+        "max_missing_ts_gap_h": 6
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -17.2,
+          "median": 13.3,
+          "mean": 13.11,
+          "max": 35.6,
+          "jan_mean": 0.69,
+          "jul_mean": 25.05,
+          "jul_minus_jan": 24.36,
+          "pct_below_0c": 10.15,
+          "pct_above_30c": 2.87,
+          "pct_exact_integer_c": 11.3
+        },
+        "dew_temperature_c": {
+          "min": -26.1,
+          "median": 7.2,
+          "max": 25.6
+        },
+        "sea_level_pressure_hpa": {
+          "min": 982.6,
+          "median": 1016.6,
+          "max": 1043.4
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": 0.0,
+          "p99": 28.0,
+          "max": 394.0,
+          "trace_neg1_count": 1545,
+          "nonzero_pos_pct": 6.92
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.01,
+          "cloud_coverage": 42.27,
+          "dew_temperature": 0.01,
+          "precip_depth_1_hr": 0.49,
+          "sea_level_pressure": 1.35,
+          "wind_direction": 2.92,
+          "wind_speed": 0.19
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 0.05,
+          "cloud_coverage": 42.3,
+          "dew_temperature": 0.05,
+          "precip_depth_1_hr": 0.54,
+          "sea_level_pressure": 1.39,
+          "wind_direction": 2.96,
+          "wind_speed": 0.24
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 0.07,
+          "cloud_coverage": 42.31,
+          "dew_temperature": 0.07,
+          "precip_depth_1_hr": 0.56,
+          "sea_level_pressure": 1.41,
+          "wind_direction": 2.98,
+          "wind_speed": 0.25
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 7,
+          "cloud_coverage": 117,
+          "dew_temperature": 7,
+          "precip_depth_1_hr": 23,
+          "sea_level_pressure": 7,
+          "wind_direction": 7,
+          "wind_speed": 7
+        }
+      }
+    },
+    {
+      "site_id": 15,
+      "n_buildings": 124,
+      "primary_use_counts": {
+        "Education": 46,
+        "Lodging/residential": 29,
+        "Office": 19,
+        "Entertainment/public assembly": 16,
+        "Public services": 6,
+        "Manufacturing/industrial": 3,
+        "Utility": 2,
+        "Technology/science": 1,
+        "Religious worship": 1,
+        "Healthcare": 1
+      },
+      "top_primary_use": "Education (46)",
+      "square_feet": {
+        "min": 4071,
+        "p25": 30826,
+        "median": 65831,
+        "mean": 83921.4,
+        "p75": 124768,
+        "max": 322341
+      },
+      "year_built": {
+        "missing_count": 11,
+        "missing_pct": 8.87,
+        "min": 1902,
+        "median": 1964.0,
+        "max": 2014
+      },
+      "floor_count": {
+        "missing_count": 124,
+        "missing_pct": 100.0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "timezone_audit": {
+        "train_2016": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 13.5882,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 13.4925,
+          "peak_margin_c": 0.0957,
+          "min_hour_utc": 10,
+          "min_mean_temp": 5.7857,
+          "diurnal_amp_c": 7.8025,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "test_2017_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 12.4211,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 12.3676,
+          "peak_margin_c": 0.0535,
+          "min_hour_utc": 10,
+          "min_mean_temp": 6.0559,
+          "diurnal_amp_c": 6.3652,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "combined_2016_2018": {
+          "peak_hour_utc": 20,
+          "peak_mean_temp": 12.8041,
+          "runner_up_hour_utc": 19,
+          "runner_up_mean_temp": 12.7398,
+          "peak_margin_c": 0.0643,
+          "min_hour_utc": 10,
+          "min_mean_temp": 5.9665,
+          "diurnal_amp_c": 6.8375,
+          "offset_14": -6,
+          "offset_15": -5
+        },
+        "task_a_historical_offset": -6,
+        "matches_task_a_historical": true,
+        "train_equals_combined_peak": true,
+        "winter_djf_peak_utc": 20,
+        "summer_jja_peak_utc": 20,
+        "summer_minus_winter_peak_h": 0
+      },
+      "weather_hours": {
+        "raw_train": 8454,
+        "raw_test": 17201,
+        "raw_total": 25655,
+        "missing_hours_train": 330,
+        "missing_hours_test": 319,
+        "missing_hours_total": 649,
+        "missing_hours_pct": 2.47,
+        "max_missing_ts_gap_h": 14
+      },
+      "weather_stats": {
+        "air_temperature_c": {
+          "min": -23.9,
+          "median": 9.4,
+          "mean": 9.08,
+          "max": 34.4,
+          "jan_mean": -3.31,
+          "jul_mean": 21.33,
+          "jul_minus_jan": 24.64,
+          "pct_below_0c": 22.07,
+          "pct_above_30c": 0.73,
+          "pct_exact_integer_c": 13.9
+        },
+        "dew_temperature_c": {
+          "min": -26.7,
+          "median": 5.0,
+          "max": 24.4
+        },
+        "sea_level_pressure_hpa": {
+          "min": 984.5,
+          "median": 1017.3,
+          "max": 1044.6
+        },
+        "precip_depth_1_hr_mm": {
+          "min": -1.0,
+          "median": -1.0,
+          "p99": 61.0,
+          "max": 442.0,
+          "trace_neg1_count": 3987,
+          "nonzero_pos_pct": 32.07
+        },
+        "missing_pct_raw": {
+          "air_temperature": 0.04,
+          "cloud_coverage": 55.99,
+          "dew_temperature": 0.05,
+          "precip_depth_1_hr": 77.12,
+          "sea_level_pressure": 5.68,
+          "wind_direction": 2.62,
+          "wind_speed": 0.16
+        },
+        "missing_pct_unshifted_grid": {
+          "air_temperature": 2.51,
+          "cloud_coverage": 57.07,
+          "dew_temperature": 2.52,
+          "precip_depth_1_hr": 77.69,
+          "sea_level_pressure": 8.01,
+          "wind_direction": 5.03,
+          "wind_speed": 2.62
+        },
+        "missing_pct_shifted_grid": {
+          "air_temperature": 2.52,
+          "cloud_coverage": 57.07,
+          "dew_temperature": 2.53,
+          "precip_depth_1_hr": 77.69,
+          "sea_level_pressure": 8.01,
+          "wind_direction": 5.04,
+          "wind_speed": 2.63
+        },
+        "max_consecutive_na_unshifted_grid_h": {
+          "air_temperature": 14,
+          "cloud_coverage": 166,
+          "dew_temperature": 14,
+          "precip_depth_1_hr": 292,
+          "sea_level_pressure": 277,
+          "wind_direction": 14,
+          "wind_speed": 14
+        }
+      }
+    }
+  ],
+  "holiday_country_mapping_audit": {
+    "verdict": "DROP_OR_DO_NOT_HARDCODE_COUNTRY_HOLIDAYS_WITHOUT_PRIMARY_SOURCE",
+    "recommended_decision": "DROP site-specific country holidays from default C05 pipeline (no official country/city column exists in Kaggle files); implement dataset-verifiable operating-schedule features in C05 (hour-of-week 0-167, weekday/weekend, operating-hour windows). Any country-holiday ablation would require citing and verifying a primary external source (recorded in DECISIONS.md) and tagging as EXTERNAL-PRIOR.",
+    "official_kaggle_files_contain_country_or_city": false,
+    "verifiable_from_raw_data": {
+      "hemisphere": "All 16 sites are Northern Hemisphere (July mean air_temperature strictly exceeds January mean by +6.3C [Site 4] to +31.4C [Site 13]).",
+      "utc_longitude_bands": {
+        "utc_0_band_western_europe": [
+          1,
+          5,
+          12
+        ],
+        "utc_minus_5_to_6_band_eastern_na": [
+          0,
+          3,
+          6,
+          7,
+          8,
+          11,
+          14,
+          15
+        ],
+        "utc_minus_7_band_central_na": [
+          9,
+          13
+        ],
+        "utc_minus_8_to_9_band_mountain_pacific_na": [
+          2,
+          4,
+          10
+        ]
+      },
+      "identical_weather_stations": [
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "non_official_external_clues_observed": [
+        "PROJECT_CONTRACT.md L37 notes Site 0 meters 0 & 1 are measured in kBTU (US customary unit; does not label the other 15 sites).",
+        "Sites 0, 2, 3, 4, 6, 8, 9, 10, 13, 14, 15 (11 sites) have whole-F -> 0.1C rounding signature (tenths digit .5 count is 0 on S4/6/9/10/13/14/15 and 1 [0.004%] on S0/2/3/8 across 2016-2018, vs ~10% on SI sites 1/7/11/12) and NOAA trace precip (-1) entries.",
+        "Sites 7 & 11 (identical weather station) have native SI 0.1C reporting (all tenths 0..9 present), peak 20 UTC (-6h), Jan mean -7.2C, min -28.8C, and 90.4% missing precip_depth_1_hr where 100% of non-null entries are >0 (0 zero, 0 trace). Note Site 15 also has 0 zero precip entries (3,987 trace -1 + 1,882 >0, 77.7% NaN).",
+        "Sites 1, 5, 12 peak at 14 UTC (0h), maritime mild climate (Jan +5.7..+6.2C, Jul +15.7..+19.9C), 100% missing precip_depth_1_hr; Sites 1 & 12 use native SI 0.1C while Site 5 uses 100% integer C with 100% missing sea_level_pressure.",
+        "These are secondary meteorological-reporting clues only — NOT official country/province labels; they cannot distinguish UK vs Ireland vs Portugal, England vs Scotland bank holidays, or Canadian provinces/US states."
+      ],
+      "air_temp_unit_clues_2016_2018": {
+        "fahrenheit_to_celsius_signature_no_point5": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          8,
+          9,
+          10,
+          13,
+          14,
+          15
+        ],
+        "note_cnt_5": "Sites 4,6,9,10,13,14,15 have cnt_5=0; Sites 0,2,3,8 have cnt_5=1 out of ~26,200 rows (0.004%) vs 2,501-2,696 (~10%) on native SI sites 1,7,11,12.",
+        "native_si_0p1c_all_tenths_present": [
+          1,
+          7,
+          11,
+          12
+        ],
+        "native_si_integer_c_only": [
+          5
+        ]
+      }
+    },
+    "unverifiable_from_raw_data": [
+      "Exact country label per site_id (e.g., Site 1 vs Site 5 vs Site 12: UK vs Ireland; Site 7/11: Canada vs northern US; provincial/state holidays such as Quebec vs Ontario, England vs Scotland, US state/university academic calendars).",
+      "DST switchover dates and whether each site's building meter stayed on standard time vs shifted for DST.",
+      "Exact institution type / academic break calendar (Education is 549/1,449 = 37.9% of buildings; university breaks vary by campus, not just federal holidays)."
+    ]
+  },
+  "decisions_md_ab_facts": {
+    "historical_scores": {
+      "A00": {
+        "rmsle": 1.011991,
+        "rmsle_all_rows": 1.058076,
+        "features": "AFeatures (14 cols)",
+        "data": "raw",
+        "cleaning": "none"
+      },
+      "A09": {
+        "rmsle": 1.006458,
+        "rmsle_all_rows": 1.052719,
+        "delta_vs_A00": -0.005533,
+        "features": "AFeatures (18 cols)",
+        "data": "prepare_weather+prepare_building",
+        "cleaning": "none"
+      },
+      "B00": {
+        "rmsle": 1.017312,
+        "rmsle_all_rows": 1.06777,
+        "features": "BasicFeatures (7 cols)",
+        "data": "prepare_weather+prepare_building",
+        "cleaning": "none"
+      },
+      "B03a": {
+        "rmsle": 0.947184,
+        "rmsle_all_rows": 1.164176,
+        "delta_vs_B00": -0.070128,
+        "features": "BasicFeatures (7 cols)",
+        "data": "prepare_weather+prepare_building",
+        "cleaning": "Rule 3 strict"
+      },
+      "B05": {
+        "rmsle": 0.947198,
+        "rmsle_all_rows": 1.165051,
+        "delta_vs_B00": -0.070114,
+        "features": "BasicFeatures (7 cols)",
+        "data": "prepare_weather+prepare_building",
+        "cleaning": "Rule 1 + Rule 3 strict (433,987 rows = 2.15%)"
+      }
+    },
+    "baseline_gaps": {
+      "B00_minus_A00": 0.005321,
+      "B00_minus_A09": 0.010854,
+      "missing_true_raw_basic_baseline": true,
+      "note": "B05 (0.947198) is worse than A09 (1.006458) on M2 (+0.005858) and M3 (+0.004938) due to BasicFeatures dropping 11 cols from AFeatures."
+    },
+    "site0_m0_nonzero_micro_check": {
+      "total_rows_lt_2016_05_21": 348560,
+      "data_eng_W0_zero_rows": 344577,
+      "data_eng_W0_nonzero_rows": 3983,
+      "task_B_md_L137_claimed_leftover": 3989,
+      "diff_rows": 6,
+      "likely_explanation": "3,983 non-zero rows + 6 zero rows falling inside the ~7 hours (<80% zero_frac) during early-May meter commissioning (3,384h total vs 3,377h flagged in task_B.md L37). Verify in Wave 1 without assuming."
+    },
+    "key_missing_files": [
+      "task_B/results/ablation_B_details.csv (breaks task_B.py:load_b00_reference -> pending_b00)",
+      "Optional Task A per-meter JSON (--details-path)",
+      "Unrun B05b entry in cleaning.py:ABLATION_REGISTRY",
+      "EDA/plotting scripts (except plot_temperature_alignment in data.py)"
+    ],
+    "key_portability_and_policy_items": [
+      "scikit-learn imported at top level in data.py (omitted in PROJECT_CONTRACT.md L59)",
+      "ctypes.windll in task_A.py / task_B.py get_ram_info() (caught by try/except -> safe degradation on macOS)",
+      "Non-contract helpers/kwargs: prepare_weather(..., verbose=False), validate_weather, validate_building, get_ablation_clean_fn",
+      "Hardcoded A00_REF_SCORES in task_A.py",
+      "Decision rule mismatch: task_A.py delta < 0 vs task_B.py delta <= -0.0005",
+      "Hardcoded 4-meter / 16-fold loops in both scripts",
+      "CRLF line endings in historical ablation_A.csv and ablation_B.csv",
+      "Rule 3 dt!=1h break can truncate M1-M3 seasonal zero spells at held-out CV month boundaries into <=168h stubs",
+      "A01 and A03 set build_grid=True in code (A03 requires it for wind_direction 5.34% >= 5% and non-NaN int8 flags)"
+    ]
+  }
+}

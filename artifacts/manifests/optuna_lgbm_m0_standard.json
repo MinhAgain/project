@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "model_type": "lgbm",
+  "meter": 0,
+  "profile": "standard",
+  "study_name": "ashrae_standard_lgbm_m0",
+  "storage_db": "<REPO_ROOT>/data/cache/standard/optuna/lgbm_m0.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 6,
+    "complete": 4,
+    "pruned": 2,
+    "fail": 0
+  },
+  "best_trial_number": 2,
+  "best_value": 0.4728999123074018,
+  "best_params": {
+    "learning_rate": 0.07767343736310288,
+    "num_leaves": 223,
+    "max_depth": 16,
+    "min_child_samples": 110,
+    "subsample": 0.7999999999999999,
+    "colsample_bytree": 0.65,
+    "reg_alpha": 3.0592644736118975,
+    "reg_lambda": 0.20116451331203475
+  },
+  "best_fold_iterations": [
+    29,
+    99,
+    157,
+    131
+  ],
+  "runtime_sec": 680.577,
+  "peak_ram_gib": 2.917,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.47957065346929323,
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "max_depth": -1,
+        "min_child_samples": 50,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 1.0
+      },
+      "duration_sec": 85.04,
+      "user_attrs": {
+        "fold_best_iterations": [
+          47,
+          352,
+          351,
+          286
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 0.4745256755995012,
+      "params": {
+        "learning_rate": 0.04331752496177168,
+        "num_leaves": 255,
+        "max_depth": -1,
+        "min_child_samples": 30,
+        "subsample": 0.95,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 3.540362888980227,
+        "reg_lambda": 0.11086481537808857
+      },
+      "duration_sec": 176.873,
+      "user_attrs": {
+        "fold_best_iterations": [
+          50,
+          194,
+          152,
+          432
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 0.4728999123074018,
+      "params": {
+        "learning_rate": 0.07767343736310288,
+        "num_leaves": 223,
+        "max_depth": 16,
+        "min_child_samples": 110,
+        "subsample": 0.7999999999999999,
+        "colsample_bytree": 0.65,
+        "reg_alpha": 3.0592644736118975,
+        "reg_lambda": 0.20116451331203475
+      },
+      "duration_sec": 105.494,
+      "user_attrs": {
+        "fold_best_iterations": [
+          29,
+          99,
+          157,
+          131
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "PRUNED",
+      "value": 0.4755372921018204,
+      "params": {
+        "learning_rate": 0.039954503691258185,
+        "num_leaves": 127,
+        "max_depth": 10,
+        "min_child_samples": 120,
+        "subsample": 0.7,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.8526206184364576,
+        "reg_lambda": 0.13853458335022473
+      },
+      "duration_sec": 115.619,
+      "user_attrs": {
+        "fold_best_iterations": [
+          57,
+          334,
+          194,
+          273
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "value": 0.4743289941219868,
+      "params": {
+        "learning_rate": 0.07608811483056598,
+        "num_leaves": 255,
+        "max_depth": -1,
+        "min_child_samples": 100,
+        "subsample": 0.7,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.17194260557609198,
+        "reg_lambda": 9.522789373489427
+      },
+      "duration_sec": 79.584,
+      "user_attrs": {
+        "fold_best_iterations": [
+          29,
+          95,
+          99,
+          55
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "state": "PRUNED",
+      "value": 0.48554195106330006,
+      "params": {
+        "learning_rate": 0.03866815363240393,
+        "num_leaves": 191,
+        "max_depth": 12,
+        "min_child_samples": 180,
+        "subsample": 0.8999999999999999,
+        "colsample_bytree": 0.95,
+        "reg_alpha": 4.474136752138244,
+        "reg_lambda": 2.0002529412259396
+      },
+      "duration_sec": 114.976,
+      "user_attrs": {
+        "fold_best_iterations": [
+          53,
+          208,
+          139,
+          93
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T20:57:46Z"
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "model_type": "lgbm",
+  "meter": 2,
+  "profile": "smoke",
+  "study_name": "ashrae_smoke_lgbm_m2",
+  "storage_db": "<REPO_ROOT>/data/cache/smoke/optuna/lgbm_m2.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 2,
+    "complete": 2,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 0,
+  "best_value": 0.883526520768635,
+  "best_params": {
+    "learning_rate": 0.08926135136514501,
+    "num_leaves": 47,
+    "max_depth": -1,
+    "min_child_samples": 90,
+    "subsample": 0.8,
+    "colsample_bytree": 0.9,
+    "reg_alpha": 6.951922161731077,
+    "reg_lambda": 0.32160291554299053
+  },
+  "best_fold_iterations": [
+    30,
+    30,
+    30,
+    30
+  ],
+  "runtime_sec": 2.83,
+  "peak_ram_gib": 1.009,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.883526520768635,
+      "params": {
+        "learning_rate": 0.08926135136514501,
+        "num_leaves": 47,
+        "max_depth": -1,
+        "min_child_samples": 90,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 6.951922161731077,
+        "reg_lambda": 0.32160291554299053
+      },
+      "duration_sec": 1.43,
+      "user_attrs": {
+        "fold_best_iterations": [
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.2057562231701553,
+      "params": {
+        "learning_rate": 0.04303358838238903,
+        "num_leaves": 47,
+        "max_depth": 6,
+        "min_child_samples": 60,
+        "subsample": 0.85,
+        "colsample_bytree": 0.65,
+        "reg_alpha": 0.06836223946078138,
+        "reg_lambda": 7.667408223361991
+      },
+      "duration_sec": 1.199,
+      "user_attrs": {
+        "fold_best_iterations": [
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T18:58:54Z"
+}

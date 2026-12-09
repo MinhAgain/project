@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "D06",
+  "phase": "phase_04_ensemble",
+  "description": "Per-meter selected ensemble / best-single (cross-fitted OOF gate over D01,D02,D03,D04,D05; sel_cv=0.861524)",
+  "reference_id": "D00",
+  "dataset_fingerprint": {
+    "combined_sha256": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+    "source": "wave0_audit_cache_size_matched",
+    "data_dir": "<REPO_ROOT>/data/raw",
+    "files": {
+      "building_metadata.csv": {
+        "size_bytes": 45527,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "sample_submission.csv": {
+        "size_bytes": 447562511,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "test.csv": {
+        "size_bytes": 1462461085,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "train.csv": {
+        "size_bytes": 678616640,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_test.csv": {
+        "size_bytes": 14787908,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_train.csv": {
+        "size_bytes": 7450075,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "verified_via": "wave0_audit_cache_size_matched"
+      }
+    }
+  },
+  "code_version": {
+    "combined_sha256": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "models.py": "150c03d48fbf237eada31b524c188dd692de50588c49aeba31c1f45d4b320dea",
+      "pipeline.py": "291c2ca48c6daf88b756d5c7ea712edd2b603b64924beea264eabad86ae1c879",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621"
+    }
+  },
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "feature_schema": {
+    "selected_meta": {
+      "source": "file",
+      "path": "<REPO_ROOT>/results/selected_features_smoke.json",
+      "selected_exp_id": "C07",
+      "schema_version": "1.0",
+      "profile_in_file": "smoke",
+      "accepted_groups": [
+        "C02"
+      ],
+      "rejected_groups": [
+        "C01",
+        "C03",
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "n_features": 19,
+      "file_sha256": "27025271b2ab68737a882f6c4fc42cacaa1938c66de6a6d05bbe9d5b4b5140b8"
+    },
+    "n_features": 19
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total": 608203,
+    "masked_kept": 584458,
+    "masked_excluded": 23745
+  },
+  "profile": "smoke",
+  "status": "PASS",
+  "rmsle_masked": 0.8662048763102034,
+  "rmsle_all_rows": 1.3812826087912788,
+  "rmsle_by_meter": {
+    "0": 0.48836672287151933,
+    "1": 1.2007864372921189,
+    "2": 0.8835265207686348,
+    "3": 0.7596564598289255
+  },
+  "rmsle_by_fold": {
+    "0": 0.8319813745829093,
+    "1": 0.7107947062264165,
+    "2": 0.9168981985966128,
+    "3": 0.9738761320385002
+  },
+  "pooled_oof_rmsle": 0.8662048763102034,
+  "delta_vs_ref": -0.09899574044364734,
+  "runtime_sec": 0.465,
+  "peak_ram_gib": 0.2999,
+  "params": {
+    "candidates": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "best_single_global_exp": "D01",
+    "best_single_global_rmsle": 0.8860743672718625,
+    "delta_vs_best_single": -0.01986949096165913,
+    "equal_blend_rmsle": 0.946773231346333,
+    "selection_cv_blend_rmsle": 0.8615238824927829,
+    "cross_fitted_blend_rmsle": 0.8662048763102034,
+    "by_meter_selection": {
+      "0": {
+        "selected_mode": "cross_fitted_mean_blend",
+        "selected_active_weights": {
+          "D01": 1.8035207689759587e-16,
+          "D02": 5.263173575785407e-17,
+          "D03": 0.3263858824220426,
+          "D04": 0.6736141175779572,
+          "D05": 1.3494020268907866e-17
+        },
+        "best_single_exp": "D04",
+        "best_single_rmsle": 0.4958618406769232,
+        "cross_fitted_rmsle": 0.48836672287151933,
+        "selection_cv_rmsle": 0.47402024291276773
+      },
+      "1": {
+        "selected_mode": "cross_fitted_mean_blend",
+        "selected_active_weights": {
+          "D01": 0.8178539598262047,
+          "D02": 6.589915796017719e-17,
+          "D03": 1.9762799152653346e-17,
+          "D04": 1.755443038699682e-17,
+          "D05": 0.18214604017379532
+        },
+        "best_single_exp": "D01",
+        "best_single_rmsle": 1.201670278321617,
+        "cross_fitted_rmsle": 1.2007864372921189,
+        "selection_cv_rmsle": 1.1995227078294712
+      },
+      "2": {
+        "selected_mode": "single_best",
+        "selected_active_weights": {
+          "D04": 1.0
+        },
+        "best_single_exp": "D04",
+        "best_single_rmsle": 0.8835265207686348,
+        "cross_fitted_rmsle": 0.8835265207686348,
+        "selection_cv_rmsle": 0.8835265207686361
+      },
+      "3": {
+        "selected_mode": "cross_fitted_mean_blend",
+        "selected_active_weights": {
+          "D01": 6.498924539915052e-18,
+          "D02": 2.017014827396505e-19,
+          "D03": 0.016858725715352005,
+          "D04": 0.44772026974715606,
+          "D05": 0.535421004537492
+        },
+        "best_single_exp": "D05",
+        "best_single_rmsle": 0.7722230857389825,
+        "cross_fitted_rmsle": 0.7596564598289255,
+        "selection_cv_rmsle": 0.7528704013669966
+      }
+    },
+    "decision_detail": {
+      "decision": "accept",
+      "delta_vs_ref": -0.09899574044364734,
+      "meters_not_worse": 4,
+      "meters_compared": 4,
+      "required_not_worse": 3,
+      "significant_0005": true,
+      "meter_deltas": {
+        "0": -0.10592491220832939,
+        "1": -0.0803836433142433,
+        "2": -0.12978088136073385,
+        "3": -0.17661368954457146
+      }
+    }
+  },
+  "decision": "accept",
+  "artifact_paths": {
+    "ensemble_weights_json": "<REPO_ROOT>/results/ensemble_weights_smoke.json",
+    "ablation_csv": "<REPO_ROOT>/results/ablation_D_smoke.csv",
+    "details_csv": "<REPO_ROOT>/results/ablation_D_details_smoke.csv",
+    "oof_m0": "<REPO_ROOT>/data/cache/smoke/oof/D06_m0_oof.npy",
+    "oof_selcv_m0": "<REPO_ROOT>/data/cache/smoke/oof/D06_selcv_m0_oof.npy",
+    "oof_m1": "<REPO_ROOT>/data/cache/smoke/oof/D06_m1_oof.npy",
+    "oof_selcv_m1": "<REPO_ROOT>/data/cache/smoke/oof/D06_selcv_m1_oof.npy",
+    "oof_m2": "<REPO_ROOT>/data/cache/smoke/oof/D06_m2_oof.npy",
+    "oof_selcv_m2": "<REPO_ROOT>/data/cache/smoke/oof/D06_selcv_m2_oof.npy",
+    "oof_m3": "<REPO_ROOT>/data/cache/smoke/oof/D06_m3_oof.npy",
+    "oof_selcv_m3": "<REPO_ROOT>/data/cache/smoke/oof/D06_selcv_m3_oof.npy"
+  },
+  "protocol_tag": "selection_cv_cross_fitted_weights",
+  "notes": "Blend weights are cross-fitted across folds (no same-OOF weight optimism), but base GBDT component OOFs used outer-validation early stopping (selection_cv, DEC-006).",
+  "created_at_utc": "2026-12-08T23:51:03Z",
+  "updated_at_utc": "2026-12-08T23:51:03Z"
+}

@@ -1,0 +1,515 @@
+{
+  "schema_version": "1.0",
+  "profile": "standard",
+  "experiments": {
+    "D04": {
+      "model_type": "lgbm",
+      "is_tuned": true,
+      "by_meter": {
+        "0": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.07767343736310288,
+            "num_leaves": 223,
+            "max_depth": 16,
+            "min_child_samples": 110,
+            "subsample": 0.7999999999999999,
+            "colsample_bytree": 0.65,
+            "reg_alpha": 3.0592644736118975,
+            "reg_lambda": 0.20116451331203475
+          },
+          "optuna_best_value": 0.4728999123074018,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 6,
+            "complete": 4,
+            "pruned": 2,
+            "fail": 0
+          },
+          "best_iterations": [
+            29,
+            99,
+            157,
+            131
+          ]
+        },
+        "1": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.033583882556673675,
+            "num_leaves": 175,
+            "max_depth": 16,
+            "min_child_samples": 130,
+            "subsample": 0.85,
+            "colsample_bytree": 0.55,
+            "reg_alpha": 3.6687414814014145,
+            "reg_lambda": 0.7235145726456671
+          },
+          "optuna_best_value": 1.0063265870540195,
+          "optuna_best_trial": 1,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            997,
+            985,
+            1000,
+            999
+          ]
+        },
+        "2": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.046883244877602315,
+            "num_leaves": 223,
+            "max_depth": -1,
+            "min_child_samples": 30,
+            "subsample": 0.8999999999999999,
+            "colsample_bytree": 0.55,
+            "reg_alpha": 4.413057909649399,
+            "reg_lambda": 3.8016144747106226
+          },
+          "optuna_best_value": 1.0791003011634692,
+          "optuna_best_trial": 4,
+          "optuna_counts": {
+            "total": 5,
+            "complete": 5,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            414,
+            353,
+            998,
+            200
+          ]
+        },
+        "3": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.05676028388169123,
+            "num_leaves": 255,
+            "max_depth": 16,
+            "min_child_samples": 130,
+            "subsample": 0.7999999999999999,
+            "colsample_bytree": 0.65,
+            "reg_alpha": 2.548498420235706,
+            "reg_lambda": 0.17568115270140133
+          },
+          "optuna_best_value": 1.1790562245255543,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 5,
+            "complete": 4,
+            "pruned": 1,
+            "fail": 0
+          },
+          "best_iterations": [
+            203,
+            556,
+            277,
+            143
+          ]
+        }
+      },
+      "source_note": "optuna_standard_trials8_folds0123"
+    },
+    "D05": {
+      "model_type": "catboost",
+      "is_tuned": true,
+      "by_meter": {
+        "0": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.13427403645830358,
+            "depth": 8,
+            "l2_leaf_reg": 5.059143643296369,
+            "random_strength": 0.3051561696410235,
+            "bagging_temperature": 0.18719342440344316,
+            "extra_params": {
+              "rsm": 0.75,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 0.48611697180633473,
+          "optuna_best_trial": 1,
+          "optuna_counts": {
+            "total": 2,
+            "complete": 2,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            178,
+            230,
+            450,
+            450
+          ]
+        },
+        "1": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.1,
+            "depth": 7,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 1.0,
+            "bagging_temperature": 0.5,
+            "extra_params": {
+              "rsm": 0.8,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.1104219979046166,
+          "optuna_best_trial": 0,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            448,
+            450,
+            450,
+            447
+          ]
+        },
+        "2": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.1,
+            "depth": 7,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 1.0,
+            "bagging_temperature": 0.5,
+            "extra_params": {
+              "rsm": 0.8,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.153080994732041,
+          "optuna_best_trial": 0,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            313,
+            450,
+            450,
+            450
+          ]
+        },
+        "3": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.10408157353890873,
+            "depth": 8,
+            "l2_leaf_reg": 3.574171634985735,
+            "random_strength": 1.0670892218007335,
+            "bagging_temperature": 0.33920064783740084,
+            "extra_params": {
+              "rsm": 0.7,
+              "max_ctr_complexity": 2,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.2037920065801817,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 4,
+            "complete": 4,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            295,
+            450,
+            450,
+            449
+          ]
+        }
+      },
+      "source_note": "optuna_standard_trials5_folds0123"
+    }
+  },
+  "by_model_type": {
+    "lgbm": {
+      "source_exp": "D04",
+      "by_meter": {
+        "0": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.07767343736310288,
+            "num_leaves": 223,
+            "max_depth": 16,
+            "min_child_samples": 110,
+            "subsample": 0.7999999999999999,
+            "colsample_bytree": 0.65,
+            "reg_alpha": 3.0592644736118975,
+            "reg_lambda": 0.20116451331203475
+          },
+          "optuna_best_value": 0.4728999123074018,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 6,
+            "complete": 4,
+            "pruned": 2,
+            "fail": 0
+          },
+          "best_iterations": [
+            29,
+            99,
+            157,
+            131
+          ]
+        },
+        "1": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.033583882556673675,
+            "num_leaves": 175,
+            "max_depth": 16,
+            "min_child_samples": 130,
+            "subsample": 0.85,
+            "colsample_bytree": 0.55,
+            "reg_alpha": 3.6687414814014145,
+            "reg_lambda": 0.7235145726456671
+          },
+          "optuna_best_value": 1.0063265870540195,
+          "optuna_best_trial": 1,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            997,
+            985,
+            1000,
+            999
+          ]
+        },
+        "2": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.046883244877602315,
+            "num_leaves": 223,
+            "max_depth": -1,
+            "min_child_samples": 30,
+            "subsample": 0.8999999999999999,
+            "colsample_bytree": 0.55,
+            "reg_alpha": 4.413057909649399,
+            "reg_lambda": 3.8016144747106226
+          },
+          "optuna_best_value": 1.0791003011634692,
+          "optuna_best_trial": 4,
+          "optuna_counts": {
+            "total": 5,
+            "complete": 5,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            414,
+            353,
+            998,
+            200
+          ]
+        },
+        "3": {
+          "params": {
+            "n_estimators": 500,
+            "early_stopping_rounds": 30,
+            "subsample_freq": 1,
+            "learning_rate": 0.05676028388169123,
+            "num_leaves": 255,
+            "max_depth": 16,
+            "min_child_samples": 130,
+            "subsample": 0.7999999999999999,
+            "colsample_bytree": 0.65,
+            "reg_alpha": 2.548498420235706,
+            "reg_lambda": 0.17568115270140133
+          },
+          "optuna_best_value": 1.1790562245255543,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 5,
+            "complete": 4,
+            "pruned": 1,
+            "fail": 0
+          },
+          "best_iterations": [
+            203,
+            556,
+            277,
+            143
+          ]
+        }
+      },
+      "is_tuned": true
+    },
+    "catboost": {
+      "source_exp": "D05",
+      "by_meter": {
+        "0": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.13427403645830358,
+            "depth": 8,
+            "l2_leaf_reg": 5.059143643296369,
+            "random_strength": 0.3051561696410235,
+            "bagging_temperature": 0.18719342440344316,
+            "extra_params": {
+              "rsm": 0.75,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 0.48611697180633473,
+          "optuna_best_trial": 1,
+          "optuna_counts": {
+            "total": 2,
+            "complete": 2,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            178,
+            230,
+            450,
+            450
+          ]
+        },
+        "1": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.1,
+            "depth": 7,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 1.0,
+            "bagging_temperature": 0.5,
+            "extra_params": {
+              "rsm": 0.8,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.1104219979046166,
+          "optuna_best_trial": 0,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            448,
+            450,
+            450,
+            447
+          ]
+        },
+        "2": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.1,
+            "depth": 7,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 1.0,
+            "bagging_temperature": 0.5,
+            "extra_params": {
+              "rsm": 0.8,
+              "max_ctr_complexity": 1,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.153080994732041,
+          "optuna_best_trial": 0,
+          "optuna_counts": {
+            "total": 3,
+            "complete": 3,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            313,
+            450,
+            450,
+            450
+          ]
+        },
+        "3": {
+          "params": {
+            "iterations": 500,
+            "early_stopping_rounds": 30,
+            "allow_writing_files": false,
+            "learning_rate": 0.10408157353890873,
+            "depth": 8,
+            "l2_leaf_reg": 3.574171634985735,
+            "random_strength": 1.0670892218007335,
+            "bagging_temperature": 0.33920064783740084,
+            "extra_params": {
+              "rsm": 0.7,
+              "max_ctr_complexity": 2,
+              "border_count": 128
+            }
+          },
+          "optuna_best_value": 1.2037920065801817,
+          "optuna_best_trial": 2,
+          "optuna_counts": {
+            "total": 4,
+            "complete": 4,
+            "pruned": 0,
+            "fail": 0
+          },
+          "best_iterations": [
+            295,
+            450,
+            450,
+            449
+          ]
+        }
+      },
+      "is_tuned": true
+    }
+  },
+  "updated_at_utc": "2026-12-08T22:45:14Z"
+}

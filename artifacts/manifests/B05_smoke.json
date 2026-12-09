@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "B05",
+  "phase": "Phase 01 - Task B Integration",
+  "description": "Combined accepted (B01 + B03a): Site 0 error + site simultaneous zeros (strict)",
+  "reference_id": "B00",
+  "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+  "code_version": {
+    "combined_sha256": "b630a07706236cf8b451ceed5dcb4684c2d234059fcdd0ef5f06921c8561db41",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621",
+      "scripts/task_B.py": "c26f7713306fb3d595149fbff5c4fab594cc38681c52e1a3af17d835e447972e"
+    }
+  },
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "feature_schema": {
+    "builder": "BasicFeatures",
+    "columns": [
+      "building_id",
+      "primary_use_code",
+      "square_feet",
+      "air_temperature",
+      "dew_temperature",
+      "hour",
+      "dayofweek"
+    ],
+    "categorical_cols": [
+      "building_id",
+      "primary_use_code"
+    ]
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 2,
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total": 608203,
+    "masked_kept": 584458,
+    "masked_excluded": 23745,
+    "by_meter": {
+      "0": {
+        "total": 270590,
+        "masked_kept": 246845,
+        "masked_excluded": 23745
+      },
+      "1": {
+        "total": 197186,
+        "masked_kept": 197186,
+        "masked_excluded": 0
+      },
+      "2": {
+        "total": 70230,
+        "masked_kept": 70230,
+        "masked_excluded": 0
+      },
+      "3": {
+        "total": 70197,
+        "masked_kept": 70197,
+        "masked_excluded": 0
+      }
+    },
+    "by_fold": {
+      "0": {
+        "total": 150739,
+        "masked_kept": 142142,
+        "masked_excluded": 8597
+      },
+      "1": {
+        "total": 147538,
+        "masked_kept": 142666,
+        "masked_excluded": 4872
+      },
+      "2": {
+        "total": 155042,
+        "masked_kept": 149834,
+        "masked_excluded": 5208
+      },
+      "3": {
+        "total": 154884,
+        "masked_kept": 149816,
+        "masked_excluded": 5068
+      }
+    },
+    "cleaning_summary": {
+      "removed_pct_all": 3.9041,
+      "total_seen_across_folds": 1824609,
+      "total_removed_across_folds": 71235,
+      "removed_pct_meter0": 8.7753,
+      "removed_pct_meter1": 0.0,
+      "removed_pct_meter2": 0.0,
+      "removed_pct_meter3": 0.0
+    }
+  },
+  "profile": "smoke",
+  "status": "PASS",
+  "rmsle_masked": 1.0326973282482708,
+  "rmsle_all_rows": 1.4820481438129534,
+  "rmsle_by_meter": {
+    "0": 0.6887394132438572,
+    "1": 1.33483145897375,
+    "2": 1.1449254327722937,
+    "3": 0.9458990877228272
+  },
+  "rmsle_by_fold": {
+    "0": 1.0057931906199469,
+    "1": 0.8974340243521759,
+    "2": 1.0681331226158708,
+    "3": 1.1369524371319846
+  },
+  "pooled_oof_rmsle": 1.0326973282482708,
+  "delta_vs_ref": -0.13376767175172932,
+  "runtime_sec": 4.025,
+  "peak_ram_gib": 0.4764,
+  "params": {
+    "clean_rule": "B05",
+    "n_estimators": 30,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "significant_0005": true,
+    "meters_not_worse": 3,
+    "b00_vs_c00_relation": "equals_C00_integrated_baseline"
+  },
+  "decision": "accept",
+  "artifact_paths": {
+    "ablation_csv": "results/ablation_B_smoke.csv",
+    "details_csv": "results/ablation_B_smoke_details.csv",
+    "checkpoint_dir": "data/cache/smoke/checkpoints/task_B/B05"
+  },
+  "protocol_tag": "reference_cv",
+  "notes": "B00=A09+no_clean+BasicFeatures(7 cols); B05=A09+B05(B01+B03a)+BasicFeatures == C00 anchor; do not confuse B00 with A09 (which used AFeatures 18 cols).",
+  "created_at_utc": "2026-12-08T17:21:53Z",
+  "updated_at_utc": "2026-12-08T17:21:53Z"
+}

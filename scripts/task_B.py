@@ -1,42 +1,59 @@
-"""Task B: Mốc B00 và khung chạy ablation làm sạch dị thường.
+"""Task B controlled reproduction & cleaning ablation runner (low-RAM per-meter CV).
 
-Chạy từ thư mục gốc project/:
-    python -m scripts.task_B --exp B00
-    python -m scripts.task_B --exp B01 B02
+Usage:
+    python -m scripts.task_B --profile smoke --exps B00,B01,B03a,B05
+    python -m scripts.task_B --profile full --exps B00,B01,B03a,B05 --resume
+    python -m scripts.task_B --profile full --exps all --resume
 
-Lưu kết quả vào:
-- results/ablation_B.csv         (đúng 7 cột hợp đồng mục 4)
-- results/ablation_B_details.csv (bổ sung điểm từng meter và tỷ lệ dòng bị loại)
+Protocol note (`B00` vs `C00`):
+    - `B00` = A09 prepared data + NO cleaning + 7-col `BasicFeatures` + `BasicModel` (LightGBM).
+    - `B05` = A09 prepared data + B05 cleaning (B01 + B03a) + 7-col `BasicFeatures` + `BasicModel`.
+    - Therefore `C00` (Task C starting baseline) is equivalent to **`B05`** (`A09 + B05 + BasicFeatures`),
+      NOT `B00` (which has no cleaning) and NOT `A09` (which used 18-col `AFeatures`).
+
+Writes:
+    - full profile:    results/ablation_B.csv + results/ablation_B_details.csv
+    - other profiles:  results/ablation_B_<profile>.csv + results/ablation_B_<profile>_details.csv
+    - manifests:       artifacts/manifests/<exp_id>_<profile>.json
+Never modifies `results/historical/` or `task_B/`.
 """
 
 from __future__ import annotations
 
 import argparse
-import ctypes
-import gc
-import time
+import hashlib
+import json
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
 
-from src.common import BasicFeatures, BasicModel, build_base, load_raw, run_cv
-from src.data import prepare_building, prepare_weather
+from src import config as C
+from src.cleaning import ABLATION_REGISTRY, get_ablation_clean_fn
+from src.common import BasicFeatures
+from src.evaluation import evaluate_decision, run_cv_extended, upsert_ablation_row
+from src.utils import (
+    PROJECT_ROOT,
+    apply_thread_caps,
+    code_fingerprint,
+    config_hash,
+    dataset_fingerprint,
+    format_memory_info,
+    heavy_job_lock,
+    load_config,
+    release_memory,
+    write_manifest,
+)
 
-RESULTS_CSV = Path("results/ablation_B.csv")
-DETAILS_CSV = Path("results/ablation_B_details.csv")
+ALL_TASK_B_EXPS = ["B00"] + list(ABLATION_REGISTRY.keys())
 
-CSV_COLUMNS = [
-    "exp_id",
-    "description",
-    "rmsle",
-    "rmsle_all_rows",
-    "delta_vs_base",
-    "decision",
-    "runtime_min",
-]
+B00_VS_C00_NOTE = (
+    "B00=A09+no_clean+BasicFeatures(7 cols); B05=A09+B05(B01+B03a)+BasicFeatures == C00 anchor; "
+    "do not confuse B00 with A09 (which used AFeatures 18 cols)."
+)
 
+# Superset preserving all 17 historical `ablation_B_details.csv` columns + rich metadata
 DETAILS_COLUMNS = [
     "exp_id",
     "description",
@@ -55,286 +72,356 @@ DETAILS_COLUMNS = [
     "removed_pct_meter3",
     "decision",
     "runtime_min",
+    # Extended provenance columns
+    "pooled_oof_rmsle",
+    "rmsle_fold0",
+    "rmsle_fold1",
+    "rmsle_fold2",
+    "rmsle_fold3",
+    "significant_0005",
+    "profile",
+    "protocol_tag",
+    "peak_ram_gib",
+    "b00_vs_c00_relation",
+    "manifest_path",
 ]
 
-# Ngưỡng tối thiểu để coi cải thiện có ý nghĩa theo yêu cầu Task B
-MIN_SIGNIFICANT_DELTA = 0.0005
+
+def _make_basic_model_factory(n_estimators: int, n_jobs: int):
+    class _ThreadCappedBasicModel:
+        def fit(self, X, y_log, categorical_cols, X_val=None, y_val=None):
+            import lightgbm as lgb
+
+            self.model = lgb.LGBMRegressor(
+                n_estimators=int(n_estimators),
+                learning_rate=0.05,
+                num_leaves=63,
+                random_state=C.SEED,
+                n_jobs=int(n_jobs),
+                verbose=-1,
+            )
+            self.model.fit(X, y_log, categorical_feature=categorical_cols)
+            return self
+
+        def predict(self, X):
+            return self.model.predict(X)
+
+    return _ThreadCappedBasicModel
 
 
-def get_ram_info() -> str:
-    """Trả chuỗi RAM trống / tổng RAM trên Windows."""
-    try:
-        class MEMORYSTATUSEX(ctypes.Structure):
-            _fields_ = [
-                ("dwLength", ctypes.c_ulong),
-                ("dwMemoryLoad", ctypes.c_ulong),
-                ("ullTotalPhys", ctypes.c_ulonglong),
-                ("ullAvailPhys", ctypes.c_ulonglong),
-                ("ullTotalPageFile", ctypes.c_ulonglong),
-                ("ullAvailPageFile", ctypes.c_ulonglong),
-                ("ullTotalVirtual", ctypes.c_ulonglong),
-                ("ullAvailVirtual", ctypes.c_ulonglong),
-                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
-            ]
-
-        m = MEMORYSTATUSEX()
-        m.dwLength = ctypes.sizeof(m)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-        avail = m.ullAvailPhys / (1024**3)
-        total = m.ullTotalPhys / (1024**3)
-        return f"Avail RAM: {avail:.2f} / {total:.2f} GB ({m.dwMemoryLoad}% used)"
-    except Exception:
-        return "RAM info unavailable"
-
-
-def downcast_for_ram(df: pd.DataFrame, building: pd.DataFrame, weather: pd.DataFrame) -> None:
-    """Ép kiểu nguyên gọn (không đổi giá trị) để giảm đỉnh RAM khi nối bảng."""
-    df["building_id"] = df["building_id"].astype("int16")
-    df["meter"] = df["meter"].astype("int8")
-    building["building_id"] = building["building_id"].astype("int16")
-    building["site_id"] = building["site_id"].astype("int8")
-    building["square_feet"] = building["square_feet"].astype("int32")
-    weather["site_id"] = weather["site_id"].astype("int8")
-
-
-class CleanTracker:
-    """Bọc clean_fn để đo tỷ lệ dòng bị loại trung bình qua các fold theo từng meter."""
-
-    def __init__(self, exp_id: str, clean_fn: Callable[[pd.DataFrame], np.ndarray]):
-        self.exp_id = exp_id
-        self.clean_fn = clean_fn
-        self.seen_by_meter: dict[int, int] = {m: 0 for m in range(4)}
-        self.removed_by_meter: dict[int, int] = {m: 0 for m in range(4)}
-        self.call_count = 0
-        self.t0 = time.perf_counter()
-
-    def __call__(self, train_df: pd.DataFrame) -> np.ndarray:
-        self.call_count += 1
-        t_call = time.perf_counter()
-        mask = np.asarray(self.clean_fn(train_df), dtype=bool)
-        if mask.shape != (len(train_df),):
-            raise ValueError(f"clean_fn trả sai shape: {mask.shape} != ({len(train_df)},)")
-
-        meter_val = int(train_df["meter"].iloc[0]) if len(train_df) > 0 else -1
-        n_total = len(train_df)
-        n_removed = int((~mask).sum())
-        if meter_val in self.seen_by_meter:
-            self.seen_by_meter[meter_val] += n_total
-            self.removed_by_meter[meter_val] += n_removed
-
-        dt_s = time.perf_counter() - t_call
-        elapsed_m = (time.perf_counter() - self.t0) / 60.0
-        pct = (100.0 * n_removed / n_total) if n_total > 0 else 0.0
-        print(
-            f"  [{self.exp_id}] fold {self.call_count:2d}/16 | meter={meter_val} | "
-            f"removed={n_removed:,}/{n_total:,} ({pct:.2f}%) | clean={dt_s:.1f}s | elapsed={elapsed_m:.1f}m",
-            flush=True,
-        )
-        return mask
-
-    def summary_pct(self) -> dict[str, float]:
-        tot_seen = sum(self.seen_by_meter.values())
-        tot_rem = sum(self.removed_by_meter.values())
-        out = {
-            "removed_pct_all": round(100.0 * tot_rem / tot_seen, 4) if tot_seen > 0 else 0.0
-        }
-        for m in range(4):
-            s = self.seen_by_meter[m]
-            r = self.removed_by_meter[m]
-            out[f"removed_pct_meter{m}"] = round(100.0 * r / s, 4) if s > 0 else 0.0
-        return out
-
-
-def get_experiment_config(exp_id: str) -> tuple[str, Callable[[pd.DataFrame], np.ndarray] | None]:
-    """Trả về (mô tả, clean_fn) cho từng mã thí nghiệm Task B."""
+def get_experiment_config(
+    exp_id: str,
+) -> tuple[str, Callable[[pd.DataFrame], np.ndarray] | None]:
     if exp_id == "B00":
-        return "Baseline: Task A prepared data + BasicFeatures + BasicModel (no cleaning)", None
-
-    # Các thí nghiệm B01+ sẽ nạp quy tắc từ src.cleaning (viết ở Bước 3–4)
-    from src.cleaning import get_ablation_clean_fn
-
+        return "Baseline: Task A prepared data (A09) + BasicFeatures + BasicModel (no cleaning)", None
     return get_ablation_clean_fn(exp_id)
 
 
-def load_b00_reference(details_path: Path = DETAILS_CSV) -> dict | None:
-    """Đọc điểm chuẩn B00 đã chạy thật từ results/ablation_B_details.csv."""
-    if not details_path.exists():
-        return None
+def _parse_exp_list(raw_exps: str) -> list[str]:
+    if raw_exps.strip().lower() == "all":
+        return list(ALL_TASK_B_EXPS)
+    items = [tok.strip() for tok in raw_exps.replace(" ", ",").split(",") if tok.strip()]
+    unknown = [e for e in items if e not in ALL_TASK_B_EXPS]
+    if unknown:
+        raise ValueError(f"Unknown Task B exp_id(s): {unknown}. Valid: {ALL_TASK_B_EXPS}")
+    return items
+
+
+def _output_paths(results_dir: Path, profile: str) -> tuple[Path, Path]:
+    if profile == "full":
+        return results_dir / "ablation_B.csv", results_dir / "ablation_B_details.csv"
+    return (
+        results_dir / f"ablation_B_{profile}.csv",
+        results_dir / f"ablation_B_{profile}_details.csv",
+    )
+
+
+def _load_b00_reference(details_path: Path) -> tuple[float, dict[str, float]] | tuple[None, None]:
+    if not details_path.exists() or details_path.stat().st_size == 0:
+        return None, None
     df = pd.read_csv(details_path)
-    b00 = df[df["exp_id"] == "B00"]
-    if b00.empty:
-        return None
-    row = b00.iloc[0]
-    return {
-        "rmsle": float(row["rmsle"]),
-        "rmsle_all_rows": float(row["rmsle_all_rows"]),
-        "rmsle_meter0": float(row["rmsle_meter0"]),
-        "rmsle_meter1": float(row["rmsle_meter1"]),
-        "rmsle_meter2": float(row["rmsle_meter2"]),
-        "rmsle_meter3": float(row["rmsle_meter3"]),
-    }
-
-
-def evaluate_decision(exp_id: str, scores: dict, ref: dict | None) -> tuple[float, str, int]:
-    """Đánh giá theo mục 4 hợp đồng: nhận nếu rmsle giảm (và >= 0.0005) + đa số meter không xấu đi."""
-    if exp_id == "B00":
-        return 0.0, "baseline", 4
-    if ref is None:
-        return float("nan"), "pending_b00", 0
-
-    delta = float(scores["rmsle"] - ref["rmsle"])
-    meters_not_worse = sum(
-        1
+    sub = df[df["exp_id"].astype(str) == "B00"]
+    if sub.empty:
+        return None, None
+    row = sub.iloc[0]
+    m_scores = {
+        str(m): float(row[f"rmsle_meter{m}"])
         for m in range(4)
-        if scores.get(f"rmsle_meter{m}", np.inf) <= ref.get(f"rmsle_meter{m}", np.inf) + 1e-6
+        if f"rmsle_meter{m}" in row and pd.notna(row[f"rmsle_meter{m}"])
+    }
+    return float(row["rmsle"]), m_scores
+
+
+def run_task_b(
+    profile_or_path: str | Path,
+    *,
+    exps: list[str],
+    resume: bool = False,
+    threads: int | None = None,
+    verbose: bool = True,
+) -> list[dict[str, Any]]:
+    cfg = load_config(profile_or_path)
+    profile = str(cfg["profile"])
+    res_cfg = cfg["resources"]
+    paths_cfg = cfg["paths"]
+
+    n_threads = int(threads) if threads is not None else int(res_cfg.get("n_jobs", res_cfg["threads_default"]))
+    apply_thread_caps(n_threads)
+
+    cache_dir = (PROJECT_ROOT / paths_cfg["cache_dir"]).resolve()
+    raw_dir = (PROJECT_ROOT / paths_cfg["raw_dir"]).resolve()
+    results_dir = (PROJECT_ROOT / paths_cfg["results_dir"]).resolve()
+    manifests_dir = (PROJECT_ROOT / paths_cfg["manifests_dir"]).resolve()
+    meters = [int(m) for m in cfg["data"].get("meters", C.METERS)]
+    n_estimators = int(cfg["models"].get("basic_n_estimators", 300))
+    sig_tol = float(cfg["cv"].get("sig_tol", 0.0005))
+    soft_gib = float(res_cfg.get("soft_rss_gib", 6.5))
+    hard_gib = float(res_cfg.get("hard_rss_gib", 9.5))
+
+    main_csv, details_csv = _output_paths(results_dir, profile)
+
+    if not (cache_dir / "manifest.json").exists():
+        raise FileNotFoundError(
+            f"Prepared cache missing at {cache_dir}. Run `python -m scripts.prepare --profile {profile}` first."
+        )
+
+    data_fp = dataset_fingerprint(raw_dir)
+    code_fp = code_fingerprint(
+        only_files=["config.py", "common.py", "data.py", "cleaning.py", "evaluation.py", "utils.py"],
+        extra_files=[PROJECT_ROOT / "scripts" / "task_B.py"],
     )
-    decision = "accept" if (delta <= -MIN_SIGNIFICANT_DELTA and meters_not_worse >= 3) else "reject"
-    return delta, decision, meters_not_worse
+    cfg_h = config_hash(cfg)
+
+    lock_enabled = bool(res_cfg.get("require_heavy_lock", profile in {"standard", "full"}))
+    lock_path = PROJECT_ROOT / paths_cfg.get("lock_path", "logs/.heavy_job.lock")
+
+    meter_parquets = {m: cache_dir / f"train_base_a09_m{m}.parquet" for m in meters}
+    model_factory = _make_basic_model_factory(n_estimators=n_estimators, n_jobs=n_threads)
+
+    # Load only the columns needed by BasicFeatures + cleaning rules to cut RSS sharply
+    needed_cols = [
+        "building_id",
+        "site_id",
+        "meter",
+        "timestamp",
+        "meter_reading",
+        "primary_use_code",
+        "square_feet",
+        "air_temperature",
+        "dew_temperature",
+    ]
+
+    def _load_meter(m: int) -> pd.DataFrame:
+        return pd.read_parquet(meter_parquets[m], columns=needed_cols, engine="pyarrow")
+
+    if verbose:
+        print(f"[task_B:{profile}] Note (B00 vs C00): {B00_VS_C00_NOTE}", flush=True)
+
+    summaries: list[dict[str, Any]] = []
+    with heavy_job_lock(
+        owner="scripts.task_B",
+        task_id=f"task_B_{profile}_{','.join(exps)}",
+        lock_path=lock_path,
+        enabled=lock_enabled,
+    ):
+        for exp_id in exps:
+            desc, clean_fn = get_experiment_config(exp_id)
+            exp_fp = hashlib.sha256(
+                json.dumps(
+                    {
+                        "exp_id": exp_id,
+                        "profile": profile,
+                        "n_estimators": n_estimators,
+                        "seed": C.SEED,
+                        "dataset": data_fp["combined_sha256"],
+                        "code": code_fp["combined_sha256"],
+                        "config": cfg_h,
+                    },
+                    sort_keys=True,
+                ).encode("utf-8")
+            ).hexdigest()
+
+            if verbose:
+                print(
+                    f"\n=== [task_B:{profile}] {exp_id}: {desc} "
+                    f"(n_estimators={n_estimators}, threads={n_threads}) | {format_memory_info()} ===",
+                    flush=True,
+                )
+
+            ckpt_dir = cache_dir / "checkpoints" / "task_B" / exp_id
+            cv_res = run_cv_extended(
+                _load_meter,
+                clean_fn=clean_fn,
+                features_factory=BasicFeatures,
+                model_factory=model_factory,
+                checkpoint_dir=ckpt_dir,
+                resume=resume,
+                fingerprint=exp_fp,
+                soft_rss_gib=soft_gib,
+                hard_rss_gib=hard_gib,
+                meter_list=meters,
+                protocol_tag="reference_cv",
+                verbose=verbose,
+            )
+
+            scores = cv_res["scores"]
+            csum = cv_res["cleaning_summary"]
+            ref_rmsle, ref_meters = (None, None) if exp_id == "B00" else _load_b00_reference(details_csv)
+            dec = evaluate_decision(
+                scores["rmsle_masked"],
+                ref_rmsle,
+                scores["rmsle_by_meter"],
+                ref_meters,
+                sig_tol=sig_tol,
+                is_baseline=(exp_id == "B00"),
+            )
+
+            rel_tag = (
+                "B00_uncleaned_baseline_not_C00"
+                if exp_id == "B00"
+                else ("equals_C00_integrated_baseline" if exp_id == "B05" else "candidate_vs_B00")
+            )
+
+            manifest_path = write_manifest(
+                exp_id=exp_id,
+                phase="Phase 01 - Task B Integration",
+                description=desc,
+                reference_id=None if exp_id == "B00" else "B00",
+                dataset_fp=data_fp["combined_sha256"],
+                code_version=code_fp,
+                cfg_hash=cfg_h,
+                feature_schema={
+                    "builder": "BasicFeatures",
+                    "columns": cv_res["feature_cols"],
+                    "categorical_cols": cv_res["categorical_cols"],
+                },
+                seed=C.SEED,
+                threads=n_threads,
+                folds=list(range(C.N_FOLDS)),
+                meters=meters,
+                rows={**scores["rows"], "cleaning_summary": csum},
+                profile=profile,
+                status="PASS",
+                rmsle_masked=scores["rmsle_masked"],
+                rmsle_all_rows=scores["rmsle_all_rows"],
+                rmsle_by_meter=scores["rmsle_by_meter"],
+                rmsle_by_fold=scores["rmsle_by_fold"],
+                pooled_oof_rmsle=scores["pooled_oof_rmsle"],
+                delta_vs_ref=dec["delta_vs_ref"],
+                runtime_sec=cv_res["runtime_sec"],
+                peak_ram_gib=cv_res["peak_ram_gib"],
+                params={
+                    "clean_rule": exp_id,
+                    "n_estimators": n_estimators,
+                    "learning_rate": 0.05,
+                    "num_leaves": 63,
+                    "significant_0005": dec["significant_0005"],
+                    "meters_not_worse": dec["meters_not_worse"],
+                    "b00_vs_c00_relation": rel_tag,
+                },
+                decision=dec["decision"],
+                artifact_paths={
+                    "ablation_csv": str(main_csv.relative_to(PROJECT_ROOT)),
+                    "details_csv": str(details_csv.relative_to(PROJECT_ROOT)),
+                    "checkpoint_dir": str(ckpt_dir.relative_to(PROJECT_ROOT)),
+                },
+                protocol_tag="reference_cv",
+                notes=B00_VS_C00_NOTE,
+                manifest_dir=manifests_dir,
+            )
+
+            delta_val = dec["delta_vs_ref"]
+            contract_row = {
+                "exp_id": exp_id,
+                "description": desc,
+                "rmsle": round(float(scores["rmsle_masked"]), 6),
+                "rmsle_all_rows": round(float(scores["rmsle_all_rows"]), 6),
+                "delta_vs_base": round(float(delta_val), 6) if delta_val is not None else float("nan"),
+                "decision": dec["decision"],
+                "runtime_min": round(float(cv_res["runtime_min"]), 3),
+            }
+            details_row = {
+                "exp_id": exp_id,
+                "description": desc,
+                "rmsle": contract_row["rmsle"],
+                "rmsle_all_rows": contract_row["rmsle_all_rows"],
+                "rmsle_meter0": scores["rmsle_by_meter"].get("0"),
+                "rmsle_meter1": scores["rmsle_by_meter"].get("1"),
+                "rmsle_meter2": scores["rmsle_by_meter"].get("2"),
+                "rmsle_meter3": scores["rmsle_by_meter"].get("3"),
+                "delta_vs_base": contract_row["delta_vs_base"],
+                "meters_not_worse": dec["meters_not_worse"],
+                "removed_pct_all": csum["removed_pct_all"],
+                "removed_pct_meter0": csum.get("removed_pct_meter0"),
+                "removed_pct_meter1": csum.get("removed_pct_meter1"),
+                "removed_pct_meter2": csum.get("removed_pct_meter2"),
+                "removed_pct_meter3": csum.get("removed_pct_meter3"),
+                "decision": dec["decision"],
+                "runtime_min": contract_row["runtime_min"],
+                "pooled_oof_rmsle": contract_row["rmsle"],
+                "rmsle_fold0": scores["rmsle_by_fold"].get("0"),
+                "rmsle_fold1": scores["rmsle_by_fold"].get("1"),
+                "rmsle_fold2": scores["rmsle_by_fold"].get("2"),
+                "rmsle_fold3": scores["rmsle_by_fold"].get("3"),
+                "significant_0005": dec["significant_0005"],
+                "profile": profile,
+                "protocol_tag": "reference_cv",
+                "peak_ram_gib": cv_res["peak_ram_gib"],
+                "b00_vs_c00_relation": rel_tag,
+                "manifest_path": str(manifest_path.relative_to(PROJECT_ROOT)),
+            }
+            upsert_ablation_row(
+                main_csv,
+                contract_row,
+                details_csv_path=details_csv,
+                details_dict=details_row,
+                details_columns=DETAILS_COLUMNS,
+            )
+
+            if verbose:
+                d_str = f"{delta_val:+.6f}" if delta_val is not None else "null"
+                print(
+                    f"  => {exp_id} [{profile}] rmsle={contract_row['rmsle']:.6f} "
+                    f"(all={contract_row['rmsle_all_rows']:.6f}) delta={d_str} "
+                    f"removed={csum['removed_pct_all']:.2f}% decision={dec['decision']} "
+                    f"({dec['meters_not_worse']}/{dec['meters_compared']} meters <=0, "
+                    f"sig_0005={dec['significant_0005']}) rel={rel_tag}",
+                    flush=True,
+                )
+
+            summaries.append(details_row)
+            del cv_res
+            release_memory()
+
+    return summaries
 
 
-def upsert_csv(row: dict, csv_path: Path, columns: list[str]) -> None:
-    """Ghi hoặc cập nhật một dòng theo exp_id, giữ đúng thứ tự cột."""
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
-    if csv_path.exists():
-        df_old = pd.read_csv(csv_path)
-        df_old = df_old[df_old["exp_id"] != row["exp_id"]]
-        df_new = pd.concat([df_old, pd.DataFrame([row])], ignore_index=True)
-    else:
-        df_new = pd.DataFrame([row])
-    df_new = df_new[columns].sort_values("exp_id").reset_index(drop=True)
-    df_new.to_csv(csv_path, index=False)
-
-
-def build_prepared_base(smoke_rows: int | None = None) -> pd.DataFrame:
-    """Tải train thô và ghép đúng công thức: build_base(df, prepare_building, prepare_weather)."""
-    df, building, weather = load_raw("train")
-    if smoke_rows is not None:
-        step = max(1, len(df) // smoke_rows)
-        df = df.iloc[::step].reset_index(drop=True)
-
-    b_prep = prepare_building(building)
-    w_prep = prepare_weather(weather, verbose=False)
-    downcast_for_ram(df, b_prep, w_prep)
-
-    base = build_base(df, b_prep, w_prep)
-    base["primary_use"] = base["primary_use"].astype("category")
-    del df, building, weather, b_prep, w_prep
-    gc.collect()
-    return base
-
-
-def run_experiment(exp_id: str, smoke_rows: int | None = None) -> dict:
-    """Chạy một thí nghiệm Task B với BasicFeatures + BasicModel."""
-    desc, raw_clean_fn = get_experiment_config(exp_id)
-    t0 = time.perf_counter()
-    print(f"\n{'=' * 72}", flush=True)
-    print(f"[{exp_id}] {desc}", flush=True)
-    print(f"[{exp_id}] Start | {get_ram_info()}", flush=True)
-
-    base = build_prepared_base(smoke_rows=smoke_rows)
-    mode_tag = f" (SMOKE {len(base):,} rows, NO CSV WRITE)" if smoke_rows is not None else ""
-    print(
-        f"[{exp_id}] Built base: shape={base.shape}, "
-        f"mem={base.memory_usage(deep=True).sum() / (1024**3):.2f} GB{mode_tag} | {get_ram_info()}",
-        flush=True,
-    )
-
-    tracker = CleanTracker(exp_id, raw_clean_fn) if raw_clean_fn is not None else None
-    scores, _ = run_cv(
-        base,
-        clean_fn=tracker,
-        features=BasicFeatures,
-        model=BasicModel,
-    )
-    elapsed_min = (time.perf_counter() - t0) / 60.0
-    del base
-    gc.collect()
-
-    removed = (
-        tracker.summary_pct()
-        if tracker is not None
-        else {
-            "removed_pct_all": 0.0,
-            "removed_pct_meter0": 0.0,
-            "removed_pct_meter1": 0.0,
-            "removed_pct_meter2": 0.0,
-            "removed_pct_meter3": 0.0,
-        }
-    )
-
-    ref = None if exp_id == "B00" else load_b00_reference()
-    delta, decision, n_ok = evaluate_decision(exp_id, scores, ref)
-
-    print(f"\n[{exp_id}] CV SCORES:", flush=True)
-    for k in ("rmsle", "rmsle_all_rows", "rmsle_meter0", "rmsle_meter1", "rmsle_meter2", "rmsle_meter3"):
-        val = scores[k]
-        diff_str = f" (delta={val - ref[k]:+.6f})" if (ref is not None and k in ref) else ""
-        print(f"  {k}: {val:.6f}{diff_str}", flush=True)
-    print(
-        f"  removed_pct: all={removed['removed_pct_all']:.2f}% "
-        f"(m0={removed['removed_pct_meter0']:.2f}%, m1={removed['removed_pct_meter1']:.2f}%, "
-        f"m2={removed['removed_pct_meter2']:.2f}%, m3={removed['removed_pct_meter3']:.2f}%)",
-        flush=True,
-    )
-    delta_str = f"{delta:+.6f}" if np.isfinite(delta) else "NaN"
-    print(
-        f"  delta_vs_base: {delta_str} | meters_not_worse: {n_ok}/4 | "
-        f"decision: {decision} | runtime_min: {elapsed_min:.2f}",
-        flush=True,
-    )
-    print(f"[{exp_id}] End | {get_ram_info()}", flush=True)
-
-    if smoke_rows is None:
-        contract_row = {
-            "exp_id": exp_id,
-            "description": desc,
-            "rmsle": round(float(scores["rmsle"]), 6),
-            "rmsle_all_rows": round(float(scores["rmsle_all_rows"]), 6),
-            "delta_vs_base": round(float(delta), 6) if np.isfinite(delta) else "",
-            "decision": decision,
-            "runtime_min": round(elapsed_min, 2),
-        }
-        detail_row = {
-            "exp_id": exp_id,
-            "description": desc,
-            "rmsle": round(float(scores["rmsle"]), 6),
-            "rmsle_all_rows": round(float(scores["rmsle_all_rows"]), 6),
-            "rmsle_meter0": round(float(scores["rmsle_meter0"]), 6),
-            "rmsle_meter1": round(float(scores["rmsle_meter1"]), 6),
-            "rmsle_meter2": round(float(scores["rmsle_meter2"]), 6),
-            "rmsle_meter3": round(float(scores["rmsle_meter3"]), 6),
-            "delta_vs_base": round(float(delta), 6) if np.isfinite(delta) else "",
-            "meters_not_worse": n_ok,
-            **removed,
-            "decision": decision,
-            "runtime_min": round(elapsed_min, 2),
-        }
-        upsert_csv(contract_row, RESULTS_CSV, CSV_COLUMNS)
-        upsert_csv(detail_row, DETAILS_CSV, DETAILS_COLUMNS)
-        print(f"[{exp_id}] Saved to {RESULTS_CSV} and {DETAILS_CSV}", flush=True)
-
-    return scores
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Task B anomaly cleaning experiments")
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Controlled Task B cleaning ablation runner.")
+    parser.add_argument("--profile", default="smoke", help="Profile name or YAML path.")
     parser.add_argument(
-        "--exp",
-        nargs="+",
-        default=["B00"],
-        help="Danh sách mã thí nghiệm cần chạy (vd: --exp B00 hoặc --exp B01 B02)",
+        "--exps",
+        default="B00,B01,B03a,B05",
+        help="Comma-separated experiment IDs (e.g. B00,B01,B03a,B05) or 'all'.",
     )
-    parser.add_argument(
-        "--smoke-rows",
-        type=int,
-        default=None,
-        help="Chạy thử nhanh trên N dòng lấy đều (không ghi CSV)",
-    )
-    args = parser.parse_args()
+    parser.add_argument("--resume", action="store_true", help="Resume from per-(meter,fold) checkpoints.")
+    parser.add_argument("--threads", type=int, default=None, help="Override OpenMP/LightGBM thread count.")
+    parser.add_argument("--quiet", action="store_true", help="Reduce stdout logging.")
+    return parser.parse_args(argv)
 
-    for exp_id in args.exp:
-        run_experiment(exp_id, smoke_rows=args.smoke_rows)
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    exp_list = _parse_exp_list(args.exps)
+    run_task_b(
+        args.profile,
+        exps=exp_list,
+        resume=args.resume,
+        threads=args.threads,
+        verbose=not args.quiet,
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

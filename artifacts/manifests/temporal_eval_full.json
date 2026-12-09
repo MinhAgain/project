@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "temporal_eval",
+  "phase": "phase_05_temporal_eval",
+  "description": "DIAGNOSTIC temporal holdout T1-9 -> T10-12 (all 4 meters + M0 summary)",
+  "reference_id": "D06",
+  "dataset_fingerprint": {
+    "combined_sha256": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+    "source": "wave0_audit_cache_size_matched",
+    "data_dir": "<REPO_ROOT>/data/raw",
+    "files": {
+      "building_metadata.csv": {
+        "size_bytes": 45527,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "sample_submission.csv": {
+        "size_bytes": 447562511,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "test.csv": {
+        "size_bytes": 1462461085,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "train.csv": {
+        "size_bytes": 678616640,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_test.csv": {
+        "size_bytes": 14787908,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_train.csv": {
+        "size_bytes": 7450075,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "verified_via": "wave0_audit_cache_size_matched"
+      }
+    }
+  },
+  "code_version": {
+    "combined_sha256": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "models.py": "150c03d48fbf237eada31b524c188dd692de50588c49aeba31c1f45d4b320dea",
+      "pipeline.py": "291c2ca48c6daf88b756d5c7ea712edd2b603b64924beea264eabad86ae1c879",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621"
+    }
+  },
+  "config_hash": "a81881057511378382061ec9fa3c688550cf129a77e7dbf620d69f4c3c4e9cdf",
+  "feature_schema": {
+    "selected_meta": {
+      "source": "file",
+      "path": "<REPO_ROOT>/results/selected_features.json",
+      "selected_exp_id": "C07",
+      "schema_version": "1.0",
+      "profile_in_file": "full",
+      "accepted_groups": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "rejected_groups": [
+        "C05",
+        "C06"
+      ],
+      "n_features": 52,
+      "file_sha256": "c363759ffb8a6333e04898c87723843b98567bf8f24b05246e5d4a981a8d9d1c"
+    },
+    "n_features": 52
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": null,
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "val_total": 5163192,
+    "val_masked_kept": 5163192,
+    "by_meter": {
+      "0": {
+        "n_tr_raw": 8999934,
+        "n_tr_kept": 8634159,
+        "n_tr_removed": 365775,
+        "n_va": 3060976,
+        "n_va_masked": 3060976
+      },
+      "1": {
+        "n_tr_raw": 3100775,
+        "n_tr_kept": 3072156,
+        "n_tr_removed": 28619,
+        "n_va": 1081665,
+        "n_va_masked": 1081665
+      },
+      "2": {
+        "n_tr_raw": 2007259,
+        "n_tr_kept": 1990871,
+        "n_tr_removed": 16388,
+        "n_va": 701454,
+        "n_va_masked": 701454
+      },
+      "3": {
+        "n_tr_raw": 944940,
+        "n_tr_kept": 941944,
+        "n_tr_removed": 2996,
+        "n_va": 319097,
+        "n_va_masked": 319097
+      }
+    }
+  },
+  "profile": "full",
+  "status": "PASS",
+  "rmsle_masked": 1.032538684229051,
+  "rmsle_all_rows": 1.032538684229051,
+  "rmsle_by_meter": {
+    "0": 0.5917309732605619,
+    "1": 1.390007147997275,
+    "2": 1.4492563819410886,
+    "3": 1.6508883339770042
+  },
+  "rmsle_by_fold": null,
+  "pooled_oof_rmsle": 1.032538684229051,
+  "delta_vs_ref": null,
+  "runtime_sec": 1166.477,
+  "peak_ram_gib": 5.3788,
+  "params": {
+    "train_months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "val_months": [
+      10,
+      11,
+      12
+    ],
+    "label": "DIAGNOSTIC",
+    "used_early_stopping_on_val": false,
+    "use_fixed_cv_iters": true,
+    "resolved_component_iters": {
+      "0": {
+        "D01": {
+          "model_type": "lgbm",
+          "n_estimators": 993,
+          "early_stopping_rounds": null
+        },
+        "D04": {
+          "model_type": "lgbm",
+          "n_estimators": 337,
+          "early_stopping_rounds": null
+        }
+      },
+      "1": {
+        "D01": {
+          "model_type": "lgbm",
+          "n_estimators": 1657,
+          "early_stopping_rounds": null
+        },
+        "D04": {
+          "model_type": "lgbm",
+          "n_estimators": 2650,
+          "early_stopping_rounds": null
+        }
+      },
+      "2": {
+        "D01": {
+          "model_type": "lgbm",
+          "n_estimators": 1647,
+          "early_stopping_rounds": null
+        },
+        "D04": {
+          "model_type": "lgbm",
+          "n_estimators": 2035,
+          "early_stopping_rounds": null
+        }
+      },
+      "3": {
+        "D01": {
+          "model_type": "lgbm",
+          "n_estimators": 1081,
+          "early_stopping_rounds": null
+        },
+        "D02": {
+          "model_type": "catboost",
+          "iterations": 398,
+          "early_stopping_rounds": null
+        },
+        "D03": {
+          "model_type": "ridge",
+          "alpha": 10.0
+        },
+        "D04": {
+          "model_type": "lgbm",
+          "n_estimators": 500,
+          "early_stopping_rounds": null
+        },
+        "D05": {
+          "model_type": "catboost",
+          "iterations": 654,
+          "early_stopping_rounds": null
+        }
+      }
+    }
+  },
+  "decision": "diagnostic_only",
+  "artifact_paths": {
+    "temporal_eval_csv": "<REPO_ROOT>/results/temporal_eval.csv",
+    "temporal_eval_json": "<REPO_ROOT>/results/temporal_eval.json"
+  },
+  "protocol_tag": "diagnostic_temporal_holdout",
+  "notes": "DIAGNOSTIC (non-independent) temporal holdout per DEC-011: features, hyperparameters, ensemble weights, mean CV iteration counts, and historical A/B heuristics inspected full 2016 CV. Stopping protocol: fixed round(mean_cv_best_iter) (scale=1.0, early_stopping_rounds=None) so T10-12 labels are NOT peeked at during tree training. eval_mask retains 100% of T10-12 rows (Site 0 M0 error ends 2016-05-21).",
+  "created_at_utc": "2026-12-09T00:23:42Z",
+  "updated_at_utc": "2026-12-09T00:23:42Z"
+}

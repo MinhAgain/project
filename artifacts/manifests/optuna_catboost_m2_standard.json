@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "model_type": "catboost",
+  "meter": 2,
+  "profile": "standard",
+  "study_name": "ashrae_standard_catboost_m2",
+  "storage_db": "<REPO_ROOT>/data/cache/standard/optuna/catboost_m2.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 3,
+    "complete": 3,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 0,
+  "best_value": 1.153080994732041,
+  "best_params": {
+    "rsm": 0.8,
+    "max_ctr_complexity": 1,
+    "learning_rate": 0.1,
+    "depth": 7,
+    "l2_leaf_reg": 5.0,
+    "random_strength": 1.0,
+    "bagging_temperature": 0.5
+  },
+  "best_fold_iterations": [
+    313,
+    450,
+    450,
+    450
+  ],
+  "runtime_sec": 469.291,
+  "peak_ram_gib": 3.8999,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 1.153080994732041,
+      "params": {
+        "rsm": 0.8,
+        "max_ctr_complexity": 1,
+        "learning_rate": 0.1,
+        "depth": 7,
+        "l2_leaf_reg": 5.0,
+        "random_strength": 1.0,
+        "bagging_temperature": 0.5
+      },
+      "duration_sec": 97.703,
+      "user_attrs": {
+        "fold_best_iterations": [
+          313,
+          450,
+          450,
+          450
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.1596324521840833,
+      "params": {
+        "rsm": 0.8999999999999999,
+        "max_ctr_complexity": 2,
+        "learning_rate": 0.08143426655281283,
+        "depth": 7,
+        "l2_leaf_reg": 5.206189046722789,
+        "random_strength": 0.5809659556818307,
+        "bagging_temperature": 0.49088713183307836
+      },
+      "duration_sec": 189.969,
+      "user_attrs": {
+        "fold_best_iterations": [
+          412,
+          450,
+          450,
+          440
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 1.1562358456691693,
+      "params": {
+        "rsm": 0.7999999999999999,
+        "max_ctr_complexity": 2,
+        "learning_rate": 0.0883440323417606,
+        "depth": 7,
+        "l2_leaf_reg": 1.3597017831882101,
+        "random_strength": 0.360826936642532,
+        "bagging_temperature": 1.1489664828815007
+      },
+      "duration_sec": 180.442,
+      "user_attrs": {
+        "fold_best_iterations": [
+          450,
+          450,
+          450,
+          438
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T22:39:09Z"
+}

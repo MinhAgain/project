@@ -1,12 +1,9 @@
 exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
-C00,Baseline: BasicFeatures + BasicModel + make_clean_mask (no extra weather),0.947198,1.165051,0.0,baseline,7.48
-C01,v1: building + weather (+ _missing) + log1p(sqft) + hour/dow/hour_of_week,0.942597,1.167138,-0.004601,accept,9.17
-C02,"C01 + weather physics (relative_humidity, feels_like, hdd, cdd)",0.942131,1.166713,-0.005067,reject,9.68
-C03a,"C01 + past-only weather rolling 24h & 72h (mean/min/max temp, mean dew)",0.93586,1.161727,-0.011338,accept,10.38
-C03b,"C01 + past-only weather rolling 24h, 72h & 168h (7d)",0.940566,1.164944,-0.006632,reject,11.0
-C04,"C01 + country public holidays (US/UK/IE/CA, anon sites assumed US)",0.942018,1.166682,-0.00518,reject,9.28
-C05,C01 + leak-free LOMO log1p(meter_reading) stats by building x meter x hour/dow,0.956499,1.179452,0.009301,reject,11.33
-C06,Combined accepted (C01 + C03a rolling 24/72h + C07 dynamics/ratios + C08 sin/cos doy),0.867432,1.105902,-0.079766,accept,13.13
-C06b,Combined extended (C06 + C02 weather physics + C04 country holidays),0.864957,1.104043,-0.082241,accept,13.27
-C07,"Extra 1: C01 + weather dynamics (1h/24h temp diff, dew depression) & bldg ratios",0.936607,1.162142,-0.010591,accept,10.74
-C08,"Extra 2: C01 + smooth cyclical day-of-year (sin_doy, cos_doy instead of raw month)",0.873318,1.110065,-0.07388,accept,10.3
+C00,Baseline: A09 + B05 + FeatureBuilder(C00 = BasicFeatures 7 cols) + BasicModel,0.947198,1.165051,0.0,baseline,5.193
+C01,"Single-group +C01 vs C00: expanded meta, raw weather & 4 Task A *_missing flags (DEC-020)",0.942642,1.16729,-0.004556,accept,5.97
+C02,"Single-group +C02 vs C00: calendar & cyclic time features (hour/dow/doy/month, how)",0.842917,1.081218,-0.104281,accept,6.016
+C03,"Single-group +C03 vs C00: physical weather (RH, BoM AT, DPD, HDD/CDD @ 18.3 C, wind)",0.946239,1.163491,-0.000959,accept,5.304
+C04,Single-group +C04 vs C00: strictly trailing per-site rolling weather 24h/72h (DEC-017),0.941733,1.158747,-0.005465,accept,5.25
+C05,"Single-group +C05 vs C00: verifiable operating-schedule flags, no holidays (DEC-019)",0.971426,1.18449,0.024228,reject,5.227
+C06,Single-group +C06 vs C00: LOMO empirical-Bayes log1p target stats (DEC-007),0.981565,1.199379,0.034367,reject,6.298
+C07,"Combined accepted groups [C01,C02,C03,C04] vs C00 (dynamic DEC-004 selection)",0.837973,1.083598,-0.109225,accept,8.868

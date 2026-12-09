@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "model_type": "catboost",
+  "meter": 0,
+  "profile": "smoke",
+  "study_name": "ashrae_smoke_catboost_m0",
+  "storage_db": "<REPO_ROOT>/data/cache/smoke/optuna/catboost_m0.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 2,
+    "complete": 2,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 0,
+  "best_value": 0.7919780194955389,
+  "best_params": {
+    "learning_rate": 0.05341843175576086,
+    "depth": 8,
+    "l2_leaf_reg": 7.259248719561363,
+    "random_strength": 1.0118287286592738,
+    "bagging_temperature": 0.23402796066365478
+  },
+  "best_fold_iterations": [
+    29,
+    29,
+    30,
+    30
+  ],
+  "runtime_sec": 5.179,
+  "peak_ram_gib": 1.009,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.7919780194955389,
+      "params": {
+        "learning_rate": 0.05341843175576086,
+        "depth": 8,
+        "l2_leaf_reg": 7.259248719561363,
+        "random_strength": 1.0118287286592738,
+        "bagging_temperature": 0.23402796066365478
+      },
+      "duration_sec": 2.609,
+      "user_attrs": {
+        "fold_best_iterations": [
+          29,
+          29,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.0304022576075638,
+      "params": {
+        "learning_rate": 0.03814895505523461,
+        "depth": 5,
+        "l2_leaf_reg": 10.440040750544663,
+        "random_strength": 1.0185822566867644,
+        "bagging_temperature": 1.0621088666940683
+      },
+      "duration_sec": 2.201,
+      "user_attrs": {
+        "fold_best_iterations": [
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T18:59:13Z"
+}

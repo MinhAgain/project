@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "model_type": "lgbm",
+  "meter": 2,
+  "profile": "standard",
+  "study_name": "ashrae_standard_lgbm_m2",
+  "storage_db": "<REPO_ROOT>/data/cache/standard/optuna/lgbm_m2.db",
+  "protocol_tag": "selection_cv_optuna",
+  "tune_folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "total": 5,
+    "complete": 5,
+    "pruned": 0,
+    "fail": 0
+  },
+  "best_trial_number": 4,
+  "best_value": 1.0791003011634692,
+  "best_params": {
+    "learning_rate": 0.046883244877602315,
+    "num_leaves": 223,
+    "max_depth": -1,
+    "min_child_samples": 30,
+    "subsample": 0.8999999999999999,
+    "colsample_bytree": 0.55,
+    "reg_alpha": 4.413057909649399,
+    "reg_lambda": 3.8016144747106226
+  },
+  "best_fold_iterations": [
+    414,
+    353,
+    998,
+    200
+  ],
+  "runtime_sec": 548.238,
+  "peak_ram_gib": 2.917,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 1.0981363240551374,
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "max_depth": -1,
+        "min_child_samples": 50,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 1.0
+      },
+      "duration_sec": 71.69,
+      "user_attrs": {
+        "fold_best_iterations": [
+          237,
+          550,
+          997,
+          313
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 1.0930996113132436,
+      "params": {
+        "learning_rate": 0.0680358643274211,
+        "num_leaves": 79,
+        "max_depth": -1,
+        "min_child_samples": 90,
+        "subsample": 0.7999999999999999,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 3.5507399666353674,
+        "reg_lambda": 12.308148367270679
+      },
+      "duration_sec": 74.231,
+      "user_attrs": {
+        "fold_best_iterations": [
+          565,
+          377,
+          999,
+          168
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 1.0812537746867688,
+      "params": {
+        "learning_rate": 0.04694913224045826,
+        "num_leaves": 143,
+        "max_depth": 12,
+        "min_child_samples": 170,
+        "subsample": 0.85,
+        "colsample_bytree": 0.6000000000000001,
+        "reg_alpha": 3.184160069034196,
+        "reg_lambda": 0.20081444193630454
+      },
+      "duration_sec": 134.548,
+      "user_attrs": {
+        "fold_best_iterations": [
+          818,
+          682,
+          999,
+          258
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "value": 1.0807686344037621,
+      "params": {
+        "learning_rate": 0.04704514874873796,
+        "num_leaves": 239,
+        "max_depth": 12,
+        "min_child_samples": 120,
+        "subsample": 0.7,
+        "colsample_bytree": 0.6000000000000001,
+        "reg_alpha": 0.5201148049511556,
+        "reg_lambda": 0.2764462621972695
+      },
+      "duration_sec": 125.625,
+      "user_attrs": {
+        "fold_best_iterations": [
+          404,
+          397,
+          662,
+          222
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "value": 1.0791003011634692,
+      "params": {
+        "learning_rate": 0.046883244877602315,
+        "num_leaves": 223,
+        "max_depth": -1,
+        "min_child_samples": 30,
+        "subsample": 0.8999999999999999,
+        "colsample_bytree": 0.55,
+        "reg_alpha": 4.413057909649399,
+        "reg_lambda": 3.8016144747106226
+      },
+      "duration_sec": 140.742,
+      "user_attrs": {
+        "fold_best_iterations": [
+          414,
+          353,
+          998,
+          200
+        ]
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-08T21:17:30Z"
+}

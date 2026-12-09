@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "profile": "smoke",
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "threads": 6,
+  "from_step": "train",
+  "to_step": "predict",
+  "skip_report": true,
+  "resume": true,
+  "force": false,
+  "status": "PASS",
+  "started_at_utc": "2026-12-09T04:54:42Z",
+  "updated_at_utc": "2026-12-09T04:54:42Z",
+  "total_duration_sec": 0.0,
+  "steps": {
+    "prepare": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "task_A": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "task_B": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "task_C": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "task_D": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "evaluate": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    },
+    "train": {
+      "status": "PASS",
+      "command": [
+        "<REPO_ROOT>/.venv/bin/python",
+        "-m",
+        "scripts.train",
+        "--profile",
+        "smoke",
+        "--resume",
+        "--threads",
+        "6"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-09T04:54:38Z",
+      "finished_at_utc": "2026-12-09T04:54:39Z",
+      "duration_sec": 1.567,
+      "resumed_skip": true
+    },
+    "predict": {
+      "status": "PASS",
+      "command": [
+        "<REPO_ROOT>/.venv/bin/python",
+        "-m",
+        "scripts.predict",
+        "--profile",
+        "smoke",
+        "--resume",
+        "--threads",
+        "6"
+      ],
+      "exit_code": 0,
+      "started_at_utc": "2026-12-09T04:54:39Z",
+      "finished_at_utc": "2026-12-09T04:54:41Z",
+      "duration_sec": 1.824,
+      "resumed_skip": true
+    },
+    "generate_report": {
+      "status": "SKIPPED",
+      "reason": "outside_step_range"
+    }
+  }
+}

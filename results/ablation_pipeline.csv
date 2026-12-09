@@ -1,0 +1,6 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+FINAL,Full integrated pipeline: A09 + B05 + selected Task C + selected Task D (D06),0.802803,1.055476,0.0,baseline,0.1883
+NO_A,Leave-one-out NO_A: raw weather/building + B05 + selected Task C + selected pruned D06,0.807435,1.057038,0.004631,component_helpful,80.8498
+NO_B,Leave-one-out NO_B: A09 + NO cleaning + selected Task C (52 cols) + selected pruned D06,0.816542,0.813198,0.013738,component_helpful,111.0313
+NO_C,Leave-one-out NO_C: A09 + B05 + BasicFeatures (7 cols) + selected pruned D06,0.954249,1.160036,0.151446,component_helpful,18.9583
+NO_D,Leave-one-out NO_D: A09 + B05 + selected Task C + BasicModel (reused D00 OOF),0.837973,1.083598,0.03517,component_helpful,9.4486

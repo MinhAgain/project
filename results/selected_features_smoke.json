@@ -1,0 +1,84 @@
+{
+  "selected_exp_id": "C07",
+  "profile": "smoke",
+  "reference_exp_id": "C00",
+  "feature_builder_kwargs": {
+    "use_expanded_meta": false,
+    "use_calendar": true,
+    "use_physical_weather": false,
+    "use_rolling_weather": false,
+    "use_operating_schedule": false,
+    "use_target_stats": false,
+    "smoothing_m": 10.0,
+    "smoothing_m_hour": 20.0,
+    "smoothing_m_dow": 20.0,
+    "smoothing_m_how": 30.0,
+    "smoothing_m_site": 10.0,
+    "base_temp_c": 18.3,
+    "allow_auto_train_match": true
+  },
+  "accepted_groups": [
+    "C02"
+  ],
+  "rejected_groups": [
+    "C01",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "requires_weather_features": false,
+  "feature_count": 19,
+  "feature_names": [
+    "building_id",
+    "primary_use_code",
+    "square_feet",
+    "air_temperature",
+    "dew_temperature",
+    "hour",
+    "dayofweek",
+    "month",
+    "dayofyear",
+    "is_weekend",
+    "hour_of_week",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "doy_sin",
+    "doy_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "categorical_cols": [
+    "building_id",
+    "primary_use_code"
+  ],
+  "rmsle_masked": 0.965201,
+  "rmsle_all_rows": 1.436752,
+  "rmsle_by_meter": {
+    "0": 0.5942916350798487,
+    "1": 1.2811700806063624,
+    "2": 1.0133074021293689,
+    "3": 0.9362701493734972
+  },
+  "generated_at_utc": "2026-12-08T17:59:19Z",
+  "code_version": "e10f28a7b246adbe0f23b8bb3a5784c363f61791a00f424fe5d94c5f62d111a6",
+  "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+  "pending_groups": [],
+  "c07_groups_used": [
+    "C02"
+  ],
+  "c07_override_applied": false,
+  "c07_vs_best_single": {
+    "best_single_exp_id": "C02",
+    "best_single_rmsle": 0.965201,
+    "c07_rmsle": 0.965201,
+    "delta_vs_best_single": 0.0,
+    "meters_not_worse": 4,
+    "meters_compared": 4,
+    "significant_0005": false,
+    "decision": "reject"
+  },
+  "selection_reason": "C07 contains the sole accepted group [C02] and is accepted vs C00."
+}

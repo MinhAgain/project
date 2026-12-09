@@ -1,0 +1,1073 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "train",
+  "phase": "phase_05_full_train",
+  "description": "Full-2016 cleaned per-meter training & frozen artifact generation (smoke)",
+  "reference_id": "D06",
+  "dataset_fingerprint": {
+    "combined_sha256": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+    "source": "wave0_audit_cache_size_matched",
+    "data_dir": "<REPO_ROOT>/data/raw",
+    "files": {
+      "building_metadata.csv": {
+        "size_bytes": 45527,
+        "sha256": "357bf585047359e9dfbaef2935453429f8ec19e5e80c08a8eb066789f28c4070",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "sample_submission.csv": {
+        "size_bytes": 447562511,
+        "sha256": "3f3eb7738f5649203e603fa4c6bad89c7c560e360ede3c94d5c726d813009f28",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "test.csv": {
+        "size_bytes": 1462461085,
+        "sha256": "3b3d9ce771a2266500e085717d9959bd37674fb3573397955953523d06d6aa2b",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "train.csv": {
+        "size_bytes": 678616640,
+        "sha256": "2d75e0c4cfa93818647cf5272ef8d48f9cf8e9d3479dde357faae381d1abbcb3",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_test.csv": {
+        "size_bytes": 14787908,
+        "sha256": "ba8021675ca99796e4bf9087793b955c84822a0cef24a15d7ecc7dc63dcd1423",
+        "verified_via": "wave0_audit_cache_size_matched"
+      },
+      "weather_train.csv": {
+        "size_bytes": 7450075,
+        "sha256": "81022191f16dacc21494c15dac7975611cb39922fc7332e419a857cbb00cc125",
+        "verified_via": "wave0_audit_cache_size_matched"
+      }
+    }
+  },
+  "code_version": {
+    "combined_sha256": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "models.py": "150c03d48fbf237eada31b524c188dd692de50588c49aeba31c1f45d4b320dea",
+      "pipeline.py": "291c2ca48c6daf88b756d5c7ea712edd2b603b64924beea264eabad86ae1c879",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621"
+    }
+  },
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "feature_schema": {
+    "selected_meta": {
+      "source": "file",
+      "path": "<REPO_ROOT>/results/selected_features_smoke.json",
+      "selected_exp_id": "C07",
+      "schema_version": "1.0",
+      "profile_in_file": "smoke",
+      "accepted_groups": [
+        "C02"
+      ],
+      "rejected_groups": [
+        "C01",
+        "C03",
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "n_features": 19,
+      "file_sha256": "27025271b2ab68737a882f6c4fc42cacaa1938c66de6a6d05bbe9d5b4b5140b8"
+    },
+    "feature_kwargs": {
+      "use_expanded_meta": false,
+      "use_calendar": true,
+      "use_physical_weather": false,
+      "use_rolling_weather": false,
+      "use_operating_schedule": false,
+      "use_target_stats": false,
+      "smoothing_m": 10.0,
+      "smoothing_m_hour": 20.0,
+      "smoothing_m_dow": 20.0,
+      "smoothing_m_how": 30.0,
+      "smoothing_m_site": 10.0,
+      "base_temp_c": 18.3,
+      "allow_auto_train_match": true
+    },
+    "n_features": 19
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": null,
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total_raw": 608203,
+    "total_kept": 584458,
+    "total_removed": 23745,
+    "removed_pct": 3.9041,
+    "by_meter": {
+      "0": {
+        "raw": 270590,
+        "kept": 246845,
+        "removed": 23745,
+        "removed_pct": 8.7753
+      },
+      "1": {
+        "raw": 197186,
+        "kept": 197186,
+        "removed": 0,
+        "removed_pct": 0.0
+      },
+      "2": {
+        "raw": 70230,
+        "kept": 70230,
+        "removed": 0,
+        "removed_pct": 0.0
+      },
+      "3": {
+        "raw": 70197,
+        "kept": 70197,
+        "removed": 0,
+        "removed_pct": 0.0
+      }
+    }
+  },
+  "profile": "smoke",
+  "status": "PASS",
+  "rmsle_masked": null,
+  "rmsle_all_rows": null,
+  "rmsle_by_meter": {
+    "0": null,
+    "1": null,
+    "2": null,
+    "3": null
+  },
+  "rmsle_by_fold": {
+    "0": null,
+    "1": null,
+    "2": null,
+    "3": null
+  },
+  "pooled_oof_rmsle": null,
+  "delta_vs_ref": null,
+  "runtime_sec": 0.1,
+  "peak_ram_gib": 0.2901,
+  "params": {
+    "iter_scale_factor": 1.15,
+    "best_params_path": "<REPO_ROOT>/results/best_params_smoke.json",
+    "ensemble_weights_path": "<REPO_ROOT>/results/ensemble_weights_smoke.json",
+    "weather_table": {
+      "source": "cache_parquet",
+      "raw_mode": false,
+      "include_weather_features": false,
+      "base_temp_c": 18.3,
+      "weather_rows": 420864,
+      "weather_cols": 13,
+      "weather_sites": 16,
+      "weather_ts_min": "2016-01-01 00:00:00",
+      "weather_ts_max": "2018-12-31 23:00:00",
+      "weather_duplicates_dropped": 0,
+      "building_rows": 1449,
+      "cache_fingerprint": "ea38adbac1380664bff2a703c09c605d891c58494f93745d75db55ba643f5c94"
+    },
+    "by_meter": {
+      "0": {
+        "schema_version": "1.0",
+        "status": "PASS",
+        "resumed": true,
+        "profile": "smoke",
+        "meter": 0,
+        "train_fingerprint": "426ecff63337e087d35c03718b20aa0c0922747acb5c1be1fc68c795d6f4b93f",
+        "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+        "code_fingerprint": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+        "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+        "rows": {
+          "raw": 270590,
+          "kept": 246845,
+          "removed": 23745,
+          "removed_pct": 8.7753
+        },
+        "cleaning": {
+          "rule": "B05",
+          "use_site0_error": true,
+          "use_flatline": false,
+          "use_site_zero_outage": true,
+          "use_hampel": false
+        },
+        "feature_kwargs": {
+          "use_expanded_meta": false,
+          "use_calendar": true,
+          "use_physical_weather": false,
+          "use_rolling_weather": false,
+          "use_operating_schedule": false,
+          "use_target_stats": false,
+          "smoothing_m": 10.0,
+          "smoothing_m_hour": 20.0,
+          "smoothing_m_dow": 20.0,
+          "smoothing_m_how": 30.0,
+          "smoothing_m_site": 10.0,
+          "base_temp_c": 18.3,
+          "allow_auto_train_match": true
+        },
+        "n_features": 19,
+        "categorical_cols": [
+          "building_id",
+          "primary_use_code"
+        ],
+        "preprocessor_path": "artifacts/preprocessors/smoke/m0/feature_builder.joblib",
+        "preprocessor_sha256": "68f389eec0d352f383625ed7a0b885dbec7176f2d7270c8461f4b1836e62a731",
+        "preprocessor_frozen": true,
+        "feature_schema_path": "artifacts/preprocessors/smoke/m0/feature_schema.json",
+        "preprocessor_parity_max_abs_diff": 0.0,
+        "parity_rows": 256,
+        "parity_tol": 1e-06,
+        "blend_reload_parity_max_abs_diff": 0.0,
+        "components": [
+          {
+            "name": "D01",
+            "source_exp": "D01",
+            "model_type": "lgbm",
+            "weight": 1.8035207689759587e-16,
+            "params": {
+              "n_estimators": 28,
+              "learning_rate": 0.08,
+              "num_leaves": 31,
+              "min_child_samples": 50,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "reg_alpha": 0.1,
+              "reg_lambda": 1.0,
+              "early_stopping_rounds": null,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 28,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                19,
+                28,
+                22,
+                28
+              ],
+              "mean_best_iter": 24.25,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.408,
+            "artifact_path": "artifacts/models/smoke/m0/D01.artifact",
+            "artifact_size_bytes": 104478,
+            "artifact_sha256": "7249fcd5ba0cf09216bcdba3dbc81364741df1f720043765b95ef88fe7b8ac1b",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D02",
+            "source_exp": "D02",
+            "model_type": "catboost",
+            "weight": 5.263173575785407e-17,
+            "params": {
+              "iterations": 22,
+              "learning_rate": 0.1,
+              "depth": 5,
+              "l2_leaf_reg": 5.0,
+              "random_strength": 1.0,
+              "bagging_temperature": 0.5,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 22,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                13,
+                18,
+                22,
+                22
+              ],
+              "mean_best_iter": 18.75,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.547,
+            "artifact_path": "artifacts/models/smoke/m0/D02.artifact",
+            "artifact_size_bytes": 22501,
+            "artifact_sha256": "d1c31e57912a0e3f4f6ba53d9374f12aee3b9a939a2ca751b7286021ea3eabd1",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D03",
+            "source_exp": "D03",
+            "model_type": "ridge",
+            "weight": 0.3263858824220426,
+            "params": {
+              "alpha": 1.0,
+              "solver": "lsqr",
+              "max_iter": 1000,
+              "tol": 0.0001,
+              "predict_chunk_size": 1000000,
+              "random_state": 42
+            },
+            "iteration_info": {
+              "final_iterations": null,
+              "rule": "not_applicable_linear_model",
+              "cv_best_iters": [],
+              "mean_best_iter": null,
+              "scale_factor": null,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.413,
+            "artifact_path": "artifacts/models/smoke/m0/D03.artifact",
+            "artifact_size_bytes": 2766,
+            "artifact_sha256": "8709fd5d8815b1b4f7be772ec1f5d23dc535673f81a2d741c393b85adcf7cc91",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D04",
+            "source_exp": "D04",
+            "model_type": "lgbm",
+            "weight": 0.6736141175779572,
+            "params": {
+              "n_estimators": 28,
+              "learning_rate": 0.08887841017019547,
+              "num_leaves": 63,
+              "early_stopping_rounds": null,
+              "subsample_freq": 1,
+              "max_depth": 10,
+              "min_child_samples": 70,
+              "subsample": 0.85,
+              "colsample_bytree": 0.65,
+              "reg_alpha": 0.01474275315991467,
+              "reg_lambda": 0.16194645060505458,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 28,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                18,
+                29,
+                25,
+                25
+              ],
+              "mean_best_iter": 24.25,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.512,
+            "artifact_path": "artifacts/models/smoke/m0/D04.artifact",
+            "artifact_size_bytes": 188489,
+            "artifact_sha256": "2da634c8eb9c933ba46cea725597926d314c15b15c7beb3cdb10c57e5d8fb78a",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D05",
+            "source_exp": "D05",
+            "model_type": "catboost",
+            "weight": 1.3494020268907866e-17,
+            "params": {
+              "iterations": 34,
+              "learning_rate": 0.05341843175576086,
+              "depth": 8,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "l2_leaf_reg": 7.259248719561363,
+              "random_strength": 1.0118287286592738,
+              "bagging_temperature": 0.23402796066365478,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                29,
+                29,
+                30,
+                30
+              ],
+              "mean_best_iter": 29.5,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.784,
+            "artifact_path": "artifacts/models/smoke/m0/D05.artifact",
+            "artifact_size_bytes": 152469,
+            "artifact_sha256": "f09e59274507a919ae59113197de9c2cb34ed3cc33a440711e556af5d4da48e1",
+            "reload_parity_max_abs_diff": 0.0
+          }
+        ],
+        "runtime_sec": 3.13,
+        "peak_ram_gib": 0.9115,
+        "updated_at_utc": "2026-12-09T04:53:51Z"
+      },
+      "1": {
+        "schema_version": "1.0",
+        "status": "PASS",
+        "resumed": true,
+        "profile": "smoke",
+        "meter": 1,
+        "train_fingerprint": "0a5bf23bc731b22f7a81ddb9610a8a8701c503aa78b0c3a9bc4202df7295500d",
+        "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+        "code_fingerprint": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+        "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+        "rows": {
+          "raw": 197186,
+          "kept": 197186,
+          "removed": 0,
+          "removed_pct": 0.0
+        },
+        "cleaning": {
+          "rule": "B05",
+          "use_site0_error": true,
+          "use_flatline": false,
+          "use_site_zero_outage": true,
+          "use_hampel": false
+        },
+        "feature_kwargs": {
+          "use_expanded_meta": false,
+          "use_calendar": true,
+          "use_physical_weather": false,
+          "use_rolling_weather": false,
+          "use_operating_schedule": false,
+          "use_target_stats": false,
+          "smoothing_m": 10.0,
+          "smoothing_m_hour": 20.0,
+          "smoothing_m_dow": 20.0,
+          "smoothing_m_how": 30.0,
+          "smoothing_m_site": 10.0,
+          "base_temp_c": 18.3,
+          "allow_auto_train_match": true
+        },
+        "n_features": 19,
+        "categorical_cols": [
+          "building_id",
+          "primary_use_code"
+        ],
+        "preprocessor_path": "artifacts/preprocessors/smoke/m1/feature_builder.joblib",
+        "preprocessor_sha256": "6d7040a131ca1dcc792bfbfbb545def60567b2c3f8838e06b1d82c907d2379ba",
+        "preprocessor_frozen": true,
+        "feature_schema_path": "artifacts/preprocessors/smoke/m1/feature_schema.json",
+        "preprocessor_parity_max_abs_diff": 0.0,
+        "parity_rows": 256,
+        "parity_tol": 1e-06,
+        "blend_reload_parity_max_abs_diff": 0.0,
+        "components": [
+          {
+            "name": "D01",
+            "source_exp": "D01",
+            "model_type": "lgbm",
+            "weight": 0.8178539598262047,
+            "params": {
+              "n_estimators": 34,
+              "learning_rate": 0.08,
+              "num_leaves": 31,
+              "min_child_samples": 50,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "reg_alpha": 0.1,
+              "reg_lambda": 1.0,
+              "early_stopping_rounds": null,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.364,
+            "artifact_path": "artifacts/models/smoke/m1/D01.artifact",
+            "artifact_size_bytes": 118195,
+            "artifact_sha256": "a0c5f6d72b5d0cc29e30ade0027db4571bd57f4938277d49986a0e8eecf16a05",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D02",
+            "source_exp": "D02",
+            "model_type": "catboost",
+            "weight": 6.589915796017719e-17,
+            "params": {
+              "iterations": 34,
+              "learning_rate": 0.1,
+              "depth": 5,
+              "l2_leaf_reg": 5.0,
+              "random_strength": 1.0,
+              "bagging_temperature": 0.5,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.425,
+            "artifact_path": "artifacts/models/smoke/m1/D02.artifact",
+            "artifact_size_bytes": 29701,
+            "artifact_sha256": "3874f132b5ef27322b1f176600dd4a97ffd326be6dc5c3fcd5720a7e3cfc7399",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D03",
+            "source_exp": "D03",
+            "model_type": "ridge",
+            "weight": 1.9762799152653346e-17,
+            "params": {
+              "alpha": 1.0,
+              "solver": "lsqr",
+              "max_iter": 1000,
+              "tol": 0.0001,
+              "predict_chunk_size": 1000000,
+              "random_state": 42
+            },
+            "iteration_info": {
+              "final_iterations": null,
+              "rule": "not_applicable_linear_model",
+              "cv_best_iters": [],
+              "mean_best_iter": null,
+              "scale_factor": null,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.308,
+            "artifact_path": "artifacts/models/smoke/m1/D03.artifact",
+            "artifact_size_bytes": 2670,
+            "artifact_sha256": "4a7231ec186b6b3bc18bf7f105d92e3c8ab0397edf741e2896b717e317445a45",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D04",
+            "source_exp": "D04",
+            "model_type": "lgbm",
+            "weight": 1.755443038699682e-17,
+            "params": {
+              "n_estimators": 34,
+              "learning_rate": 0.03155063561263531,
+              "num_leaves": 31,
+              "early_stopping_rounds": null,
+              "subsample_freq": 1,
+              "max_depth": -1,
+              "min_child_samples": 180,
+              "subsample": 0.95,
+              "colsample_bytree": 1.0,
+              "reg_alpha": 0.03479426425999973,
+              "reg_lambda": 14.151221589185003,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.359,
+            "artifact_path": "artifacts/models/smoke/m1/D04.artifact",
+            "artifact_size_bytes": 119356,
+            "artifact_sha256": "f7b1d8eaccba9c2b61edf0303939584f5b05e2797676e197e9e2cbbe755796bf",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D05",
+            "source_exp": "D05",
+            "model_type": "catboost",
+            "weight": 0.18214604017379532,
+            "params": {
+              "iterations": 34,
+              "learning_rate": 0.11269121515650674,
+              "depth": 7,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "l2_leaf_reg": 4.329683470334561,
+              "random_strength": 0.21634800806266413,
+              "bagging_temperature": 1.1006224444204245,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.521,
+            "artifact_path": "artifacts/models/smoke/m1/D05.artifact",
+            "artifact_size_bytes": 82937,
+            "artifact_sha256": "a96be1647fe2a4ff5e5e69a0bf246ab1604ff47060ac5e253622227cd7a2aeea",
+            "reload_parity_max_abs_diff": 0.0
+          }
+        ],
+        "runtime_sec": 2.441,
+        "peak_ram_gib": 1.0049,
+        "updated_at_utc": "2026-12-09T04:53:54Z"
+      },
+      "2": {
+        "schema_version": "1.0",
+        "status": "PASS",
+        "resumed": true,
+        "profile": "smoke",
+        "meter": 2,
+        "train_fingerprint": "7d3ce8885008c21171f9b800406ba34b7bf4f7e3a31a9b47eaea8f8f1cf087f7",
+        "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+        "code_fingerprint": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+        "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+        "rows": {
+          "raw": 70230,
+          "kept": 70230,
+          "removed": 0,
+          "removed_pct": 0.0
+        },
+        "cleaning": {
+          "rule": "B05",
+          "use_site0_error": true,
+          "use_flatline": false,
+          "use_site_zero_outage": true,
+          "use_hampel": false
+        },
+        "feature_kwargs": {
+          "use_expanded_meta": false,
+          "use_calendar": true,
+          "use_physical_weather": false,
+          "use_rolling_weather": false,
+          "use_operating_schedule": false,
+          "use_target_stats": false,
+          "smoothing_m": 10.0,
+          "smoothing_m_hour": 20.0,
+          "smoothing_m_dow": 20.0,
+          "smoothing_m_how": 30.0,
+          "smoothing_m_site": 10.0,
+          "base_temp_c": 18.3,
+          "allow_auto_train_match": true
+        },
+        "n_features": 19,
+        "categorical_cols": [
+          "building_id",
+          "primary_use_code"
+        ],
+        "preprocessor_path": "artifacts/preprocessors/smoke/m2/feature_builder.joblib",
+        "preprocessor_sha256": "485935a3096e2c77acf6a5bb1fffb3a77b5f35c61257ce19c28f7758b8cb16ea",
+        "preprocessor_frozen": true,
+        "feature_schema_path": "artifacts/preprocessors/smoke/m2/feature_schema.json",
+        "preprocessor_parity_max_abs_diff": 0.0,
+        "parity_rows": 256,
+        "parity_tol": 1e-06,
+        "blend_reload_parity_max_abs_diff": 0.0,
+        "components": [
+          {
+            "name": "D04",
+            "source_exp": "D04",
+            "model_type": "lgbm",
+            "weight": 1.0,
+            "params": {
+              "n_estimators": 34,
+              "learning_rate": 0.08926135136514501,
+              "num_leaves": 47,
+              "early_stopping_rounds": null,
+              "subsample_freq": 1,
+              "max_depth": -1,
+              "min_child_samples": 90,
+              "subsample": 0.8,
+              "colsample_bytree": 0.9,
+              "reg_alpha": 6.951922161731077,
+              "reg_lambda": 0.32160291554299053,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.351,
+            "artifact_path": "artifacts/models/smoke/m2/D04.artifact",
+            "artifact_size_bytes": 159844,
+            "artifact_sha256": "16f08f0d7b02b21c1ff1cab1dba035a1a4d29c8323117a28307cea24452aa392",
+            "reload_parity_max_abs_diff": 0.0
+          }
+        ],
+        "runtime_sec": 0.542,
+        "peak_ram_gib": 1.0063,
+        "updated_at_utc": "2026-12-09T04:53:54Z"
+      },
+      "3": {
+        "schema_version": "1.0",
+        "status": "PASS",
+        "resumed": true,
+        "profile": "smoke",
+        "meter": 3,
+        "train_fingerprint": "908006468bb931e77c2bafa67c2f6dc015f6582f794d3353e2fae25179ad18ed",
+        "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+        "code_fingerprint": "44e442cf9b7fa0d07304309dab7e346e5ae7206c7d7cf6415e97b2970bf8a7a7",
+        "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+        "rows": {
+          "raw": 70197,
+          "kept": 70197,
+          "removed": 0,
+          "removed_pct": 0.0
+        },
+        "cleaning": {
+          "rule": "B05",
+          "use_site0_error": true,
+          "use_flatline": false,
+          "use_site_zero_outage": true,
+          "use_hampel": false
+        },
+        "feature_kwargs": {
+          "use_expanded_meta": false,
+          "use_calendar": true,
+          "use_physical_weather": false,
+          "use_rolling_weather": false,
+          "use_operating_schedule": false,
+          "use_target_stats": false,
+          "smoothing_m": 10.0,
+          "smoothing_m_hour": 20.0,
+          "smoothing_m_dow": 20.0,
+          "smoothing_m_how": 30.0,
+          "smoothing_m_site": 10.0,
+          "base_temp_c": 18.3,
+          "allow_auto_train_match": true
+        },
+        "n_features": 19,
+        "categorical_cols": [
+          "building_id",
+          "primary_use_code"
+        ],
+        "preprocessor_path": "artifacts/preprocessors/smoke/m3/feature_builder.joblib",
+        "preprocessor_sha256": "1c484128ef32db3635988e878302c30e2c2a23ed6358913bd999004505496a0c",
+        "preprocessor_frozen": true,
+        "feature_schema_path": "artifacts/preprocessors/smoke/m3/feature_schema.json",
+        "preprocessor_parity_max_abs_diff": 0.0,
+        "parity_rows": 256,
+        "parity_tol": 1e-06,
+        "blend_reload_parity_max_abs_diff": 0.0,
+        "components": [
+          {
+            "name": "D01",
+            "source_exp": "D01",
+            "model_type": "lgbm",
+            "weight": 6.498924539915052e-18,
+            "params": {
+              "n_estimators": 34,
+              "learning_rate": 0.08,
+              "num_leaves": 31,
+              "min_child_samples": 50,
+              "subsample": 0.8,
+              "subsample_freq": 1,
+              "colsample_bytree": 0.8,
+              "reg_alpha": 0.1,
+              "reg_lambda": 1.0,
+              "early_stopping_rounds": null,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 30.0,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.248,
+            "artifact_path": "artifacts/models/smoke/m3/D01.artifact",
+            "artifact_size_bytes": 104516,
+            "artifact_sha256": "0797b0dcd000b24744a93d46f0f267ded343d037f9024599d3b855f5099c622e",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D02",
+            "source_exp": "D02",
+            "model_type": "catboost",
+            "weight": 2.017014827396505e-19,
+            "params": {
+              "iterations": 34,
+              "learning_rate": 0.1,
+              "depth": 5,
+              "l2_leaf_reg": 5.0,
+              "random_strength": 1.0,
+              "bagging_temperature": 0.5,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 34,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                30,
+                30,
+                30,
+                29
+              ],
+              "mean_best_iter": 29.75,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.185,
+            "artifact_path": "artifacts/models/smoke/m3/D02.artifact",
+            "artifact_size_bytes": 28609,
+            "artifact_sha256": "40715869921621aa322f22987da3a81a9a907c6e798fcd78ab72da4b3926647c",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D03",
+            "source_exp": "D03",
+            "model_type": "ridge",
+            "weight": 0.016858725715352005,
+            "params": {
+              "alpha": 1.0,
+              "solver": "lsqr",
+              "max_iter": 1000,
+              "tol": 0.0001,
+              "predict_chunk_size": 1000000,
+              "random_state": 42
+            },
+            "iteration_info": {
+              "final_iterations": null,
+              "rule": "not_applicable_linear_model",
+              "cv_best_iters": [],
+              "mean_best_iter": null,
+              "scale_factor": null,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.108,
+            "artifact_path": "artifacts/models/smoke/m3/D03.artifact",
+            "artifact_size_bytes": 2542,
+            "artifact_sha256": "e263d68752c5116dcde5a3a6c00d55e5e3ae60068a6371e23a53486baf1f053c",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D04",
+            "source_exp": "D04",
+            "model_type": "lgbm",
+            "weight": 0.44772026974715606,
+            "params": {
+              "n_estimators": 31,
+              "learning_rate": 0.1176604598824399,
+              "num_leaves": 127,
+              "early_stopping_rounds": null,
+              "subsample_freq": 1,
+              "max_depth": 10,
+              "min_child_samples": 50,
+              "subsample": 0.65,
+              "colsample_bytree": 0.85,
+              "reg_alpha": 2.659060351206287,
+              "reg_lambda": 1.3996117901389153,
+              "n_jobs": 6,
+              "random_state": 42,
+              "verbose": -1
+            },
+            "iteration_info": {
+              "final_iterations": 31,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                19,
+                30,
+                30,
+                30
+              ],
+              "mean_best_iter": 27.25,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.551,
+            "artifact_path": "artifacts/models/smoke/m3/D04.artifact",
+            "artifact_size_bytes": 312065,
+            "artifact_sha256": "2db255bf9f20f7ecd7b9eaf479b806b8e94fdf28d23b71f0e48a0705616c14ef",
+            "reload_parity_max_abs_diff": 0.0
+          },
+          {
+            "name": "D05",
+            "source_exp": "D05",
+            "model_type": "catboost",
+            "weight": 0.535421004537492,
+            "params": {
+              "iterations": 28,
+              "learning_rate": 0.1376501419787062,
+              "depth": 7,
+              "early_stopping_rounds": null,
+              "allow_writing_files": false,
+              "l2_leaf_reg": 2.14292865250498,
+              "random_strength": 0.2465639499080542,
+              "bagging_temperature": 0.6667042439577047,
+              "thread_count": 6,
+              "random_seed": 42,
+              "verbose": 0
+            },
+            "iteration_info": {
+              "final_iterations": 28,
+              "rule": "round(mean_cv_best_iter * 1.15) clamped to [10, 38]",
+              "cv_best_iters": [
+                22,
+                30,
+                29,
+                18
+              ],
+              "mean_best_iter": 24.75,
+              "scale_factor": 1.15,
+              "min_iters": 10,
+              "max_iters": 38,
+              "used_fallback": false
+            },
+            "fit_time_sec": 0.193,
+            "artifact_path": "artifacts/models/smoke/m3/D05.artifact",
+            "artifact_size_bytes": 69357,
+            "artifact_sha256": "ae221862ecb26ab91a8a13911eba8f730a1095b7aa626817fb2a6477a9d86afd",
+            "reload_parity_max_abs_diff": 0.0
+          }
+        ],
+        "runtime_sec": 1.692,
+        "peak_ram_gib": 1.0538,
+        "updated_at_utc": "2026-12-09T04:53:56Z"
+      }
+    }
+  },
+  "decision": "frozen_for_inference",
+  "artifact_paths": {
+    "models_dir": "artifacts/models/smoke",
+    "preprocessors_dir": "artifacts/preprocessors/smoke",
+    "m0_preprocessor": "artifacts/preprocessors/smoke/m0/feature_builder.joblib",
+    "m0_schema": "artifacts/preprocessors/smoke/m0/feature_schema.json",
+    "m0_D01": "artifacts/models/smoke/m0/D01.artifact",
+    "m0_D02": "artifacts/models/smoke/m0/D02.artifact",
+    "m0_D03": "artifacts/models/smoke/m0/D03.artifact",
+    "m0_D04": "artifacts/models/smoke/m0/D04.artifact",
+    "m0_D05": "artifacts/models/smoke/m0/D05.artifact",
+    "m1_preprocessor": "artifacts/preprocessors/smoke/m1/feature_builder.joblib",
+    "m1_schema": "artifacts/preprocessors/smoke/m1/feature_schema.json",
+    "m1_D01": "artifacts/models/smoke/m1/D01.artifact",
+    "m1_D02": "artifacts/models/smoke/m1/D02.artifact",
+    "m1_D03": "artifacts/models/smoke/m1/D03.artifact",
+    "m1_D04": "artifacts/models/smoke/m1/D04.artifact",
+    "m1_D05": "artifacts/models/smoke/m1/D05.artifact",
+    "m2_preprocessor": "artifacts/preprocessors/smoke/m2/feature_builder.joblib",
+    "m2_schema": "artifacts/preprocessors/smoke/m2/feature_schema.json",
+    "m2_D04": "artifacts/models/smoke/m2/D04.artifact",
+    "m3_preprocessor": "artifacts/preprocessors/smoke/m3/feature_builder.joblib",
+    "m3_schema": "artifacts/preprocessors/smoke/m3/feature_schema.json",
+    "m3_D01": "artifacts/models/smoke/m3/D01.artifact",
+    "m3_D02": "artifacts/models/smoke/m3/D02.artifact",
+    "m3_D03": "artifacts/models/smoke/m3/D03.artifact",
+    "m3_D04": "artifacts/models/smoke/m3/D04.artifact",
+    "m3_D05": "artifacts/models/smoke/m3/D05.artifact"
+  },
+  "protocol_tag": "full_2016_train_no_early_stopping",
+  "notes": "Fixed full-2016 iterations scaled by 1.15x mean CV best_iteration (DEC-009). Zero validation/test label usage. Reload parity verified on 256 rows (tol=1.0e-06).",
+  "created_at_utc": "2026-12-09T04:53:56Z",
+  "updated_at_utc": "2026-12-09T04:54:39Z"
+}

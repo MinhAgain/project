@@ -1,0 +1,36 @@
+# ASHRAE Great Energy Predictor III — Project Dependencies (Python 3.12, macOS ARM64)
+# Tested inside .venv (CPython 3.12.4 arm64) with Homebrew libomp 23.1.7
+# Exact reproducible snapshot: requirements-lock.txt
+
+# Core scientific stack (NumPy 1.x + pandas 2.2.x for Task A/B & ABI stability)
+numpy>=1.26,<2
+pandas>=2.2,<2.3
+scipy>=1.13,<1.18
+scikit-learn>=1.4,<1.6
+
+# Gradient boosting & hyperparameter tuning
+# Note: LightGBM on macOS ARM64 requires OpenMP runtime (`/opt/homebrew/bin/brew install libomp`)
+lightgbm>=4.5,<5
+catboost>=1.2,<1.3
+optuna>=4.0,<6
+
+# Storage, serialization & calendar features
+# Note: pyarrow<20 pinned because pyarrow 26.x requires NumPy >=2.0 at import time
+pyarrow>=17,<20
+joblib>=1.4,<2
+pyyaml>=6.0,<7
+holidays>=0.60,<1
+
+# Visualization
+matplotlib>=3.8,<3.12
+seaborn>=0.13,<0.14
+
+# Testing, monitoring & notebooks
+pytest>=8.0,<10
+psutil>=5.9,<8
+nbformat>=5.10,<6
+nbconvert>=7.16,<8
+ipykernel>=6.29,<8
+
+# Optional presentation export
+python-pptx>=1.0,<2

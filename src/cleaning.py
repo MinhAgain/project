@@ -3,12 +3,11 @@
 Chữ ký bắt buộc theo PROJECT_CONTRACT.md (mục 5):
     make_clean_mask(train_df: pd.DataFrame) -> np.ndarray   # bool, True = giữ
 
-Nguyên tắc thiết kế (khác hoàn toàn nhóm khóa trước):
-- Không sửa giá trị, trả mảng bool cùng độ dài và thứ tự dòng với train_df.
-- Xử lý theo (building_id, meter) và (site_id, meter).
-- Cửa sổ trượt tính theo THỜI GIAN thực; chuỗi liên tiếp ngắt tại mọi khoảng khuyết giờ/tháng.
-- Ngưỡng khác nhau theo meter, bảo vệ số 0 theo mùa hợp lệ của nước lạnh/hơi/nước nóng.
-- Toàn bộ 4 quy tắc bật/tắt độc lập và vector hóa để chạy nhanh qua 16 fold/thí nghiệm.
+Ported from `task_B/src/cleaning.py` with surgical safety guards:
+- tz-naive & NaT guard in `_timestamps_to_epoch_seconds` (supports s/ms/us/ns & strings)
+- `int32`/`int64` aggregation counts (avoids `int8` overflow on sites with >127 buildings)
+- `sids.min() >= 0` and `meters.min() >= 0` guard before `uint64` bit-pack
+Preserves exact default B05 = B01 + B03a (168h cap for M1–M3) semantics and never mutates input.
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 SITE0_CUTOFF = pd.Timestamp("2016-05-21 00:00:00")
+_SITE0_CUTOFF_SEC = np.int64(int((SITE0_CUTOFF - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)))
 ONE_HOUR_SEC = np.int64(3600)
 
 # --- Các bộ ngưỡng theo meter rút ra từ EDA Bước 1 (tối đa 2 mức/quy tắc) ---
@@ -72,11 +72,21 @@ HAMPEL_EXTREME_UPPER = {
 
 
 def _timestamps_to_epoch_seconds(ts_series: pd.Series) -> np.ndarray:
-    """Chuyển Series timestamp sang int64 giây từ epoch (an toàn mọi độ phân giải pandas 2/3)."""
+    """Chuyển Series timestamp tz-naive sang int64 giây từ epoch (an toàn s/ms/us/ns)."""
     ts = pd.to_datetime(ts_series)
-    # Chia theo đơn vị gốc của dtype datetime64 để tránh lệ thuộc ns vs us
+    if isinstance(ts.dtype, pd.DatetimeTZDtype):
+        raise ValueError(
+            "timestamp must be timezone-naive; received timezone-aware dtype "
+            f"{ts.dtype!r}."
+        )
+    if ts.isna().any():
+        n_nat = int(ts.isna().sum())
+        raise ValueError(f"timestamp contains {n_nat} NaT/null value(s).")
+    if len(ts) == 0:
+        return np.empty(0, dtype=np.int64)
+
     unit = np.datetime_data(ts.dtype)[0]
-    raw = ts.astype("int64").to_numpy()
+    raw = ts.astype("int64").to_numpy(dtype=np.int64, copy=False)
     if unit == "ns":
         return raw // np.int64(1_000_000_000)
     if unit == "us":
@@ -85,7 +95,6 @@ def _timestamps_to_epoch_seconds(ts_series: pd.Series) -> np.ndarray:
         return raw // np.int64(1_000)
     if unit == "s":
         return raw
-    # Fallback tổng quát
     return (ts - pd.Timestamp("1970-01-01")).dt.total_seconds().to_numpy(dtype=np.int64)
 
 
@@ -93,13 +102,13 @@ def rule_site0_error(train_df: pd.DataFrame) -> np.ndarray:
     """Quy tắc 1: Loại đoạn lỗi điện Site 0 trước 2016-05-21. Trả bool True = giữ."""
     if len(train_df) == 0:
         return np.ones(0, dtype=bool)
-    ts = pd.to_datetime(train_df["timestamp"])
+    ts_sec = _timestamps_to_epoch_seconds(train_df["timestamp"])
     bad = (
         (train_df["site_id"].to_numpy() == 0)
         & (train_df["meter"].to_numpy() == 0)
-        & (ts.to_numpy() < np.datetime64(SITE0_CUTOFF))
+        & (ts_sec < _SITE0_CUTOFF_SEC)
     )
-    return ~bad
+    return np.asarray(~bad, dtype=bool)
 
 
 def rule_flatline(
@@ -182,28 +191,27 @@ def rule_site_zero_outage(
     if n == 0:
         return np.ones(0, dtype=bool)
 
-    meters = train_df["meter"].to_numpy(dtype=np.int16)
-    sids = train_df["site_id"].to_numpy(dtype=np.int16)
+    meters = train_df["meter"].to_numpy(dtype=np.int32)
+    sids = train_df["site_id"].to_numpy(dtype=np.int32)
     ts_sec = _timestamps_to_epoch_seconds(train_df["timestamp"])
     is_zero = (train_df["meter_reading"].to_numpy(dtype=np.float64) == 0.0)
 
-    # Nhóm theo khóa duy nhất (meter, site_id, ts_sec) bằng pandas factorize/groupby vector hóa
+    # Use int32 (never int8) to avoid overflow on sites with >127 buildings
     tmp = pd.DataFrame(
-        {"m": meters, "s": sids, "t": ts_sec, "z": is_zero.astype(np.int8)}
+        {"m": meters, "s": sids, "t": ts_sec, "z": is_zero.astype(np.int32)}
     )
     agg = (
         tmp.groupby(["m", "s", "t"], sort=True)["z"]
         .agg(n_bldg="count", n_zero="sum")
         .reset_index()
     )
-    agg["zero_frac"] = agg["n_zero"] / agg["n_bldg"]
+    agg_nb = agg["n_bldg"].to_numpy(dtype=np.int64)
+    agg_nz = agg["n_zero"].to_numpy(dtype=np.int64)
+    agg_zf = agg_nz / agg_nb
 
-    # Lọc các site-giờ vượt ngưỡng tỷ lệ về 0 theo từng meter
     agg_m = agg["m"].to_numpy()
     agg_s = agg["s"].to_numpy()
     agg_t = agg["t"].to_numpy()
-    agg_nb = agg["n_bldg"].to_numpy()
-    agg_zf = agg["zero_frac"].to_numpy()
 
     cand = np.zeros(len(agg), dtype=bool)
     for m_val in np.unique(agg_m):
@@ -231,7 +239,8 @@ def rule_site_zero_outage(
     ends = np.empty_like(starts)
     ends[:-1] = starts[1:]
     ends[-1] = nc
-    run_len = np.repeat((ends - starts).astype(np.int32), (ends - starts).astype(np.int32))
+    lengths = (ends - starts).astype(np.int32)
+    run_len = np.repeat(lengths, lengths)
 
     # Chỉ giữ cờ outage với các đợt có độ dài <= max_duration_hours[m] (nếu giới hạn)
     flagged = np.ones(nc, dtype=bool)
@@ -243,12 +252,16 @@ def rule_site_zero_outage(
     if not flagged.any():
         return np.ones(n, dtype=bool)
 
-    # Đánh dấu ngược về mảng gốc bằng tìm kiếm nhị phân O(N log K) siêu nhanh trên khóa int64 đóng gói
-    # Khóa đóng gói: vì ts_sec dương và < 2^35, dùng MultiIndex isin hoặc khóa composite an toàn
-    # Dùng composite uint64 nếu không tràn: (t_rel << 12) | (s << 4) | m
+    # Composite uint64 key: (t_rel << 12) | (s << 4) | m — guarded against negative values & overflow
     t_min = int(ts_sec.min())
     t_span = int(ts_sec.max()) - t_min
-    if t_span < (1 << 46) and int(sids.max()) < 256 and int(meters.max()) < 16:
+    s_min, s_max = int(sids.min()), int(sids.max())
+    m_min, m_max = int(meters.min()), int(meters.max())
+    if (
+        0 <= t_span < (1 << 46)
+        and 0 <= s_min and s_max < 256
+        and 0 <= m_min and m_max < 16
+    ):
         flag_keys = (
             ((c_t[flagged] - t_min).astype(np.uint64) << np.uint64(12))
             | (c_s[flagged].astype(np.uint64) << np.uint64(4))
@@ -265,10 +278,10 @@ def rule_site_zero_outage(
     else:
         flag_idx = pd.MultiIndex.from_arrays([c_m[flagged], c_s[flagged], c_t[flagged]])
         row_idx = pd.MultiIndex.from_arrays([meters, sids, ts_sec])
-        in_flag = row_idx.isin(flag_idx)
+        in_flag = np.asarray(row_idx.isin(flag_idx), dtype=bool)
 
     bad = in_flag & is_zero
-    return ~bad
+    return np.asarray(~bad, dtype=bool)
 
 
 def _hampel_single_meter_2d(
@@ -298,7 +311,6 @@ def _hampel_single_meter_2d(
         b_codes, b_uniques = pd.factorize(bids, sort=True)
         n_b = len(b_uniques)
 
-        # Kiểm tra không trùng (building, hour) trong cùng 1 meter
         mat = np.full((n_hours, n_b), np.nan, dtype=np.float32)
         mat[hour_idx, b_codes] = y_log
 
@@ -337,7 +349,7 @@ def _hampel_single_meter_2d(
         # Không loại các điểm meter_reading == 0 của M1–M3 (bảo vệ số 0 theo mùa)
         bad &= vals > 0.0
 
-    return ~bad
+    return np.asarray(~bad, dtype=bool)
 
 
 def rule_hampel_log1p(
@@ -448,7 +460,6 @@ def make_clean_mask(
 
 
 # --- Danh mục thí nghiệm ablation cho scripts/task_B.py (Bước 4) ---
-# Mỗi quy tắc thử tối đa 2 mức ngưỡng dựa trên EDA Bước 1 & kết quả Đợt 1.
 ABLATION_REGISTRY: dict[str, tuple[str, Callable[[pd.DataFrame], np.ndarray]]] = {
     "B01": (
         "Rule 1 only: Site 0 meter 0 error window (< 2016-05-21)",
@@ -579,15 +590,11 @@ def run_synthetic_tests() -> None:
     print("[PASS] Test 1: Quy tắc 1 (đoạn lỗi Site 0 M0) & bất biến input")
 
     # --- Test 2: Quy tắc 2 (chuỗi đứng yên + ngắt khuyết tháng + bảo vệ bước 24h & 0 mùa vụ) ---
-    # a) 40h hằng số cuối tháng 1 + 40h cùng hằng số đầu tháng 3 (khuyết tháng 2!) -> phải giữ (40 < 72)
     t_jan = pd.date_range("2016-01-30 08:00", periods=40, freq="h")
     t_mar = pd.date_range("2016-03-01 00:00", periods=40, freq="h")
-    # b) 80h hằng số liên tiếp -> phải loại (>= 72)
     t_stuck = pd.date_range("2016-04-01 00:00", periods=80, freq="h")
-    # c) 24h bước ngày (kiểu Site 8) đổi giá trị mỗi ngày trong 4 ngày -> phải giữ
     t_step = pd.date_range("2016-05-01 00:00", periods=96, freq="h")
     v_step = np.repeat([10.0, 12.0, 11.0, 13.0], 24)
-    # d) 200h bằng 0 liên tiếp trên M0 (loại >= 168) và M1 (giữ vì bảo vệ mùa vụ)
     t_zero = pd.date_range("2016-06-01 00:00", periods=200, freq="h")
 
     df2 = pd.concat(
@@ -601,7 +608,6 @@ def run_synthetic_tests() -> None:
         ],
         ignore_index=True,
     )
-    # Xáo trộn thứ tự dòng để kiểm tra giữ đúng thứ tự gốc
     perm = np.random.default_rng(42).permutation(len(df2))
     df2_shuf = df2.iloc[perm].reset_index(drop=True)
     m2 = rule_flatline(df2_shuf, **FLATLINE_STRICT)
@@ -614,13 +620,12 @@ def run_synthetic_tests() -> None:
     print("[PASS] Test 2: Quy tắc 2 (ngắt khuyết tháng, bảo vệ Site 8 24h & 0 mùa vụ M1-3, giữ thứ tự)")
 
     # --- Test 3: Quy tắc 3 (nhiều tòa cùng site về 0 + bảo vệ đợt dài mùa vụ M1) ---
-    # Site 9 có 5 tòa M0 về 0 suốt 48h (1 tòa vẫn > 0 giờ đầu); Site 6 có 5 tòa M1 về 0 suốt 200h (mùa đông)
     rows3 = []
     t_out = pd.date_range("2016-07-01 00:00", periods=48, freq="h")
     for b in range(5):
         vals_b = np.zeros(48)
         if b == 4:
-            vals_b[0] = 100.0  # giờ 0 chỉ 4/5 = 0.8 về 0, riêng tòa 4 vẫn > 0 -> tòa 4 phải được giữ
+            vals_b[0] = 100.0
         rows3.append(pd.DataFrame({"building_id": b, "site_id": 9, "meter": 0, "timestamp": t_out, "meter_reading": vals_b}))
 
     t_win = pd.date_range("2016-01-01 00:00", periods=200, freq="h")
@@ -634,25 +639,21 @@ def run_synthetic_tests() -> None:
     df3 = pd.concat(rows3, ignore_index=True)
     m3 = rule_site_zero_outage(df3, **SITE_ZERO_STRICT)
     df3["keep"] = m3
-    # Site 9 M0: toàn bộ dòng == 0 bị loại, riêng dòng b=4 giờ 0 (>0) được giữ
     s9 = df3[df3["site_id"] == 9]
     assert (~s9[s9["meter_reading"] == 0]["keep"]).all(), "Outage Site 9 M0 phải bị loại!"
     assert s9[s9["meter_reading"] > 0]["keep"].all(), "Tòa > 0 trong giờ outage không được bị loại!"
-    # Site 6 M1 (200h > 168h): mùa đông phải được giữ 100%
     assert df3[df3["site_id"] == 6]["keep"].all(), "Đợt mùa đông 200h M1 phải được giữ!"
-    # Site 15 M2 (36h <= 168h, 100% tòa về 0): phải bị loại
     assert (~df3[df3["site_id"] == 15]["keep"]).all(), "Đợt outage ngắn 36h Site 15 M2 phải bị loại!"
     print("[PASS] Test 3: Quy tắc 3 (outage đồng loạt toàn site & bảo vệ mùa vụ dài M1-3)")
 
     # --- Test 4: Quy tắc 4 (Hampel theo thời gian thực + khuyết tháng + bảo vệ 0 mùa vụ) ---
     rng = np.random.default_rng(7)
-    # Tháng 1 mức ~10 (log1p≈2.4), khuyết tháng 2, Tháng 3 mức ~400 (log1p≈6.0) + 1 gai cực đại 500.000
     t_m1 = pd.date_range("2016-01-01 00:00", periods=240, freq="h")
     t_m3 = pd.date_range("2016-03-01 00:00", periods=240, freq="h")
     v_m1 = 10.0 + rng.normal(0, 0.5, size=240)
     v_m3 = 400.0 + rng.normal(0, 15.0, size=240)
-    v_m3[100] = 500_000.0  # gai đột biến rõ rệt
-    v_m3[120] = 0.0        # tụt đơn lẻ về 0
+    v_m3[100] = 500_000.0
+    v_m3[120] = 0.0
 
     df4 = pd.concat(
         [
@@ -666,7 +667,6 @@ def run_synthetic_tests() -> None:
     df4["keep"] = m4
     b1_m3 = df4[(df4["building_id"] == 1) & (df4["timestamp"] >= "2016-03-01")].reset_index(drop=True)
     b2_m3 = df4[(df4["building_id"] == 2) & (df4["timestamp"] >= "2016-03-01")].reset_index(drop=True)
-    # Đầu tháng 3 không bị nhiễu từ tháng 1 nhờ cửa sổ theo thời gian thực
     assert b1_m3.loc[:20, "keep"].all(), "Cửa sổ theo thời gian không được nối tháng 1 sang tháng 3!"
     assert not b1_m3.loc[100, "keep"], "Gai 500k ở M0 phải bị Hampel loại!"
     assert not b1_m3.loc[120, "keep"], "Điểm tụt đơn lẻ về 0 ở M0 phải bị Hampel loại!"

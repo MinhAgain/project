@@ -1,283 +1,321 @@
-"""Task D: Huấn luyện mô hình cuối trên toàn bộ 2016 và sinh file submission.csv.
+"""Chunked test inference & streaming submission validator (`DEC-009`, `DEC-010`).
 
-Chạy từ thư mục gốc project/:
-    python -m scripts.predict
-    python -m scripts.predict --smoke-rows 50000 --output submission_smoke.csv
+Usage:
+    python -m scripts.predict --profile smoke
+    python -m scripts.predict --profile full --chunk-size 1000000 --resume
+    python -m scripts.predict --profile full --validate-only
 
-Tuân thủ mục 5 hợp đồng:
-- Tự động nhận các hàm/lớp của Task A, B, C nếu có, không thì dùng mặc định trong common.py.
-- Kiểm tra config.METERS đủ cả 4 meter [0, 1, 2, 3]; nếu thiếu thì cảnh báo rõ ràng.
-- Train trên toàn bộ 2016 (đã làm sạch bằng clean_fn) theo từng meter (không có X_val,
-  nên số cây dùng đúng giá trị mặc định chốt từ best_iteration của CV).
-- Dự đoán test.csv theo từng khối (tiết kiệm RAM), np.expm1, cắt âm >= 0, ghi submission.csv
-  gồm `row_id,meter_reading`, và tự kiểm tra đủ số dòng, đúng row_id, 0 NaN, 0 giá trị âm.
+Contract & safety guarantees:
+    - Refuses to generate a full Kaggle submission unless `sorted(C.METERS) == [0, 1, 2, 3]`
+      (all 4 meters required, `PROJECT_CONTRACT.md` §5 L280 & `DEC-009`).
+    - Computes weather preparation + rolling features on the full continuous 2016–2018
+      timeline BEFORE test chunking (`DEC-017`).
+    - Rejects any `NaN`/`inf` prediction with `ValueError` (never silently writes `0`).
+    - Inverts log1p via `np.clip(np.expm1(pred_log), 0.0, None)` (NO arbitrary upper clip).
+    - Non-full profiles write `outputs/submission_<profile>.csv` (never overwrites
+      `outputs/submission.csv`).
+    - NEVER submits or uploads to Kaggle (`kaggle_status: "NOT SUBMITTED"`, `DEC-010`).
 """
 
 from __future__ import annotations
 
 import argparse
-import gc
 import json
-import time
+import sys
 from pathlib import Path
-
-import numpy as np
-import pandas as pd
+from typing import Any
 
 from src import config as C
-from src.common import BasicFeatures, BasicModel, build_base, load_raw
+from src.pipeline import (
+    ALL_REQUIRED_METERS,
+    DEFAULT_CHUNK_SIZE,
+    DEFAULT_MAX_CHUNK_SIZE,
+    pipeline_code_fingerprint,
+    predict_chunked,
+    resolve_path,
+    resolve_test_source,
+    resolve_threads,
+    scoped_submission_path,
+    train_full_all_meters,
+    validate_submission_streaming,
+)
+from src.utils import (
+    apply_thread_caps,
+    atomic_write_json,
+    config_hash,
+    dataset_fingerprint,
+    format_memory_info,
+    get_peak_ram_gib,
+    heavy_job_lock,
+    load_config,
+    write_manifest,
+)
+
+KAGGLE_STATUS_LOCKED = "NOT SUBMITTED"
 
 
-def _load_pipeline_components():
-    """Tải các thành phần A, B, C, D với fallback mặc định về common.py theo mục 5."""
-    try:
-        from src.data import prepare_building, prepare_weather
-    except ImportError:
-        prepare_building = lambda b: b
-        prepare_weather = lambda w: w
-
-    try:
-        from src.cleaning import make_clean_mask
-    except ImportError:
-        make_clean_mask = None
-
-    try:
-        from src.features import FeatureBuilder, add_weather_features
-    except ImportError:
-        add_weather_features = lambda w: w
-        FeatureBuilder = BasicFeatures
-
-    try:
-        from src.models import EnsembleModel
-    except ImportError:
-        EnsembleModel = BasicModel
-
-    return prepare_building, prepare_weather, add_weather_features, make_clean_mask, FeatureBuilder, EnsembleModel
-
-
-def _downcast_frame(df: pd.DataFrame) -> None:
-    if "building_id" in df.columns:
-        df["building_id"] = df["building_id"].astype("int16")
-    if "meter" in df.columns:
-        df["meter"] = df["meter"].astype("int8")
-    if "site_id" in df.columns:
-        df["site_id"] = df["site_id"].astype("int8")
-    if "square_feet" in df.columns:
-        df["square_feet"] = df["square_feet"].astype("int32")
-
-
-def run_predict(
-    output_path: Path = Path("submission.csv"),
-    chunk_size: int = 1_500_000,
-    smoke_rows: int | None = None,
-) -> dict:
-    t0 = time.perf_counter()
-    if sorted(C.METERS) != [0, 1, 2, 3]:
-        print(
-            f"[WARNING] config.METERS={C.METERS} không đủ 4 meter [0,1,2,3] -> KHÔNG NỘP KAGGLE ĐƯỢC!",
-            flush=True,
+def _check_all_four_meters(profile: str, cfg: dict[str, Any]) -> None:
+    """Enforce contract rule: full submission requires all 4 meters [0, 1, 2, 3]."""
+    contract_meters = sorted(set(int(m) for m in C.METERS))
+    cfg_meters = sorted(set(int(m) for m in cfg.get("data", {}).get("meters", [])))
+    if len(contract_meters) != 4 or contract_meters != list(ALL_REQUIRED_METERS):
+        raise RuntimeError(
+            f"Cannot generate valid ASHRAE submission: src.config.METERS={C.METERS} "
+            f"(must contain all 4 meters [0, 1, 2, 3], per PROJECT_CONTRACT.md L280 / DEC-009)."
+        )
+    if profile == "full" and cfg_meters != list(ALL_REQUIRED_METERS):
+        raise RuntimeError(
+            f"Cannot generate full submission: profile config data.meters={cfg_meters} "
+            f"(must be [0, 1, 2, 3])."
         )
 
-    (
-        prepare_building,
-        prepare_weather,
-        add_weather_features,
-        clean_fn,
-        feature_cls,
-        model_cls,
-    ) = _load_pipeline_components()
 
-    print("[predict] Loading raw train, building, weather...", flush=True)
-    df_tr, bldg_raw, w_raw = load_raw("train")
-    if smoke_rows is not None:
-        step = max(1, len(df_tr) // smoke_rows)
-        df_tr = df_tr.iloc[::step].reset_index(drop=True)
-        print(f"[predict] SMOKE MODE: train={len(df_tr):,} rows", flush=True)
+def _are_frozen_artifacts_present(cfg: dict[str, Any]) -> bool:
+    models_root = resolve_path(cfg["paths"]["models_dir"])
+    for m in ALL_REQUIRED_METERS:
+        if not (models_root / f"m{m}" / "meter_meta.json").is_file():
+            return False
+    return True
 
-    b_prep = prepare_building(bldg_raw)
-    w_prep = prepare_weather(w_raw, verbose=False)
-    w_feat = add_weather_features(w_prep)
-    del bldg_raw, w_raw, w_prep
-    gc.collect()
 
-    _downcast_frame(df_tr)
-    _downcast_frame(b_prep)
-    _downcast_frame(w_feat)
-
-    # Huấn luyện riêng từng meter trên toàn bộ 2016 đã làm sạch (tiết kiệm RAM)
-    fitted_builders: dict[int, object] = {}
-    fitted_models: dict[int, object] = {}
-
-    for meter in sorted(C.METERS):
-        tm = time.perf_counter()
-        sub_tr = df_tr[df_tr["meter"] == meter].reset_index(drop=True)
-        base_m = build_base(sub_tr, b_prep, w_feat)
-        base_m["primary_use"] = base_m["primary_use"].astype("category")
-        del sub_tr
-
-        n_before = len(base_m)
-        if clean_fn is not None:
-            keep = clean_fn(base_m)
-            base_m = base_m.loc[keep].reset_index(drop=True)
-        n_after = len(base_m)
-        rem_pct = 100.0 * (1.0 - n_after / max(n_before, 1))
-
-        y_log = np.log1p(base_m["meter_reading"].to_numpy(dtype=np.float64))
-        fb = feature_cls().fit(base_m)
-        X_tr = fb.transform(base_m)
-        del base_m
-        gc.collect()
-
-        # Train cuối KHÔNG có X_val -> dùng đúng số cây mặc định chốt từ CV
-        m = model_cls().fit(X_tr, y_log, fb.categorical_cols, X_val=None, y_val=None)
-        del X_tr, y_log
-        gc.collect()
-
-        fitted_builders[meter] = fb
-        fitted_models[meter] = m
-        print(
-            f"[predict] Trained meter {meter}: {n_after:,}/{n_before:,} rows "
-            f"(removed {rem_pct:.2f}%) in {(time.perf_counter() - tm) / 60.0:.2f}m",
-            flush=True,
-        )
-
-    del df_tr
-    gc.collect()
-
-    # Dự đoán test.csv theo từng khối và ghi trực tiếp ra submission.csv
-    test_path = C.DATA_DIR / "test.csv"
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    if output_path.exists():
-        output_path.unlink()
-
-    total_written = 0
-    total_nan = 0
-    total_neg = 0
-    total_zero = 0
-    total_sum = 0.0
-    min_pred = float("inf")
-    max_pred = float("-inf")
-    per_meter_stats: dict[int, dict] = {
-        m: {"count": 0, "sum": 0.0, "zero_count": 0, "min": float("inf"), "max": float("-inf")}
-        for m in sorted(fitted_models.keys())
-    }
-    expected_next_row_id = 0
-    row_id_contiguous = True
-
-    reader = pd.read_csv(
-        test_path,
-        chunksize=chunk_size,
-        nrows=smoke_rows,
-        parse_dates=["timestamp"],
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run chunked test prediction and streaming submission validation."
     )
+    parser.add_argument(
+        "--profile",
+        required=True,
+        choices=["smoke", "standard", "full"],
+        help="Execution profile (smoke writes outputs/submission_smoke.csv; full writes outputs/submission.csv).",
+    )
+    parser.add_argument(
+        "--chunk-size",
+        type=int,
+        default=DEFAULT_CHUNK_SIZE,
+        help=f"Streaming test chunk size (default: {DEFAULT_CHUNK_SIZE:,}, max: {DEFAULT_MAX_CHUNK_SIZE:,}).",
+    )
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="Optional explicit output submission CSV path override.",
+    )
+    parser.add_argument(
+        "--test-path",
+        default=None,
+        help="Optional explicit test CSV/Parquet path override.",
+    )
+    parser.add_argument(
+        "--sample-sub",
+        default=None,
+        help="Optional sample_submission.csv path (auto-used on full when using raw test.csv).",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        default=False,
+        help="Resume verified atomic chunk checkpoints under data/cache/<profile>/pred_chunks/.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        default=False,
+        help="Recompute all test chunks ignoring saved checkpoints.",
+    )
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        default=False,
+        help="Skip inference and only stream-validate the existing submission file.",
+    )
+    parser.add_argument(
+        "--train-if-missing",
+        action="store_true",
+        default=False,
+        help="Contract fallback (DEC-009): train full 2016 models if frozen artifacts are absent.",
+    )
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=None,
+        help="CPU thread cap (clamped to profile threads_max_exclusive).",
+    )
+    parser.add_argument(
+        "--lock",
+        action="store_true",
+        default=False,
+        help="Force acquiring logs/.heavy_job.lock even on smoke profile.",
+    )
+    return parser.parse_args(argv)
 
-    t_pred = time.perf_counter()
-    for chunk_idx, chunk in enumerate(reader, start=1):
-        row_ids = chunk["row_id"].to_numpy(dtype=np.int64)
-        if row_ids[0] != expected_next_row_id or row_ids[-1] != expected_next_row_id + len(row_ids) - 1:
-            row_id_contiguous = False
-        expected_next_row_id += len(row_ids)
 
-        _downcast_frame(chunk)
-        base_te = build_base(chunk, b_prep, w_feat)
-        base_te["primary_use"] = base_te["primary_use"].astype("category")
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if args.chunk_size < 1 or args.chunk_size > DEFAULT_MAX_CHUNK_SIZE:
+        raise ValueError(
+            f"--chunk-size must be in [1, {DEFAULT_MAX_CHUNK_SIZE:,}], got {args.chunk_size:,}."
+        )
 
-        preds = np.full(len(base_te), np.nan, dtype=np.float64)
-        meters_arr = base_te["meter"].to_numpy()
-        for meter in sorted(fitted_models.keys()):
-            sel = np.flatnonzero(meters_arr == meter)
-            if len(sel) == 0:
-                continue
-            X_te_m = fitted_builders[meter].transform(base_te.iloc[sel])
-            pred_log = fitted_models[meter].predict(X_te_m)
-            # Cắt log1p về >= 0 và giới hạn tránh overflow khi expm1 (log1p(1e9) ≈ 20.7)
-            pred_log = np.clip(pred_log, 0.0, 20.0)
-            p_m = np.clip(np.expm1(pred_log), 0.0, None)
-            preds[sel] = p_m
-            st = per_meter_stats[meter]
-            st["count"] += int(len(p_m))
-            st["sum"] += float(np.sum(p_m))
-            st["zero_count"] += int(np.sum(p_m == 0.0))
-            st["min"] = min(st["min"], float(np.min(p_m)))
-            st["max"] = max(st["max"], float(np.max(p_m)))
-            del X_te_m
+    cfg = load_config(args.profile)
+    prof = str(cfg["profile"])
+    _check_all_four_meters(prof, cfg)
 
-        total_nan += int(np.isnan(preds).sum())
-        total_neg += int((preds < 0).sum())
-        total_zero += int((preds == 0.0).sum())
-        total_sum += float(np.nansum(preds))
-        if len(preds) > 0:
-            min_pred = min(min_pred, float(np.nanmin(preds)))
-            max_pred = max(max_pred, float(np.nanmax(preds)))
+    n_threads = resolve_threads(cfg, args.threads)
+    apply_thread_caps(n_threads)
 
-        out_chunk = pd.DataFrame({"row_id": row_ids, "meter_reading": np.round(preds, 4)})
-        out_chunk.to_csv(output_path, mode="a", header=(chunk_idx == 1), index=False)
-        total_written += len(out_chunk)
-        del chunk, base_te, out_chunk, preds
+    use_lock = bool(
+        args.lock
+        or (cfg.get("resources", {}).get("require_heavy_lock", True) and not args.validate_only)
+    )
+    lock_path = resolve_path(cfg["paths"].get("lock_path", "logs/.heavy_job.lock"))
+    raw_dir = resolve_path(cfg["paths"].get("raw_dir", "data/raw"))
+    manifest_dir = resolve_path(cfg["paths"].get("manifests_dir", "artifacts/manifests"))
 
-        if chunk_idx % 5 == 0 or smoke_rows is not None:
+    sub_path = scoped_submission_path(cfg, prof, override=args.output)
+    test_path = resolve_test_source(cfg, prof, override=args.test_path)
+
+    sample_sub_path: Path | None = None
+    if args.sample_sub is not None:
+        sample_sub_path = resolve_path(args.sample_sub)
+    elif prof == "full" and args.test_path is None:
+        cand_sample = raw_dir / "sample_submission.csv"
+        if cand_sample.is_file():
+            sample_sub_path = cand_sample
+
+    pred_res: dict[str, Any] | None = None
+    with heavy_job_lock(
+        owner="ml-eng",
+        task_id=f"predict:{prof}",
+        lock_path=lock_path,
+        enabled=use_lock,
+    ):
+        if not args.validate_only:
+            if args.train_if_missing and not _are_frozen_artifacts_present(cfg):
+                print(
+                    f"[scripts.predict] Frozen artifacts missing for '{prof}'; "
+                    "running fallback full-2016 training (--train-if-missing)...",
+                    flush=True,
+                )
+                train_full_all_meters(
+                    cfg,
+                    meters=list(ALL_REQUIRED_METERS),
+                    threads=n_threads,
+                    resume=args.resume,
+                    force=args.force,
+                    verbose=True,
+                )
+
             print(
-                f"[predict] Chunk {chunk_idx}: wrote {total_written:,} rows "
-                f"({(time.perf_counter() - t_pred) / 60.0:.2f}m)",
+                f"[scripts.predict] Starting chunked inference | profile={prof} | "
+                f"chunk_size={args.chunk_size:,} | threads={n_threads} | {format_memory_info()}",
                 flush=True,
             )
+            pred_res = predict_chunked(
+                cfg,
+                chunk_size=args.chunk_size,
+                output_path=sub_path,
+                test_path=test_path,
+                resume=args.resume,
+                force=args.force,
+                verbose=True,
+            )
 
-    # Kiểm tra lại số dòng test.csv khi chạy full
-    expected_test_rows = smoke_rows
-    if smoke_rows is None:
-        with open(test_path, "rb") as f:
-            expected_test_rows = sum(buf.count(b"\n") for buf in iter(lambda: f.read(1 << 22), b"")) - 1
+        print(
+            f"[scripts.predict] Streaming validation on {sub_path} vs {test_path.name}...",
+            flush=True,
+        )
+        val_report = validate_submission_streaming(
+            sub_path,
+            test_path,
+            sample_sub_path=sample_sub_path,
+            chunk_size=args.chunk_size,
+            require_all_four_meters=True,
+            raise_on_error=False,
+        )
 
-    assert total_written == expected_test_rows, (
-        f"Sai số dòng submission: {total_written:,} != {expected_test_rows:,}"
+    status = "PASS" if val_report["valid"] else "FAIL"
+    ds_fp = dataset_fingerprint(raw_dir) if raw_dir.exists() else None
+    code_fp = pipeline_code_fingerprint()
+    cfg_sha = config_hash(cfg)
+
+    manifest_path = manifest_dir / f"submission_{prof}.json"
+    write_manifest(
+        exp_id="submission",
+        phase="phase_06_submission",
+        description=f"Chunked inference & streaming validation for {prof} submission",
+        profile=prof,
+        status=status,
+        reference_id="train",
+        dataset_fp=ds_fp,
+        code_version=code_fp,
+        cfg_hash=cfg_sha,
+        feature_schema=None,
+        seed=int(cfg.get("resources", {}).get("seed", C.SEED)),
+        threads=n_threads,
+        folds=None,
+        meters=list(ALL_REQUIRED_METERS),
+        rows={
+            "submission": val_report["rows_submission"],
+            "test": val_report["rows_test"],
+            "sample_submission": val_report["rows_sample_sub"],
+        },
+        rmsle_masked=None,
+        rmsle_all_rows=None,
+        rmsle_by_meter={str(m): None for m in ALL_REQUIRED_METERS},
+        rmsle_by_fold={str(k): None for k in range(C.N_FOLDS)},
+        pooled_oof_rmsle=None,
+        delta_vs_ref=None,
+        runtime_sec=(
+            (pred_res["runtime_sec"] if pred_res else 0.0) + float(val_report["runtime_sec"])
+        ),
+        peak_ram_gib=get_peak_ram_gib(),
+        params={
+            "kaggle_status": KAGGLE_STATUS_LOCKED,
+            "validate_only": bool(args.validate_only),
+            "chunk_size": int(args.chunk_size),
+            "prediction": pred_res,
+            "validation": val_report,
+        },
+        decision="validated_not_submitted" if val_report["valid"] else "validation_failed",
+        artifact_paths={
+            "submission_csv": str(sub_path),
+            "test_source": str(test_path),
+            **({"sample_submission_csv": str(sample_sub_path)} if sample_sub_path else {}),
+        },
+        protocol_tag="chunked_test_inference_expm1_clip0",
+        notes=(
+            "Automated Kaggle upload is strictly forbidden (DEC-010). "
+            "Upload manually via Kaggle UI/CLI only if desired by Product Owner."
+        ),
+        output_path=manifest_path,
     )
-    assert row_id_contiguous, "row_id không liên tục khớp test.csv!"
-    assert total_nan == 0, f"Phát hiện {total_nan} giá trị NaN trong submission!"
-    assert total_neg == 0, f"Phát hiện {total_neg} giá trị âm trong submission!"
 
-    total_min = (time.perf_counter() - t0) / 60.0
-    per_meter_out = {}
-    for m, st in per_meter_stats.items():
-        cnt = max(st["count"], 1)
-        per_meter_out[f"meter{m}"] = {
-            "count": st["count"],
-            "mean": round(st["sum"] / cnt, 4),
-            "zero_pct": round(100.0 * st["zero_count"] / cnt, 3),
-            "min": round(st["min"], 4) if st["count"] > 0 else None,
-            "max": round(st["max"], 4) if st["count"] > 0 else None,
-        }
+    # Expose explicit top-level `kaggle_status`, `sha256`, `size_bytes`, and `validation` fields.
+    doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+    doc["kaggle_status"] = KAGGLE_STATUS_LOCKED
+    doc["submission_path"] = str(sub_path)
+    doc["rows_submission"] = val_report["rows_submission"]
+    doc["size_bytes"] = val_report["size_bytes"]
+    doc["sha256"] = val_report["sha256"]
+    doc["validation"] = val_report
+    atomic_write_json(manifest_path, doc)
 
-    summary = {
-        "output_path": str(output_path),
-        "rows_written": int(total_written),
-        "expected_test_rows": int(expected_test_rows),
-        "row_id_exact_match": bool(row_id_contiguous),
-        "nan_count": int(total_nan),
-        "neg_count": int(total_neg),
-        "zero_pct": round(100.0 * total_zero / max(total_written, 1), 3),
-        "mean_pred": round(total_sum / max(total_written, 1), 4),
-        "min_pred": round(min_pred, 4),
-        "max_pred": round(max_pred, 4),
-        "per_meter": per_meter_out,
-        "file_size_mb": round(output_path.stat().st_size / (1024**2), 2),
-        "runtime_min": round(total_min, 2),
-    }
-    if smoke_rows is None:
-        summary_path = Path("results/predict_summary.json")
-        summary_path.parent.mkdir(parents=True, exist_ok=True)
-        summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[predict] VERIFIED OK: {summary}", flush=True)
-    return summary
+    if not val_report["valid"]:
+        print(
+            f"[scripts.predict] VALIDATION FAILED ({len(val_report['errors'])} error(s)): "
+            + " | ".join(val_report["errors"][:5]),
+            file=sys.stderr,
+            flush=True,
+        )
+        return 1
 
-
-def main():
-    parser = argparse.ArgumentParser(description="Train final 2016 models and generate submission.csv")
-    parser.add_argument("--output", type=Path, default=Path("submission.csv"))
-    parser.add_argument("--chunk-size", type=int, default=1_500_000)
-    parser.add_argument("--smoke-rows", type=int, default=None)
-    args = parser.parse_args()
-    run_predict(output_path=args.output, chunk_size=args.chunk_size, smoke_rows=args.smoke_rows)
+    print(
+        f"[scripts.predict] PASS | profile={prof} | rows={val_report['rows_submission']:,} | "
+        f"size={val_report['size_mib']:.2f} MiB | sha256={val_report['sha256'][:16]}... | "
+        f"kaggle_status={KAGGLE_STATUS_LOCKED} | manifest={manifest_path}",
+        flush=True,
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "label": "DIAGNOSTIC",
+  "independent": false,
+  "used_early_stopping_on_val": false,
+  "use_fixed_cv_iters": true,
+  "resolved_component_iters": {
+    "0": {
+      "D01": {
+        "model_type": "lgbm",
+        "n_estimators": 993,
+        "early_stopping_rounds": null
+      },
+      "D04": {
+        "model_type": "lgbm",
+        "n_estimators": 337,
+        "early_stopping_rounds": null
+      }
+    },
+    "1": {
+      "D01": {
+        "model_type": "lgbm",
+        "n_estimators": 1657,
+        "early_stopping_rounds": null
+      },
+      "D04": {
+        "model_type": "lgbm",
+        "n_estimators": 2650,
+        "early_stopping_rounds": null
+      }
+    },
+    "2": {
+      "D01": {
+        "model_type": "lgbm",
+        "n_estimators": 1647,
+        "early_stopping_rounds": null
+      },
+      "D04": {
+        "model_type": "lgbm",
+        "n_estimators": 2035,
+        "early_stopping_rounds": null
+      }
+    },
+    "3": {
+      "D01": {
+        "model_type": "lgbm",
+        "n_estimators": 1081,
+        "early_stopping_rounds": null
+      },
+      "D02": {
+        "model_type": "catboost",
+        "iterations": 398,
+        "early_stopping_rounds": null
+      },
+      "D03": {
+        "model_type": "ridge",
+        "alpha": 10.0
+      },
+      "D04": {
+        "model_type": "lgbm",
+        "n_estimators": 500,
+        "early_stopping_rounds": null
+      },
+      "D05": {
+        "model_type": "catboost",
+        "iterations": 654,
+        "early_stopping_rounds": null
+      }
+    }
+  },
+  "profile": "full",
+  "protocol_tag": "diagnostic_temporal_holdout",
+  "train_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "val_months": [
+    10,
+    11,
+    12
+  ],
+  "rmsle": 1.032538684229051,
+  "rmsle_masked": 1.032538684229051,
+  "rmsle_all_rows": 1.032538684229051,
+  "rmsle_meter0": 0.5917309732605619,
+  "rmsle_by_meter": {
+    "0": 0.5917309732605619,
+    "1": 1.390007147997275,
+    "2": 1.4492563819410886,
+    "3": 1.6508883339770042
+  },
+  "rmsle_all_rows_by_meter": {
+    "0": 0.5917309732605619,
+    "1": 1.390007147997275,
+    "2": 1.4492563819410886,
+    "3": 1.6508883339770042
+  },
+  "rows": {
+    "val_total": 5163192,
+    "val_masked_kept": 5163192,
+    "by_meter": {
+      "0": {
+        "n_tr_raw": 8999934,
+        "n_tr_kept": 8634159,
+        "n_tr_removed": 365775,
+        "n_va": 3060976,
+        "n_va_masked": 3060976
+      },
+      "1": {
+        "n_tr_raw": 3100775,
+        "n_tr_kept": 3072156,
+        "n_tr_removed": 28619,
+        "n_va": 1081665,
+        "n_va_masked": 1081665
+      },
+      "2": {
+        "n_tr_raw": 2007259,
+        "n_tr_kept": 1990871,
+        "n_tr_removed": 16388,
+        "n_va": 701454,
+        "n_va_masked": 701454
+      },
+      "3": {
+        "n_tr_raw": 944940,
+        "n_tr_kept": 941944,
+        "n_tr_removed": 2996,
+        "n_va": 319097,
+        "n_va_masked": 319097
+      }
+    }
+  },
+  "runtime_sec": 1166.477,
+  "peak_ram_gib": 5.3788,
+  "meter0_only_summary": {
+    "rmsle_masked": 0.5917309732605619,
+    "rmsle_all_rows": 0.5917309732605619,
+    "rows": {
+      "n_tr_raw": 8999934,
+      "n_tr_kept": 8634159,
+      "n_tr_removed": 365775,
+      "n_va": 3060976,
+      "n_va_masked": 3060976
+    }
+  },
+  "note": "DIAGNOSTIC (non-independent) temporal holdout per DEC-011: features, hyperparameters, ensemble weights, mean CV iteration counts, and historical A/B heuristics inspected full 2016 CV. Stopping protocol: fixed round(mean_cv_best_iter) (scale=1.0, early_stopping_rounds=None) so T10-12 labels are NOT peeked at during tree training. eval_mask retains 100% of T10-12 rows (Site 0 M0 error ends 2016-05-21).",
+  "updated_at_utc": "2026-12-09T00:23:42Z"
+}

@@ -1,0 +1,8 @@
+exp_id,description,rmsle,rmsle_all_rows,delta_vs_base,decision,runtime_min
+D00,"Baseline: BasicModel (fixed trees, no ES) + A09 + B05 + selected Task C",0.965201,1.436752,0.0,baseline,0.1206
+D01,LGBMModel default (outer-val early stopping) + A09 + B05 + selected Task C,0.886074,1.389825,-0.079126,accept,0.0915
+D02,"CatBoostModel default (CPU, native int32 cats, outer-val ES) + selected Task C",1.045851,1.438981,0.08065,reject,0.092
+D03,"RidgeModel sparse (OHE csr, B05 clean, NO Hampel, DEC-013) + selected Task C",1.06324,1.529369,0.098039,reject,0.08
+D04,"Optuna-tuned LGBMModel per meter (4-fold CV confirmation, outer-val ES)",1.069452,1.504054,0.104251,reject,0.1413
+D05,"Optuna-tuned CatBoostModel per meter (4-fold CV confirmation, outer-val ES)",0.997676,1.378716,0.032475,reject,0.1115
+D06,"Per-meter selected ensemble / best-single (cross-fitted OOF gate over D01,D02,D03,D04,D05; sel_cv=0.861524)",0.866205,1.381283,-0.098996,accept,0.0078

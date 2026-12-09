@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "A00",
+  "phase": "Phase 01 - Task A Integration",
+  "description": "Baseline: raw data + AFeatures + BasicModel",
+  "reference_id": null,
+  "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+  "code_version": {
+    "combined_sha256": "9d9102cb4d4dfceeabc0c94c14906116b970e3a884e59bcce8a5117ffaf25d97",
+    "files": {
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621",
+      "scripts/task_A.py": "3b2717bcd1c7df4f61b2c544c675059e5c2ddba3b237ab03c1919fc2847cc551"
+    }
+  },
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "feature_schema": {
+    "builder": "AFeatures",
+    "columns": [
+      "building_id",
+      "primary_use_code",
+      "square_feet",
+      "air_temperature",
+      "dew_temperature",
+      "hour",
+      "dayofweek",
+      "year_built",
+      "floor_count",
+      "cloud_coverage",
+      "precip_depth_1_hr",
+      "sea_level_pressure",
+      "wind_direction",
+      "wind_speed"
+    ],
+    "categorical_cols": [
+      "building_id",
+      "primary_use_code"
+    ]
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 2,
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total": 608203,
+    "masked_kept": 584458,
+    "masked_excluded": 23745,
+    "by_meter": {
+      "0": {
+        "total": 270590,
+        "masked_kept": 246845,
+        "masked_excluded": 23745
+      },
+      "1": {
+        "total": 197186,
+        "masked_kept": 197186,
+        "masked_excluded": 0
+      },
+      "2": {
+        "total": 70230,
+        "masked_kept": 70230,
+        "masked_excluded": 0
+      },
+      "3": {
+        "total": 70197,
+        "masked_kept": 70197,
+        "masked_excluded": 0
+      }
+    },
+    "by_fold": {
+      "0": {
+        "total": 150739,
+        "masked_kept": 142142,
+        "masked_excluded": 8597
+      },
+      "1": {
+        "total": 147538,
+        "masked_kept": 142666,
+        "masked_excluded": 4872
+      },
+      "2": {
+        "total": 155042,
+        "masked_kept": 149834,
+        "masked_excluded": 5208
+      },
+      "3": {
+        "total": 154884,
+        "masked_kept": 149816,
+        "masked_excluded": 5068
+      }
+    }
+  },
+  "profile": "smoke",
+  "status": "PASS",
+  "rmsle_masked": 1.1720839168062527,
+  "rmsle_all_rows": 1.2923007158385986,
+  "rmsle_by_meter": {
+    "0": 1.0634567246866702,
+    "1": 1.3606894937118987,
+    "2": 1.1527265034603538,
+    "3": 0.9648210334538972
+  },
+  "rmsle_by_fold": {
+    "0": 1.0484725941199398,
+    "1": 1.0566899796815374,
+    "2": 1.2394003012289265,
+    "3": 1.3102547377191642
+  },
+  "pooled_oof_rmsle": 1.1720839168062527,
+  "delta_vs_ref": 0.0,
+  "runtime_sec": 4.905,
+  "peak_ram_gib": 0.6579,
+  "params": {
+    "weather_kwargs": null,
+    "building_kwargs": null,
+    "n_estimators": 30,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "significant_0005": false,
+    "meters_not_worse": 4
+  },
+  "decision": "baseline",
+  "artifact_paths": {
+    "ablation_csv": "results/ablation_A_smoke.csv",
+    "details_csv": "results/ablation_A_smoke_details.csv",
+    "checkpoint_dir": "data/cache/smoke/checkpoints/task_A/A00"
+  },
+  "protocol_tag": "reference_cv",
+  "notes": "Controlled reproduction using AFeatures (14-18 cols). Do not add Task A delta directly to Task B (which uses 7-col BasicFeatures).",
+  "created_at_utc": "2026-12-08T17:21:31Z",
+  "updated_at_utc": "2026-12-08T17:21:31Z"
+}

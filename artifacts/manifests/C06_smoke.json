@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "C06",
+  "phase": "Phase 02 - Task C Feature Engineering",
+  "description": "Single-group +C06 vs C00: LOMO empirical-Bayes log1p target stats (DEC-007)",
+  "reference_id": "C00",
+  "dataset_fingerprint": "af5ea67f68e5dbc0d4fc13c88edcc44bd12eae6fe4d53d374076d06758063f4b",
+  "code_version": {
+    "combined_sha256": "e10f28a7b246adbe0f23b8bb3a5784c363f61791a00f424fe5d94c5f62d111a6",
+    "files": {
+      "cleaning.py": "56b773a1cfa2461909db51741354de8d5e1e9625a067d17276257157bf68b431",
+      "common.py": "5458b47eb78ae0cd4db200fdfd06e1be80d5b597b3ba4e8f065206d2dad2adf7",
+      "config.py": "0ebecb8932d4b3baf7c8fa9e7e77b126c541a44886c8ee38f212cee9c271dd2b",
+      "data.py": "5ffa6cf14781b54972357c1becaaede56b46a74efa763fbcc4c0c914331771be",
+      "evaluation.py": "7aa3e5f759084e9fac3fc071d081bc95618e1e22929d4cbcce1a597cd700a762",
+      "features.py": "f27659a5ee5c56d9cdf3ab64c7d483f93eda0e28dd57a4b8b08d566bbd23931e",
+      "utils.py": "072fa63c990f9abb99655b34ee2e37e2e34ac4a027e4ffb4be249d029c9f2621",
+      "scripts/task_C.py": "97b9e303f9582ee59d378108ae8f1e032c37bd55dddb89f88cac5d9284e7515b"
+    }
+  },
+  "config_hash": "021317e33980276e9e6515c220deb8c0e5a8369f3c9b1520020ccbf6209ab1b4",
+  "feature_schema": {
+    "builder": "FeatureBuilder",
+    "feature_count": 14,
+    "columns": [
+      "building_id",
+      "primary_use_code",
+      "square_feet",
+      "air_temperature",
+      "dew_temperature",
+      "hour",
+      "dayofweek",
+      "te_bldg_mean",
+      "te_bldg_std",
+      "te_bldg_hour_mean",
+      "te_bldg_dow_mean",
+      "te_bldg_how_mean",
+      "te_site_hour_mean",
+      "te_bldg_log_count"
+    ],
+    "categorical_cols": [
+      "building_id",
+      "primary_use_code"
+    ],
+    "schema": {
+      "feature_names": [
+        "building_id",
+        "primary_use_code",
+        "square_feet",
+        "air_temperature",
+        "dew_temperature",
+        "hour",
+        "dayofweek",
+        "te_bldg_mean",
+        "te_bldg_std",
+        "te_bldg_hour_mean",
+        "te_bldg_dow_mean",
+        "te_bldg_how_mean",
+        "te_site_hour_mean",
+        "te_bldg_log_count"
+      ],
+      "n_features": 14,
+      "dtypes": {
+        "building_id": "int16",
+        "primary_use_code": "int8",
+        "square_feet": "float32",
+        "air_temperature": "float32",
+        "dew_temperature": "float32",
+        "hour": "int8",
+        "dayofweek": "int8",
+        "te_bldg_mean": "float32",
+        "te_bldg_std": "float32",
+        "te_bldg_hour_mean": "float32",
+        "te_bldg_dow_mean": "float32",
+        "te_bldg_how_mean": "float32",
+        "te_site_hour_mean": "float32",
+        "te_bldg_log_count": "float32"
+      },
+      "categorical_cols": [
+        "building_id",
+        "primary_use_code"
+      ],
+      "unknown_codes": {
+        "building_id": 0,
+        "site_id": 0,
+        "primary_use_code": 16
+      },
+      "groups": {
+        "use_expanded_meta": false,
+        "use_calendar": false,
+        "use_physical_weather": false,
+        "use_rolling_weather": false,
+        "use_operating_schedule": false,
+        "use_target_stats": true
+      },
+      "base_temp_c": 18.3,
+      "smoothing": {
+        "smoothing_m": 10.0,
+        "smoothing_m_hour": 20.0,
+        "smoothing_m_dow": 20.0,
+        "smoothing_m_how": 30.0,
+        "smoothing_m_site": 10.0
+      },
+      "allow_auto_train_match": true
+    }
+  },
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "pyarrow": "19.0.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "pyyaml": "6.0.4",
+    "holidays": "0.110"
+  },
+  "os_arch": {
+    "os": "Darwin",
+    "os_release": "25.0.0",
+    "os_version": "26.0.1",
+    "platform": "macOS-26.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_ram_gib": 16.0
+  },
+  "seed": 42,
+  "threads": 6,
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "meters": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rows": {
+    "total": 608203,
+    "masked_kept": 584458,
+    "masked_excluded": 23745,
+    "by_meter": {
+      "0": {
+        "total": 270590,
+        "masked_kept": 246845,
+        "masked_excluded": 23745
+      },
+      "1": {
+        "total": 197186,
+        "masked_kept": 197186,
+        "masked_excluded": 0
+      },
+      "2": {
+        "total": 70230,
+        "masked_kept": 70230,
+        "masked_excluded": 0
+      },
+      "3": {
+        "total": 70197,
+        "masked_kept": 70197,
+        "masked_excluded": 0
+      }
+    },
+    "by_fold": {
+      "0": {
+        "total": 150739,
+        "masked_kept": 142142,
+        "masked_excluded": 8597
+      },
+      "1": {
+        "total": 147538,
+        "masked_kept": 142666,
+        "masked_excluded": 4872
+      },
+      "2": {
+        "total": 155042,
+        "masked_kept": 149834,
+        "masked_excluded": 5208
+      },
+      "3": {
+        "total": 154884,
+        "masked_kept": 149816,
+        "masked_excluded": 5068
+      }
+    },
+    "cleaning_summary": {
+      "removed_pct_all": 3.9041,
+      "total_seen_across_folds": 1824609,
+      "total_removed_across_folds": 71235,
+      "removed_pct_meter0": 8.7753,
+      "removed_pct_meter1": 0.0,
+      "removed_pct_meter2": 0.0,
+      "removed_pct_meter3": 0.0
+    }
+  },
+  "profile": "smoke",
+  "status": "PASS",
+  "rmsle_masked": 1.0958625520022802,
+  "rmsle_all_rows": 1.5237835139350306,
+  "rmsle_by_meter": {
+    "0": 0.7835535979065945,
+    "1": 1.3418608964006393,
+    "2": 1.3184841106557947,
+    "3": 1.021117448510647
+  },
+  "rmsle_by_fold": {
+    "0": 1.0923885620720397,
+    "1": 0.9369802355396135,
+    "2": 1.1477041590360901,
+    "3": 1.1829503682187832
+  },
+  "pooled_oof_rmsle": 1.0958625520022802,
+  "delta_vs_ref": 0.06316555200228025,
+  "runtime_sec": 8.085,
+  "peak_ram_gib": 0.8138,
+  "params": {
+    "clean_rule": "B05",
+    "model_wrapper": "ThreadCappedBasicModel",
+    "n_estimators": 30,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "feature_builder_kwargs": {
+      "use_expanded_meta": false,
+      "use_calendar": false,
+      "use_physical_weather": false,
+      "use_rolling_weather": false,
+      "use_operating_schedule": false,
+      "use_target_stats": true,
+      "smoothing_m": 10.0,
+      "smoothing_m_hour": 20.0,
+      "smoothing_m_dow": 20.0,
+      "smoothing_m_how": 30.0,
+      "smoothing_m_site": 10.0,
+      "base_temp_c": 18.3,
+      "allow_auto_train_match": true
+    },
+    "active_groups": [
+      "C06"
+    ],
+    "requires_weather_features": false,
+    "weather_features_fp": null,
+    "meters_improved": 0,
+    "meters_not_worse": 0,
+    "meters_compared": 4,
+    "meter_deltas_vs_c00": {
+      "0": 0.09481418466273728,
+      "1": 0.007029437426889329,
+      "2": 0.1735586778835012,
+      "3": 0.07521836078781974
+    },
+    "significant_0005": true,
+    "c00_minus_b05_delta": null,
+    "c07_accepted_groups": null,
+    "c07_rejected_groups": null,
+    "c07_override_applied": null,
+    "best_single_exp_id": null,
+    "delta_vs_best_single": null,
+    "decision_vs_best_single": null
+  },
+  "decision": "reject",
+  "artifact_paths": {
+    "ablation_csv": "results/ablation_C_smoke.csv",
+    "details_csv": "results/ablation_C_smoke_details.csv",
+    "selected_features_json": "results/selected_features_smoke.json",
+    "feature_schema_json": "artifacts/manifests/feature_schema_smoke.json",
+    "weather_features_parquet": null,
+    "checkpoint_dir": "data/cache/smoke/checkpoints/task_C/C06"
+  },
+  "protocol_tag": "reference_cv",
+  "notes": "LightGBM 4.7.0 LGBMModel._process_n_jobs(None) ignores OMP_NUM_THREADS and uses _LGBMCpuCount(only_physical_cores=True)=10 on M1 Pro; explicit n_jobs wrapper enforces thread cap while keeping exact BasicModel hyperparams (n_estimators=300 on full, lr=0.05, num_leaves=63, random_state=42) and keeping src/common.py verbatim.",
+  "created_at_utc": "2026-12-08T17:59:12Z",
+  "updated_at_utc": "2026-12-08T17:59:12Z"
+}
